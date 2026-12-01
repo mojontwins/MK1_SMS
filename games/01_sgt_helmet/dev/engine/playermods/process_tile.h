@@ -10,7 +10,12 @@ void player_process_tile (at, x0, y0, x1, y1) {
 		if (
 			at == 11 
 			#ifdef FIRE_TO_PUSH
-				&& b_button
+				#ifdef FIRE_TO_PUSH_HELD
+					// SMS: holding the button is enough (as on the CPC)
+					&& (pad0 & PAD_B)
+				#else
+					&& b_button
+				#endif
 			#endif
 		) {
 			b_button = 0;
@@ -28,6 +33,9 @@ void player_process_tile (at, x0, y0, x1, y1) {
 				sfx_play (SFX_TILE, 1);
 				_x = x0; _y = y0; _t = 0;  map_set ();
 				_x = x1; _y = y1; _t = 14; map_set ();
+
+				// SMS: custom hook. The box went from (x0, y0) to (x1, y1), map coords.
+				#include "my/on_tile_pushed.h"
 				
 				#ifdef ENABLE_PUSHED_SCRIPT
 					just_pushed = 1;

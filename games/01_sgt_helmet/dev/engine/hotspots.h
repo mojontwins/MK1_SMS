@@ -8,16 +8,16 @@ void hotspots_load (void) {
 	// Copies hotspots from ROM to RAM and initializes them
 #ifdef ENEMS_IN_CHRROM
 	bankswitch (l_enems_chr_rombank [level]);
-	vram_adr (c_hotspots);
-	rda = VRAM_READ; 	// Dummy read.
+	CHR_SEEK (c_hotspots);
+	CHR_SKIP_DUMMY ();	// Dummy read (NES only).
 #else
 	gp_gen = (unsigned char *) c_hotspots;
 #endif
 
 	for (gpit = 0; gpit < MAP_SIZE; ++ gpit) {
 #ifdef ENEMS_IN_CHRROM
-		ht [gpit] = VRAM_READ;
-		hyx [gpit] = VRAM_READ;
+		ht [gpit] = CHR_READ;
+		hyx [gpit] = CHR_READ;
 #elif defined (HOTSPOTS_DYNAMIC)
 		ht [gpit] = *gp_gen ++;
 		hyx [gpit] = *gp_gen ++;

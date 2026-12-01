@@ -1,6 +1,7 @@
 // smsshot: headless Gearsystem harness. Runs a ROM for N frames, optionally
 // pressing keys on given frames, and writes PPM screenshots + a RAM dump.
 // usage: smsshot rom.sms frames out_prefix [shot_frame ...] [--hold key@from-to ...]
+//        [--poke ADDR=VAL@frame ...]  (hex ADDR and VAL: write RAM before that frame, for tests)
 #include "gearsystem.h"
 #include "Profiler.h"
 #include <algorithm>
@@ -18,8 +19,9 @@ int main(int argc,char**argv){
   GearsystemCore* core=new GearsystemCore(); core->Init(GS_PIXEL_RGBA8888);
   if(!core->LoadROM(argv[1])){fprintf(stderr,"load failed\n");return 1;}
   int frames=atoi(argv[2]); std::string pre=argv[3];
-  std::vector<int> shots; std::vector<Hold> holds; int profFrom=-1, profTo=-1; std::string profOut;
+  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; int profFrom=-1, profTo=-1; std::string profOut;
   for(int i=4;i<argc;i++){ if(!strcmp(argv[i],"--profile")&&i+2<argc){ sscanf(argv[++i],"%d-%d",&profFrom,&profTo); profOut=argv[++i]; continue; }
+    if(!strcmp(argv[i],"--poke")&&i+1<argc){ Poke p; sscanf(argv[++i],"%x=%x@%d",&p.a,&p.v,&p.f); pokes.push_back(p); continue; }
     if(!strcmp(argv[i],"--hold")&&i+1<argc){ char k[16]; int a,b; sscanf(argv[++i],"%15[^@]@%d-%d",k,&a,&b);
       holds.push_back({keyOf(k),a,b,!strcmp(k,"pause")}); } else shots.push_back(atoi(argv[i])); }
   std::vector<u8> fb(GS_RESOLUTION_MAX_WIDTH_WITH_OVERSCAN*GS_RESOLUTION_MAX_HEIGHT_WITH_OVERSCAN*4);
@@ -27,6 +29,7 @@ int main(int argc,char**argv){
   for(int f=1;f<=frames;f++){
     for(auto&h:holds){ if(f==h.a){ if(h.pause) core->KeyPressed(Joypad_1,Key_Start); else core->KeyPressed(Joypad_1,h.k);} 
                        if(f==h.b+1){ if(h.pause) core->KeyReleased(Joypad_1,Key_Start); else core->KeyReleased(Joypad_1,h.k);} }
+    for(auto&p:pokes) if(f==p.f) core->GetMemory()->Write((u16)p.a,(u8)p.v);
     if(f==profFrom){ core->GetProfiler()->Reset(); core->GetProfiler()->Enable(true); }
     core->RunToVBlank(fb.data(),snd,&sc);
     if(f==profTo){ Profiler* pr=core->GetProfiler(); pr->Sync(); FILE*o=fopen(profOut.c_str(),"w");

@@ -73,8 +73,14 @@ const unsigned char * const * const l_spr_enems [] =
 												{ map_2, map_2, map_0, map_1, map_2, map_0, map_1, map_2 };
 #endif
 #if defined (MAP_FORMAT_RLE53_CHRROM) || defined (MAP_FORMAT_RLE44_CHRROM)
-	const unsigned char l_map_chr_rom_bank [] = { MAP_00_CHRROM, MAP_01_CHRROM };
-	const unsigned int * const l_map [] = 		{ map_00_scr_offsets, map_01_scr_offsets };
+	// SMS: maps in data banks (agnes_lib), screen offsets in assets/maps.h
+	const unsigned char l_map_chr_rom_bank [] = { 
+		MAP_02_CHRROM, MAP_02_CHRROM, MAP_00_CHRROM, MAP_01_CHRROM, MAP_02_CHRROM, MAP_00_CHRROM, MAP_01_CHRROM, MAP_02_CHRROM
+	};
+	const unsigned int * const l_map [] = { 
+		map_02_scr_offsets, map_02_scr_offsets, map_00_scr_offsets, map_01_scr_offsets,
+		map_02_scr_offsets, map_00_scr_offsets, map_01_scr_offsets, map_02_scr_offsets
+	};
 #endif
 
 #ifdef MAP_WITH_DECORATIONS
@@ -88,24 +94,31 @@ const unsigned char * const * const l_spr_enems [] =
 #endif
 
 #ifndef DEACTIVATE_KEYS
-	const unsigned char * const l_locks [] = 	{ map_2_locks, map_2_locks, map_0_locks, map_1_locks, map_2_locks, map_0_locks, map_1_locks, map_2_locks };
-	const unsigned char l_n_bolts [] = 			{ N_BOLTS_2, N_BOLTS_2, N_BOLTS_0, N_BOLTS_1, N_BOLTS_2, N_BOLTS_0, N_BOLTS_1, N_BOLTS_2 };
+	const unsigned char * const l_locks [] = 	{ map_02_locks, map_02_locks, map_00_locks, map_01_locks, map_02_locks, map_00_locks, map_01_locks, map_02_locks };
+	#define N_BOLTS_0 (MAP_00_N_LOCKS / 2)
+#define N_BOLTS_1 (MAP_01_N_LOCKS / 2)
+#define N_BOLTS_2 (MAP_02_N_LOCKS / 2)
+const unsigned char l_n_bolts [] = 			{ N_BOLTS_2, N_BOLTS_2, N_BOLTS_0, N_BOLTS_1, N_BOLTS_2, N_BOLTS_0, N_BOLTS_1, N_BOLTS_2 };
 #endif
 
 // Objects
 
 #ifdef ENEMS_IN_CHRROM
-	// change 'base_address' for the actual base address in CHR-ROM
-
-	const unsigned char l_enems_chr_rombank [] = 	{ 2, 2 };
-	const unsigned int l_enems [] = 				{ 
-														base_address + ENEMS0_H_BIN_OFFS,
-														base_address + ENEMS1_H_BIN_OFFS,
-													};
-	const unsigned int l_hotspots [] = 				{ 
-	 													base_address + ENEMS0_H_BIN_OFFS + HOTSPOTS_OFFSET_4,
-														base_address + ENEMS1_H_BIN_OFFS + HOTSPOTS_OFFSET_1,
-													};
+	// SMS: enemies + hotspots in data banks (agnes_lib, data/enemsN.bin)
+	const unsigned char l_enems_chr_rombank [] = { 
+		LIB_ENEMS_4_BANK, LIB_ENEMS_4_BANK, LIB_ENEMS_0_BANK, LIB_ENEMS_1_BANK,
+		LIB_ENEMS_4_BANK, LIB_ENEMS_2_BANK, LIB_ENEMS_3_BANK, LIB_ENEMS_4_BANK
+	};
+	const unsigned int l_enems [] = { 
+		LIB_ENEMS_4_ADDR, LIB_ENEMS_4_ADDR, LIB_ENEMS_0_ADDR, LIB_ENEMS_1_ADDR,
+		LIB_ENEMS_4_ADDR, LIB_ENEMS_2_ADDR, LIB_ENEMS_3_ADDR, LIB_ENEMS_4_ADDR
+	};
+	const unsigned int l_hotspots [] = { 
+		LIB_ENEMS_4_ADDR + HOTSPOTS_OFFSET_4, LIB_ENEMS_4_ADDR + HOTSPOTS_OFFSET_4,
+		LIB_ENEMS_0_ADDR + HOTSPOTS_OFFSET_0, LIB_ENEMS_1_ADDR + HOTSPOTS_OFFSET_1,
+		LIB_ENEMS_4_ADDR + HOTSPOTS_OFFSET_4, LIB_ENEMS_2_ADDR + HOTSPOTS_OFFSET_2,
+		LIB_ENEMS_3_ADDR + HOTSPOTS_OFFSET_3, LIB_ENEMS_4_ADDR + HOTSPOTS_OFFSET_4
+	};
 #else
 const unsigned char * const l_enems [] = 		{ enems_4, enems_4, enems_0, enems_1, enems_4, enems_2, enems_3, enems_4 };
 const unsigned char * const l_hotspots [] = 	{ hotspots_4, hotspots_4, hotspots_0, hotspots_1, hotspots_4, hotspots_2, hotspots_3, hotspots_4 };

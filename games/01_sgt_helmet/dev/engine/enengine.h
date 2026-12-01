@@ -16,25 +16,25 @@
 	void enems_persistent_load (void) {
 		#ifdef ENEMS_IN_CHRROM
 			bankswitch (l_enems_chr_rombank [level]);
-			vram_adr (c_enems);
-			rda = VRAM_READ; 	// Dummy read.			
+			CHR_SEEK (c_enems);
+			CHR_SKIP_DUMMY ();	// Dummy read (NES only).			
 
 			for (gpjt = 0; gpjt < 3 * MAP_SIZE; ++ gpjt) {
 				// Skip t
-				rdt = VRAM_READ;
+				rdt = CHR_READ;
 
 				// YX1
-				rda = VRAM_READ;
+				rda = CHR_READ;
 				ep_y [gpjt] = rda & 0xf0;
 				ep_x [gpjt] = rda << 4;
 
 				// YX2
-				rda = VRAM_READ;
+				rda = CHR_READ;
 				rdc = rda & 0xf0;
 				rdb = rda << 4;
 
 				// P, here used for speed
-				rda = VRAM_READ;
+				rda = CHR_READ;
 				rda &= 0x0f;
 				if (rda > 1) rda >>= 1;	// Store converted!
 				ep_mx [gpjt] = ADD_SIGN2 (rdb, ep_x [gpjt], rda);
@@ -148,8 +148,8 @@ void enems_load (void) {
 
 	#ifdef ENEMS_IN_CHRROM
 		bankswitch (l_enems_chr_rombank [level]);
-		vram_adr (c_enems + (n_pant << 2) + (n_pant << 3));	
-		rda = VRAM_READ; 	// Dummy read.
+		CHR_SEEK (c_enems + (n_pant << 2) + (n_pant << 3));	
+		CHR_SKIP_DUMMY ();	// Dummy read (NES only).
 	#else
 		gp_gen = (unsigned char *) (c_enems + (n_pant << 2) + (n_pant << 3));
 	#endif
@@ -165,10 +165,10 @@ void enems_load (void) {
 			if (ep_dead [rdc]) {
 				_en_t = 0;
 				#ifdef ENEMS_IN_CHRROM
-					rda = VRAM_READ;
-					rda = VRAM_READ;
-					rda = VRAM_READ;
-					rda = VRAM_READ;
+					rda = CHR_READ;
+					rda = CHR_READ;
+					rda = CHR_READ;
+					rda = CHR_READ;
 				#else
 					gp_gen += 4;
 				#endif
@@ -177,23 +177,23 @@ void enems_load (void) {
 		{
 			#ifdef ENEMS_IN_CHRROM
 				// First get T, then do whatever I need
-				_en_t = VRAM_READ;
+				_en_t = CHR_READ;
 
 				// General...
 				_en_state = 0;
 
 				// YX1
-				rda = VRAM_READ;
+				rda = CHR_READ;
 				_en_y1 = rda & 0xf0;
 				_en_x1 = rda << 4;
 
 				// YX2
-				rda = VRAM_READ;
+				rda = CHR_READ;
 				_en_y2 = rda & 0xf0;
 				_en_x2 = rda << 4;
 			
 				// P, here used for speed
-				rda = VRAM_READ;
+				rda = CHR_READ;
 			#else
 				// First get T, then do whatever I need
 				// _en_t = *gp_gen ++;
@@ -611,6 +611,10 @@ void enems_move (void) {
 		// Enemy is considered active if...
 
 		if (en_is_alive) {
+
+			// SMS: custom hook for live enemies, before they move (my/enems_custom.h).
+			// The _en_* copies are written back after the loop body.
+			#include "my/enems_custom.h"
 
 			// Gotten preliminary:
 			pregotten = (prx + 7 >= _en_x && prx <= _en_x + 15);

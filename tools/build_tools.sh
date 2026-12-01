@@ -12,4 +12,5 @@ $FBC -w all $FBCOPT cpcmap2sms.bas || exit 1
 $FBC $FBCOPT rle44mapMK1.bas || exit 1
 $FBC $FBCOPT eneexp3.bas || exit 1
 $FBC -w all $FBCOPT wyz2vgm.bas || exit 1
-echo "OK: vgm2psg ftxt2vgm agnes_lib smsgfx cpcmap2sms rle44mapMK1 eneexp3 wyz2vgm"
+$FBC $FBCOPT rle44mapchrrom.bas cmdlineparser.bas mtparser.bas || exit 1
+echo "OK: vgm2psg ftxt2vgm agnes_lib smsgfx cpcmap2sms rle44mapMK1 eneexp3 wyz2vgm rle44mapchrrom"

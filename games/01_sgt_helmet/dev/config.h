@@ -74,9 +74,9 @@
 //#define MAP_FORMAT_PACKED				// Each byte in map data = 2 tiles, 16 tiles max.
 //#define MAP_FORMAT_RLE16				// RLE'd by rlemap2. 16 tiles max.
 //#define MAP_FORMAT_RLE53				// RLE'd by rle53mapMK1. 32 tiles max.
-#define MAP_FORMAT_RLE44				// RLE'd by rle44mapMK1. 16 tiles max.
+//#define MAP_FORMAT_RLE44				// RLE'd by rle44mapMK1. 16 tiles max.
 //#define MAP_FORMAT_RLE53_CHRROM		// RLE'd by rle53mapchrrom and stored in CHR-ROM. 32 tiles max.
-//#define MAP_FORMAT_RLE44_CHRROM		// RLE'd by rle44mapchrrom and stored in CHR-ROM. 16 tiles max.
+#define MAP_FORMAT_RLE44_CHRROM		// RLE'd by rle44mapchrrom and stored in CHR-ROM. 16 tiles max. SMS: in data banks
 
 //#define MAP_WITH_DECORATIONS			// Add decorations when use a 16 tiles mode.
 
@@ -119,6 +119,7 @@
 
 #define PLAYER_PUSH_BOXES 				// If defined, tile #14 is pushable
 #define FIRE_TO_PUSH
+#define FIRE_TO_PUSH_HELD				// SMS: hold button 1 and walk into the box (no need to press it on contact)
 
 //#define ENABLE_PUSHED_SCRIPT
 #define PUSHED_TILE_FLAG				1
@@ -270,7 +271,7 @@
 // Enemy types and definitions
 // ---------------------------
 
-//#define ENEMS_IN_CHRROM					// Enems are stored somewhere in CHR-ROM
+#define ENEMS_IN_CHRROM					// Enems are stored somewhere in CHR-ROM. SMS: in data banks
 
 #define ENEMS_LIFE_GAUGE				2	// Amount of shots/punches/kicks needed to kill enemies.
 //#define NEEDS_LIFE_GAUGE_LOGIC			// This is activated automaticly when needed, but you can 

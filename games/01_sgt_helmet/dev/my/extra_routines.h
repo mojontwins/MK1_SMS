@@ -41,3 +41,6 @@ switch (level) {
 		if (n_pant == 5 && pobjs && MAP_PY < 64 && prx < 80) level_won ();
 		break;
 }
+
+// The boulder pushed this frame has been checked against the enemies
+boulder_on = 0;

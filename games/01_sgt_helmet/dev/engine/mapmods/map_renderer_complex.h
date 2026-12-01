@@ -101,12 +101,12 @@ void draw_scr (void) {
 
 	#ifdef MAP_FORMAT_RLE53_CHRROM
 		bankswitch (c_map_chr_rom_bank);
-		vram_adr (c_map [n_pant]);
-		rda = VRAM_READ; 	// Dummy read.
+		CHR_SEEK (c_map [n_pant]);
+		CHR_SKIP_DUMMY ();	// Dummy read (NES only).
 		
 		// UNRLE into scr_buff
 		while (rdm < 192) {
-			rdt = VRAM_READ;
+			rdt = CHR_READ;
 			rda = rdt & 0x1f;
 			
 			rdct = rdt;
@@ -118,12 +118,12 @@ void draw_scr (void) {
 
 	#ifdef MAP_FORMAT_RLE44_CHRROM
 		bankswitch (c_map_chr_rom_bank);
-		vram_adr (c_map [n_pant]);
-		rdt = VRAM_READ; 	// Dummy read.
+		CHR_SEEK (c_map [n_pant]);
+		CHR_SKIP_DUMMY ();	// Dummy read (NES only).
 		
 		// UNRLE into scr_buff
 		while (rdm < 192) {
-			rdt = VRAM_READ;
+			rdt = CHR_READ;
 			rda = rdt & 0x0f;
 
 			rdct = rdt;
@@ -149,15 +149,15 @@ void draw_scr (void) {
 			#endif
 
 				#if defined (MAP_FORMAT_RLE44_CHRROM) || defined (MAP_FORMAT_RLE53)
-					while (rda = VRAM_READ) {
+					while (rda = CHR_READ) {
 						if (rda & 0x80) {
 							rda &= 0x7F;
 							rdct = 1;
 						} else {
-							rdct = VRAM_READ;
+							rdct = CHR_READ;
 						}
 						while (rdct --) {
-							rdm = VRAM_READ;
+							rdm = CHR_READ;
 							add_tile ();
 						}
 					}

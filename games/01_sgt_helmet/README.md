@@ -54,7 +54,7 @@ Controls: UP/DOWN change room, button 2 switches level.
 `dev/build.sh` (or `dev/build.bat`) runs the whole build and writes `dev/sgt_helmet.sms` (128 KB):
 
 1. converts the graphics (`smsgfx`);
-2. converts the maps and enemies in `map_def/` (`rle44mapMK1`, `eneexp3`);
+2. converts the maps and enemies in `map_def/` to data-bank resources (`rle44mapchrrom platform=sms`, `eneexp3 bin`);
 3. converts the CPC music and effects (`mus/wyz_wrap.asm` assembled with z88dk-z80asm, then `wyz2vgm` and `vgm2psg`);
 4. packs the data banks (`agnes_lib pack`);
 5. compiles with z88dk sccz80 (with the char-promotion fix, `toolchain/`);
@@ -75,4 +75,6 @@ Controls: UP/DOWN change room, button 2 switches level.
 - **Music and SFX:** librarian resource ids (`dev/data/res.lst`). The SFX come first, so their ids are the engine's SFX numbers; `res.lst` says which CPC effect each engine SFX uses. All SFX play on SN channel 2 + noise (`definitions.h` wraps `sfx_play`).
 - **Graphics:** loaded once at boot from bank resources (`sms_load_graphics ()` in `game.c`).
 - **Player animation:** 3 frames per direction (`config.h` `CELL_FACING_*`, `my/player_frame_selector.h`).
-- **Engine additions for Helmet:** `my/on_enems_killed.h` hook in `enems_kill`; `PERSISTENT_DEATHS_CUSTOM` (the hook decides which deaths persist: ghosts); `PERSISTENT_BREAKABLE` (broken walls share the `tile_got` bits and come back as `BREAKABLE_ERASE`).
+- **Push:** hold button 1 and walk into a boulder (`FIRE_TO_PUSH_HELD`). Boulders kill or shove enemies (`my/on_tile_pushed.h`, `my/enems_custom.h`).
+- **Level data in a data bank:** `MAP_FORMAT_RLE44_CHRROM` + `ENEMS_IN_CHRROM` (the engine's CHR-ROM reads go through `sms_runtime/chrrom_sms.h`).
+- **Engine additions for Helmet:** `my/on_enems_killed.h` hook in `enems_kill`; `PERSISTENT_DEATHS_CUSTOM` (the hook decides which deaths persist: ghosts); `PERSISTENT_BREAKABLE` (broken walls share the `tile_got` bits and come back as `BREAKABLE_ERASE`); `my/enems_custom.h` hook for live enemies; `my/on_tile_pushed.h` hook in `process_tile.h`.

@@ -21,6 +21,8 @@
 void sfx_play_wyz (unsigned char id) { sfx_play (id, 2); }
 #define sfx_play(id, ch)		sfx_play_wyz (id)
 
+#include "chrrom_sms.h"			// SMS: banked level data reads (CHR_SEEK / CHR_READ)
+
 // Macros
 
 #define COORDS(x,y) 			((x) | ((y) << 4))

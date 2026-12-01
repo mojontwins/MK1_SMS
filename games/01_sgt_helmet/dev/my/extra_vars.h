@@ -8,3 +8,6 @@ unsigned char f_3;				// Level 1: briefing pending (first entry to room 17)
 unsigned char c_is_classic;		// Current level is a classic mission
 
 #include "my/helmet_decos.h"
+
+// Boulders vs enemies (my/on_tile_pushed.h, my/enems_custom.h)
+unsigned char boulder_on, boulder_x, boulder_y, boulder_dx, boulder_dy;

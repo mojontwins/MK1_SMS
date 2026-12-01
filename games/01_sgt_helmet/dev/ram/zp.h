@@ -263,3 +263,6 @@ unsigned char c_max_bolts;              // Number of locks in current level
     unsigned char script_result, sc_terminado, sc_continuar;
 #endif
     
+#ifdef __SMS__
+const unsigned char *gp_chr;                // CHR-ROM data pointer (data banks on SMS)
+#endif

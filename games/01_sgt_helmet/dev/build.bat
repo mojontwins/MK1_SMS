@@ -13,9 +13,20 @@ pushd ..\gfx
 ..\..\..\tools\smsgfx.exe gfx.spt || exit /b 1
 popd
 
-echo == maps and enemies (map_def -^> assets)
-for %%m in (0 1 2) do "%T%\rle44mapMK1.exe" ..\map_def\map%%m.map assets\map%%m.h 1 24 15 %%m 1 scrsizes nodecos cwithheader > nul || exit /b 1
-for %%e in (0 1 2 3 4) do "%T%\eneexp3.exe" ..\map_def\enems%%e.ene assets\enems%%e.h %%e 1 > nul || exit /b 1
+echo == maps and enemies (map_def -^> data banks)
+rem Maps: rle44mapchrrom platform=sms -^> data\maps.bin_map_NN.bin + a librarian
+rem list fragment (data\maps.bin.lst) + assets\maps.h (screen offsets, locks).
+(
+echo ../map_def/map0.map,1,24,15,fixmappy,nodecos,prefix=MAP_00
+echo ../map_def/map1.map,1,24,15,fixmappy,nodecos,prefix=MAP_01
+echo ../map_def/map2.map,1,24,15,fixmappy,nodecos,prefix=MAP_02
+) > data\maps.txt
+"%T%\rle44mapchrrom.exe" in=data\maps.txt bin=data\maps.bin out=assets\maps.h platform=sms > nul || exit /b 1
+rem Enemies + hotspots: eneexp3 bin -^> data\enemsN.bin (assets\enemsN.h: offsets, counts)
+for %%e in (0 1 2 3 4) do (
+	"%T%\eneexp3.exe" ..\map_def\enems%%e.ene assets\enems%%e.h %%e 1 bin > nul || exit /b 1
+	move /y assets\enems%%e.h.bin data\enems%%e.bin > nul
+)
 
 echo == music and SFX (CPC WYZ -^> SN76489 VGM -^> PSG with rate header)
 z88dk-z80asm -b -o=data\wyz.bin ..\mus\wyz_wrap.asm || exit /b 1

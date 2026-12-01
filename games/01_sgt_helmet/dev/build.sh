@@ -9,9 +9,16 @@ T=$R/tools; NL=$R/neslib_sms; RT=$R/sms_runtime
 echo "== graphics"
 ( cd ../gfx && ../../../tools/smsgfx gfx.spt )
 
-echo "== maps and enemies (map_def -> assets)"
-for m in 0 1 2; do "$T/rle44mapMK1" ../map_def/map$m.map assets/map$m.h 1 24 15 $m 1 scrsizes nodecos cwithheader > /dev/null; done
-for e in 0 1 2 3 4; do "$T/eneexp3" ../map_def/enems$e.ene assets/enems$e.h $e 1 > /dev/null; done
+echo "== maps and enemies (map_def -> data banks)"
+# Maps: rle44mapchrrom platform=sms -> data/maps.bin_map_NN.bin + a librarian
+# list fragment (data/maps.bin.lst) + assets/maps.h (screen offsets, locks).
+printf "../map_def/map0.map,1,24,15,fixmappy,nodecos,prefix=MAP_00\n../map_def/map1.map,1,24,15,fixmappy,nodecos,prefix=MAP_01\n../map_def/map2.map,1,24,15,fixmappy,nodecos,prefix=MAP_02\n" > data/maps.txt
+"$T/rle44mapchrrom" in=data/maps.txt bin=data/maps.bin out=assets/maps.h platform=sms > /dev/null
+# Enemies + hotspots: eneexp3 bin -> data/enemsN.bin (assets/enemsN.h: offsets, counts)
+for e in 0 1 2 3 4; do
+	"$T/eneexp3" ../map_def/enems$e.ene assets/enems$e.h $e 1 bin > /dev/null
+	mv -f assets/enems$e.h.bin data/enems$e.bin
+done
 
 echo "== music and SFX (CPC WYZ -> SN76489 VGM -> PSG with rate header)"
 z88dk-z80asm -b -o=data/wyz.bin ../mus/wyz_wrap.asm

@@ -1,7 +1,11 @@
 #!/bin/sh
-# Build the AGNES-SMS music tools with FreeBASIC (fbc on PATH, or FBC=/path/to/fbc)
+# Build the MK1_SMS FreeBASIC tools (fbc on PATH, or FBC=/path/to/fbc).
+# Linux needs libpng (1.6) for smsgfx; if fbc can't start, see toolchain/shim.
+# Extra fbc options (e.g. -p <shimdir>) can be passed in FBCOPT.
 cd "$(dirname "$0")" || exit 1
 FBC=${FBC:-fbc}
-$FBC -w all vgm2psg.bas || exit 1
-$FBC -w all ftxt2vgm.bas || exit 1
-echo "OK: vgm2psg ftxt2vgm"
+$FBC -w all $FBCOPT vgm2psg.bas || exit 1
+$FBC -w all $FBCOPT ftxt2vgm.bas || exit 1
+$FBC -w all $FBCOPT agnes_lib.bas || exit 1
+$FBC -w all $FBCOPT smsgfx.bas pnginterface.bas -x smsgfx || exit 1
+echo "OK: vgm2psg ftxt2vgm agnes_lib smsgfx"

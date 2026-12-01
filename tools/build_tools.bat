@@ -1,8 +1,12 @@
 @echo off
-rem Build the AGNES-SMS music tools with FreeBASIC (fbc on PATH, or set FBC=C:\path\to\fbc.exe)
+rem Build the MK1_SMS FreeBASIC tools (fbc on PATH, or set FBC=C:\path\to\fbc.exe).
+rem smsgfx needs libpng: copy libpng.dll.a, libpng3.dll and zlib1.dll from
+rem MK1_NES\src\utils into this folder (the same files AGNES' mkts uses).
 setlocal
 cd /d "%~dp0"
 if "%FBC%"=="" set FBC=fbc
 "%FBC%" -w all vgm2psg.bas || exit /b 1
 "%FBC%" -w all ftxt2vgm.bas || exit /b 1
-echo OK: vgm2psg.exe ftxt2vgm.exe
+"%FBC%" -w all agnes_lib.bas || exit /b 1
+"%FBC%" -w all smsgfx.bas pnginterface.bas -x smsgfx.exe || exit /b 1
+echo OK: vgm2psg.exe ftxt2vgm.exe agnes_lib.exe smsgfx.exe

@@ -63,7 +63,7 @@
         PUBLIC  _oam_clear, _oam_size, _oam_spr, _oam_meta_spr, _oam_hide_rest
         PUBLIC  _pal_all, _pal_bg, _pal_spr, _pal_col, _pal_clear, _pal_bright
         PUBLIC  _pad_poll, _pad_trigger, _pad_state
-        PUBLIC  _scroll, _split
+        PUBLIC  _scroll, _split, _nt_row_upload
         PUBLIC  _bank_bg, _bank_spr, _bankswitch
         PUBLIC  _rand8, _rand16, _set_rand
         PUBLIC  _set_vram_update, _vram_adr, _vram_put, _vram_fill, _vram_inc
@@ -226,6 +226,29 @@ irq_upd:
         dec     d
         jp      nz, irq_upd
 irq_noupd:
+
+        ; --- 3b. name table row: nt_row_upload () leaves one block (up to 255
+        ;     bytes, e.g. two character rows = one metatile row, 128 bytes) to
+        ;     copy here, so a scroller writes the incoming row and moves the
+        ;     scroll register in the same vblank.
+        ld      a, (hal_row_len)
+        or      a
+        jr      z, irq_norow
+        ld      b, a
+        xor     a
+        ld      (hal_row_len), a
+        ld      hl, (hal_row_vram)
+        ld      a, l
+        out     (VDP_CTRL), a
+        ld      a, h
+        or      $40
+        out     (VDP_CTRL), a
+        ld      hl, (hal_row_src)
+        ld      c, VDP_DATA
+irq_row:
+        outi                            ; 16 cycles + jp: 26 per byte (safe pace)
+        jp      nz, irq_row
+irq_norow:
 
         ; --- 4. scroll ---------------------------------------------------------
         ld      a, (hal_scroll_x)
@@ -709,14 +732,35 @@ _scroll:
         xor     a
         sub     l
         ld      (hal_scroll_x), a
-        ld      a, e
+        ex      de, hl                  ; HL = y (16 bits: a scroller's world y)
+        ld      de, -224
 sc_mod:
+        ld      a, h
+        or      a
+        jr      nz, sc_sub
+        ld      a, l
         cp      224
         jr      c, sc_ok
-        sub     224
+sc_sub:
+        add     hl, de
         jr      sc_mod
 sc_ok:
         ld      (hal_scroll_y), a
+        ret
+
+; void nt_row_upload (unsigned int vram, const unsigned char *src, unsigned char len) __z88dk_callee
+; Copies len bytes (1..255) from src to VRAM at the next vblank, before the
+; scroll registers are written. One block per frame; a second call in the
+; same frame replaces the first. src must stay valid until then.
+_nt_row_upload:
+        pop     hl                      ; return
+        pop     bc                      ; C = len
+        pop     de                      ; src
+        ex      (sp), hl                ; HL = vram, return back on the stack
+        ld      (hal_row_vram), hl
+        ld      (hal_row_src), de
+        ld      a, c
+        ld      (hal_row_len), a
         ret
 
 _split:                                 ; callee (x, y): NES sprite-0 split; not used on SMS
@@ -986,6 +1030,9 @@ hal_rot_off:    defb    0               ; 0 = rotation on
 hal_irq_ok:     defb    0
 hal_start:      defb    0
 hal_pal_dirty:  defb    0
+hal_row_vram:   defw    0
+hal_row_src:    defw    0
+hal_row_len:    defb    0
 hal_scroll_x:   defb    0
 hal_scroll_y:   defb    0
 _hal_upd_buf:   defw    0

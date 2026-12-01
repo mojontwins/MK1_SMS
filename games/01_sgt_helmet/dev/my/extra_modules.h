@@ -55,7 +55,7 @@ void hud_show (unsigned char icon, unsigned char val);
 #define TB_RESTORE		3
 
 const unsigned char *ingame_msg;
-unsigned char tb_phase, tb_i, tb_timer, tb_len, tb_col;
+unsigned char tb_phase, tb_i, tb_timer, tb_len, tb_col, tb_crow;
 
 void ingame_text (const unsigned char *s) {
 	// Skip leading spaces (the CPC strings are padded) and centre it
@@ -70,8 +70,17 @@ void ingame_text (const unsigned char *s) {
 void textbar_do (void) {
 	switch (tb_phase) {
 		case TB_DRAW:
-			gp_addr = 0x3800 + ((TB_ROW + TOP_ADJUST) << 6) + (tb_i << 1);
+			#ifdef MAP_SCROLL_VERTICAL
+				// The two character rows at the bottom of the screen, in the
+				// name-table ring (up to 7 px off when cam_y isn't a multiple of 8)
+				tb_crow = ((cam_y >> 3) + 22) % 28;
+			#endif
 			rdb = 16; while (rdb --) {
+				#ifdef MAP_SCROLL_VERTICAL
+					gp_addr = 0x3800 + (((tb_i < 32 ? tb_crow : (tb_crow + 1) % 28)) << 6) + ((tb_i & 31) << 1);
+				#else
+					if ((tb_i & 15) == 0) gp_addr = 0x3800 + ((TB_ROW + TOP_ADJUST) << 6) + (tb_i << 1);
+				#endif
 				rda = ' ';
 				if (tb_i >= 32) {
 					rdc = tb_i - 32 - tb_col;	// position in the text
@@ -86,18 +95,36 @@ void textbar_do (void) {
 			if (-- tb_timer == 0) { tb_phase = TB_RESTORE; tb_i = 0; }
 			break;
 		case TB_RESTORE:
+			#ifdef MAP_SCROLL_VERTICAL
+				// The one or two metatile rows under the bar, whole, from the window
+				{
+					unsigned int r = ((cam_y >> 3) + 22 + tb_i) >> 1;
+					if (tb_i == 0 || r != (((cam_y >> 3) + 22) >> 1)) {
+						sr_row = r;
+						scroll_row_send ();
+					}
+				}
+				if (++ tb_i == 2) tb_phase = TB_IDLE;
+			#else
 			rdb = 4; while (rdb --) {
 				_x = tb_i << 1; _y = TB_ROW + TOP_ADJUST; _t = map_buff [176 + tb_i];
 				update_list_tile ();
 				++ tb_i;
 			}
 			if (tb_i == 16) tb_phase = TB_IDLE;
+			#endif
 			break;
 	}
+	#ifdef MAP_SCROLL_VERTICAL
+		scroll_frozen = (tb_phase != TB_IDLE);
+	#endif
 }
 
 // Room change: the map was redrawn under the bar
 void textbar_on_new_screen (void) {
+	#ifdef MAP_SCROLL_VERTICAL
+		return;		// nothing is redrawn when the player changes room
+	#endif
 	if (tb_phase == TB_RESTORE) tb_phase = TB_IDLE;
 	else if (tb_phase != TB_IDLE) { tb_phase = TB_DRAW; tb_i = 0; }
 }

@@ -93,11 +93,16 @@ void player_init (void) {
 
 void player_render (void) {
 	if (0 == pflickering || half_life) 
+	{
+		#ifdef MAP_SCROLL_VERTICAL
+			scr_dy = pdy;
+		#endif
 		oam_index = oam_meta_spr (
-			prx, pry + SPRITE_ADJUST, 
+			prx, scr_y (pry), 
 			oam_index, 
 			spr_player [psprid]
 		);
+	}
 }
 
 void player_to_pixels (void) {

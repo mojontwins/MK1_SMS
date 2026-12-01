@@ -97,8 +97,12 @@ void game_init (void) {
 
 	#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET)
 		// Clear tile_got persistence
+		#ifdef MAP_SCROLL_VERTICAL
+			memfill (tg_all, 0, MAP_SIZE * 24);
+		#else
 		vram_adr (MAP_CLEAR_LIST_ADDRESS);
 		vram_fill (0, MAP_SIZE*24);
+		#endif
 	#endif
 
 	olife = oammo = oobjs = okeys = 0xff;
@@ -112,10 +116,14 @@ void game_init (void) {
 }
 
 void prepare_scr (void) {
+	#ifdef MAP_SCROLL_VERTICAL
+		// Scroller: only the level start draws; a room change just updates state
+		if (on_pant != 99) { scroll_enter_room (); return; }
+	#endif
 	if (!ft) {
 		fade_out (); 
 		ppu_off ();
-		#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET)
+		#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET) && !defined (MAP_SCROLL_VERTICAL)
 			// Update tile_got persistence
 			rda = on_pant << 3;
 			vram_write (tile_got, MAP_CLEAR_LIST_ADDRESS + (rda << 1) + rda, 24);
@@ -132,12 +140,14 @@ void prepare_scr (void) {
 		prp_idx = 0;
 	#endif
 
+	#ifndef MAP_SCROLL_VERTICAL
 	#ifdef PERSISTENT_ENEMIES
 		// Preserve enems
 		enems_persistent_update ();
 	#endif
 
 	enems_load ();
+	#endif
 	hotspots_create ();	
 
 	#ifdef ENABLE_COCOS
@@ -159,13 +169,17 @@ void prepare_scr (void) {
 		max_chac_chacs = 0;
 	#endif
 
-	#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET)
+	#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET) && !defined (MAP_SCROLL_VERTICAL)
 		// Read tile_got persistence
 		rda = n_pant << 3;
 		vram_read (tile_got, MAP_CLEAR_LIST_ADDRESS + (rda << 1) + rda, 24);
 	#endif
 
+	#ifdef MAP_SCROLL_VERTICAL
+		scroll_level_start ();		// camera, window (rooms + enemies), name table
+	#else
 		draw_scr ();
+	#endif
 
 	#if defined (ENABLE_BREAKABLE) && defined (BREAKABLE_ANIM)
 		do_process_breakable = 0;
@@ -220,7 +234,9 @@ void prepare_scr (void) {
 
 	#include "my/on_entering_screen.h"
 
+	#ifndef MAP_SCROLL_VERTICAL
 	gpit = 3; while (gpit --) en_spr_id [gpit] = en_s [gpit];
+	#endif
 
 	oam_index = 4;
 	prx = px >> FIXBITS; pry = py >> FIXBITS;
@@ -311,12 +327,16 @@ void game_loop (void) {
 		if (!pkill) 
 		#endif
 		{
+		#ifdef MAP_SCROLL_VERTICAL
+			scroll_player_room ();
+		#else
 		flick_override = 0;
 		#include "my/custom_flickscreen.h"
 		if (flick_override == 0) {
 			flickscreen_do_horizontal ();
 			flickscreen_do_vertical ();
 		}
+		#endif
 		}
 		
 		// Change screen ?
@@ -325,6 +345,10 @@ void game_loop (void) {
 			prepare_scr ();
 			on_pant = n_pant;
 		}
+
+		#ifdef MAP_SCROLL_VERTICAL
+			scroll_camera ();
+		#endif
 
 		// Relocate player if spawned on a broken tile
 

@@ -8,6 +8,11 @@
 
 // Between 1 and 2 you can stuff whatever modifications you like.
 
+#ifdef MAP_SCROLL_VERTICAL
+	void scroll_unrle (void);
+	void scroll_blit (void);
+#endif
+
 void add_tile (void) {
 	map_buff [rdm] = rda;
 	++ rdm;
@@ -116,7 +121,9 @@ void draw_scr (void) {
 		}
 	#endif
 
-	#ifdef MAP_FORMAT_RLE44_CHRROM
+	#if defined (MAP_FORMAT_RLE44_CHRROM) && defined (MAP_SCROLL_VERTICAL)
+		scroll_unrle ();			// asm, engine/scroller_early.h
+	#elif defined (MAP_FORMAT_RLE44_CHRROM)
 		bankswitch (c_map_chr_rom_bank);
 		CHR_SEEK (c_map [n_pant]);
 		CHR_SKIP_DUMMY ();	// Dummy read (NES only).
@@ -200,6 +207,11 @@ void draw_scr (void) {
 
 	// Now blit the buffer
 
+	#ifdef MAP_SCROLL_VERTICAL
+		// Behaviours, tile_got, breakable lives: asm (engine/scroller_early.h).
+		// No map_detectors here: none of them is used with the scroller yet.
+		scroll_blit ();
+	#else
 	#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET)
 		rdd = 0;
 	#endif
@@ -221,6 +233,9 @@ void draw_scr (void) {
 		#endif
 
 		map_attr [rdm] = c_behs [rdt];
+		#ifdef MAP_SCROLL_VERTICAL
+			map_buff [rdm] = rdt;		// the window keeps what is drawn (rows are built from it)
+		#endif
 
 		#if defined (ENABLE_BREAKABLE) && !defined (BREAKABLES_SOFT)
 			brk_buff [rdm] = 1;
@@ -228,9 +243,12 @@ void draw_scr (void) {
 
 		#include "engine/mapmods/map_detectors.h"
 
-		_t = rdt; draw_tile ();
-		_x = (_x + 2) & 0x1f; if (!_x) _y += 2;
+		#ifndef MAP_SCROLL_VERTICAL
+			_t = rdt; draw_tile ();
+			_x = (_x + 2) & 0x1f; if (!_x) _y += 2;
+		#endif
 	}
+	#endif
 
 	#if defined (ENABLE_TILE_CHAC_CHAC) && defined (CHAC_CHACS_CLEAR)
 		gpit = max_chac_chacs; while (gpit --) {

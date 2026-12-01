@@ -16,7 +16,7 @@ cd games\01_sgt_helmet\dev
 build.bat
 ```
 
-The ROM is `dev\sgt_helmet.sms`. The build converts everything every time, in this order:
+The ROM is `dev\sgt_helmet.sms`. `build.bat scroll` builds the vertical-scroller version instead, `dev\sgt_helmet_scroll.sms` (same assets; `docs\SCROLLER.md`). The build converts everything every time, in this order:
 
 | Step | From | Tool | To |
 |---|---|---|---|

@@ -42,8 +42,12 @@ void hotspots_paint (void) {
 	if (hrt == HOTSPOT_TYPE_RESONATOR && res_on) rda = HOTSPOT_TYPE_RESONATOR_ON;
 #endif
 
-	oam_index = oam_meta_spr (
-		hrx, hry + SPRITE_ADJUST, 
+	#ifdef MAP_SCROLL_VERTICAL
+		scr_dy = pdy;
+	#endif
+	rdy = scr_y (hry);
+	if (scr_vis) oam_index = oam_meta_spr (
+		hrx, rdy, 
 		oam_index, 
 		spr_hs [rda]
 	);

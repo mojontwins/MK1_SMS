@@ -140,3 +140,7 @@ CPU, profiled over the same 300 frames of play (NTSC), before → after:
 - **Shifts:** sccz80 calls a loop (`l_asr_hl_by_e`, ~35 cycles a bit + the call) for every `x >> n`, even `unsigned char >> 4`. `toolchain/sccz80_shifts.rules` (zcc `-custom-copt-rules`) unrolls them: `srl l` ×n when the value is a byte, `sra h / rr l` ×n otherwise, and na_th_an's `HLshr6_A` for `>> 6` into a byte (the fixed point → pixel conversions). Costs ~550 bytes of code, all builds of the game use it.
 - **HUD:** `hud_draw ()` (in `engine/frame.h`) writes the 4 sprites straight into the HAL's SAT shadow (`hal_sat_hi`, now PUBLIC in `neslib_sms`).
 - **Next, if needed:** `enems_move` (~25 % of a frame, mostly array ↔ `_en_*` copies and the type `switch`, `l_case`), `player_move` (~10 %).
+
+## Vertical scroller
+
+Built: `build.bat scroll` → `sgt_helmet_scroll.sms`. Design and status: `docs/SCROLLER.md`.

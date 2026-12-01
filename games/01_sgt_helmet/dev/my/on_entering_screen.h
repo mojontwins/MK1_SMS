@@ -19,7 +19,13 @@ if (c_is_classic) {
 		gp_gen = (unsigned char *) " KILL GHOSTS TO COLLECT KEYS!";
 	}
 }
+#ifdef MAP_SCROLL_VERTICAL
+	// Scroller: rooms come and go all the time, and the camera stops while a
+	// message shows: the level's message once, the computer room's every time.
+	if (gp_gen && (f_3 || (c_is_classic && n_pant == 0))) ingame_text (gp_gen);
+#else
 if (gp_gen && (level != 1 || (n_pant == 17 && f_3))) ingame_text (gp_gen);
+#endif
 f_3 = 0;
 
 // The motorbike gag, levels 2 and 5

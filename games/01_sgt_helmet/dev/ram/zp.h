@@ -45,6 +45,7 @@ unsigned char oam_index;
 // Enemies
 
 unsigned char en_initial;               // First enemy to process in current screen, current frame (cycles 0, 1, 2, ...)
+unsigned char en_base;                  // First slot enems_load fills (the scroller loads two rooms)
 unsigned char en_offs;                  // Precalculated value: n_pant * 3; used to index data related to enemy persistence
 
 unsigned char en_fr;                    // (Temporal) enemies frame number
@@ -54,23 +55,23 @@ unsigned char touched;                  // (Temporal) an enemy collided with the
 unsigned char en_is_alive;              // (Temporal) current enemy is alive, used when enemies respawning is on.
 unsigned char pregotten;                // (Temporal) player <-> current enemy horizontal overlap flag.
 
-unsigned char en_cttouched [3];         // Counters used to show explosions / flickering
-unsigned char en_flags [3];             // Enemies flags
-unsigned char en_life [3];              // Enemies life gauges
-unsigned char en_status [3];            // Enemies statused, repurposed per enemy type
-unsigned char en_ct [3];                // Enemies General repurposeable counter
+unsigned char en_cttouched [EN_SLOTS];         // Counters used to show explosions / flickering
+unsigned char en_flags [EN_SLOTS];             // Enemies flags
+unsigned char en_life [EN_SLOTS];              // Enemies life gauges
+unsigned char en_status [EN_SLOTS];            // Enemies statused, repurposed per enemy type
+unsigned char en_ct [EN_SLOTS];                // Enemies General repurposeable counter
 
-unsigned char en_rawv [3];              // Speed, used for pursuer-type enemies
+unsigned char en_rawv [EN_SLOTS];              // Speed, used for pursuer-type enemies
 
 #ifdef ENEMS_RECOIL_ON_HIT
-    signed char en_rmx [3];             // If recoiling, recoil direction in the X axis.
+    signed char en_rmx [EN_SLOTS];             // If recoiling, recoil direction in the X axis.
     #ifdef PLAYER_TOP_DOWN
-        signed char en_rmy [3];         // If recoiling, recoil direction in the Y axis.
+        signed char en_rmy [EN_SLOTS];         // If recoiling, recoil direction in the Y axis.
     #endif
 #endif
 
 #ifdef ENABLE_COMPILED_ENEMS
-    const unsigned char *en_behptr [3]; // A pointer to curren enemy script for compiled enemies.
+    const unsigned char *en_behptr [EN_SLOTS]; // A pointer to curren enemy script for compiled enemies.
 #endif
 
 // Those variables are used as temporal copies of general arrays defined in BSS (check bss.h)

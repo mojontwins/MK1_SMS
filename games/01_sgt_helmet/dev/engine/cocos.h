@@ -137,8 +137,12 @@ void cocos_do (void) {
 
 
 		// Render
-			oam_index = oam_spr (
-				rdx, rdy + SPRITE_ADJUST, 
+			#ifdef MAP_SCROLL_VERTICAL
+				scr_dy = pdy;
+			#endif
+			rdm = scr_y (rdy);
+			if (scr_vis) oam_index = oam_spr (
+				rdx, rdm, 
 				COCO_PATTERN, 
 				COCO_PALETTE, 
 				oam_index

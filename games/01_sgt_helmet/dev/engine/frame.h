@@ -60,7 +60,7 @@ void hud_draw (void) {
 		inc	l
 		ld	(hl), HUD_X + 8
 		inc	l
-		ld	(hl), HUD_TILE_EQUAL
+		ld	(hl), 0 + HUD_TILE_EQUAL
 		inc	l
 		ld	(hl), HUD_X + 16
 		inc	l

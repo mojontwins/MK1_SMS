@@ -1,8 +1,17 @@
 @echo off
 rem Sgt. Helmet SMS: assets + compile + 128 KB ROM.
 rem Needs: z88dk (zcc on PATH, ZCCCFG set), the MK1_SMS tools built (tools\build_tools.bat).
+rem "build.bat scroll" builds the vertical scroller instead: sgt_helmet_scroll.sms
 setlocal
 cd /d "%~dp0"
+set VARIANT=
+set OUT=helmet
+set ROM=sgt_helmet.sms
+if "%1"=="scroll" (
+	set VARIANT=-DMAP_SCROLL_VERTICAL -Ca-DMAP_SCROLL_VERTICAL
+	set OUT=helmet_scroll
+	set ROM=sgt_helmet_scroll.sms
+)
 set R=..\..\..
 set T=%R%\tools
 set NL=%R%\neslib_sms
@@ -45,11 +54,11 @@ echo == librarian
 
 echo == compile
 if not exist %NL%\lib\neslib_sms.lib call %NL%\build_lib.bat > nul
-zcc +sms -O3 -custom-copt-rules=..\..\..\toolchain\sccz80_shifts.rules -m -crt0=%RT%\crt0_agnes.asm -I. -I%RT% -I%NL%\include -Ca-I%RT% game.c %RT%\printer_sms.asm %RT%\general_sms.asm assets\res_index.asm -L%NL%\lib -lneslib_sms_psglib -lneslib_sms -o helmet -create-app || exit /b 1
+zcc +sms -O3 -custom-copt-rules=..\..\..\toolchain\sccz80_shifts.rules -m -crt0=%RT%\crt0_agnes.asm -I. -I%RT% -I%NL%\include -Ca-I%RT% %VARIANT% game.c %RT%\printer_sms.asm %RT%\general_sms.asm assets\res_index.asm -L%NL%\lib -lneslib_sms_psglib -lneslib_sms -o %OUT% -create-app || exit /b 1
 
 echo == ROM
-"%T%\agnes_lib.exe" rom helmet.sms assets\res sgt_helmet.sms kb=128 || exit /b 1
-dir sgt_helmet.sms
+"%T%\agnes_lib.exe" rom %OUT%.sms assets\res %ROM% kb=128 || exit /b 1
+dir %ROM%
 goto :eof
 
 :song

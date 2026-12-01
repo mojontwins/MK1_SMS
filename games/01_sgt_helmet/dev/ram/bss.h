@@ -23,8 +23,19 @@ unsigned char fade_delay;               // # of frames per brightness level in f
 
 // Current screen
 
+#ifdef MAP_SCROLL_VERTICAL
+	// Scroller: a window of the two rooms on screen (top = cam_room, bottom =
+	// cam_room + 1), back to back, with walls around it. map_attr / map_buff
+	// point at the player's room in the window (or at the room being decoded),
+	// so map_attr [COORDS (x, 12)] is row 0 of the room below, and so on.
+	unsigned char win_attr [16 + 384 + 64];	// 1 row of walls above, 4 below
+	unsigned char win_map [384];
+	unsigned char *map_attr;                // Player's room in the window: tile behaviours
+	unsigned char *map_buff;                // Player's room in the window: tile numbers
+#else
 unsigned char map_attr [192];           // Current screen (room) tile behaviours
 unsigned char map_buff [192];           // Current screen (room) tile numbers
+#endif
 
 // Game flow
 
@@ -125,7 +136,12 @@ unsigned char oam_index_player;         // Index copy
 
 #ifdef ENABLE_BREAKABLE
     #ifndef BREAKABLES_SOFT
+        #ifdef MAP_SCROLL_VERTICAL
+            unsigned char win_brk [384];
+            unsigned char *brk_buff;    // Player's room in the window
+        #else
         unsigned char brk_buff [192];   // A "life gauge" for each tile on screen, used when BREAKABLES_SOFT is unset.
+        #endif
     #endif
     #ifdef BREAKABLE_ANIM
         unsigned char brkf [BREAKABLE_MAX];
@@ -203,58 +219,58 @@ unsigned char flags [MAX_FLAGS];        // Array of flags used by interactives, 
 
 // More globals for baddies (for current screen)
 
-unsigned char en_t [3];                 // Enemy types.
+unsigned char en_t [EN_SLOTS];                 // Enemy types.
 
-unsigned char en_x [3];                 // Enemy X coordinates.
-unsigned char en_y [3];                 // Enemy Y coordinates.
+unsigned char en_x [EN_SLOTS];                 // Enemy X coordinates.
+unsigned char en_y [EN_SLOTS];                 // Enemy Y coordinates.
 
-unsigned char en_x1 [3];
-unsigned char en_y1 [3];                // Enemy starting point coordinates (for patrollers, repurposed for other types)
+unsigned char en_x1 [EN_SLOTS];
+unsigned char en_y1 [EN_SLOTS];                // Enemy starting point coordinates (for patrollers, repurposed for other types)
 
-unsigned char en_x2 [3];
-unsigned char en_y2 [3];                // Enemy ending point coordinates (for patrollers, repurposed for other types)
+unsigned char en_x2 [EN_SLOTS];
+unsigned char en_y2 [EN_SLOTS];                // Enemy ending point coordinates (for patrollers, repurposed for other types)
 
-signed char en_mx [3];                  // Enemy direction + speed in the X axis.
-signed char en_my [3];                  // Enemy direction + speed in the Y axis.
+signed char en_mx [EN_SLOTS];                  // Enemy direction + speed in the X axis.
+signed char en_my [EN_SLOTS];                  // Enemy direction + speed in the Y axis.
 
-unsigned char en_s [3];                 // Enemy base sprite index in spr_enems.
-unsigned char en_facing [3];            // Generally, 0 = facing right, 4 = facing left.
+unsigned char en_s [EN_SLOTS];                 // Enemy base sprite index in spr_enems.
+unsigned char en_facing [EN_SLOTS];            // Generally, 0 = facing right, 4 = facing left.
 
-unsigned char en_state [3];             // Enemy State
+unsigned char en_state [EN_SLOTS];             // Enemy State
 
 unsigned char en_spr_x_mod;             // Modifier to X position of sprite (for effects)
 
 #ifdef ENEMS_CAN_RESPAWN
-    unsigned char en_respawn [3];       // If true, enems can respawn.
-    unsigned char en_resx [3];
-    unsigned char en_resy [3];          // Respawn coordinates.
-    signed char en_resmx [3];
-    signed char en_resmy [3];           // Respawn mx, my.
+    unsigned char en_respawn [EN_SLOTS];       // If true, enems can respawn.
+    unsigned char en_resx [EN_SLOTS];
+    unsigned char en_resy [EN_SLOTS];          // Respawn coordinates.
+    signed char en_resmx [EN_SLOTS];
+    signed char en_resmy [EN_SLOTS];           // Respawn mx, my.
 #endif
 
 // Fixed point variables (coordiantes, velocity) for some kinds of enemies.
 
 #ifdef ENEMS_NEED_FP
-    signed int enf_x [3];
-    signed int enf_vx [3];
-    signed int enf_y [3];
-    signed int enf_vy [3];
+    signed int enf_x [EN_SLOTS];
+    signed int enf_vx [EN_SLOTS];
+    signed int enf_y [EN_SLOTS];
+    signed int enf_vy [EN_SLOTS];
 #endif
 
 // Generator for PURSUER type enemies.
 
 #ifdef ENABLE_GENERATORS
-    unsigned char en_generator_life [3];
+    unsigned char en_generator_life [EN_SLOTS];
                                         // Generators life gauge.
-    unsigned char gen_was_hit [3];      // True if generator was hit.
+    unsigned char gen_was_hit [EN_SLOTS];      // True if generator was hit.
 #endif
 
-unsigned char en_spr_id [3];
+unsigned char en_spr_id [EN_SLOTS];
 
 // Temporal invincibility
 
 #ifdef ENEMS_INVINCIBILITY
-    unsigned char en_invincible [3];
+    unsigned char en_invincible [EN_SLOTS];
 #endif
 
 // Persistent enemies (position / movement is remembered)
@@ -358,7 +374,14 @@ unsigned char en_spr_id [3];
 
 #ifdef ENABLE_TILE_GET
     #ifdef PERSISTENT_TILE_GET
+        #ifdef MAP_SCROLL_VERTICAL
+            // Scroller: every room's bits in RAM (the window decodes rooms
+            // while the player is in another one). tile_got = the room n_pant.
+            unsigned char tg_all [MAP_SIZE * 24];
+            #define tile_got (tg_all + (n_pant << 4) + (n_pant << 3))
+        #else
         unsigned char tile_got [24];        // Buffer for current screen
+        #endif
     #endif
 #endif
 

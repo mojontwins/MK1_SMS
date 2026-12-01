@@ -85,7 +85,11 @@ switch (_en_state) {
 
 #ifdef PURSUERS_MAY_FIRE
 			// Shoot
-			if (_en_x2) {
+			if (_en_x2
+				#ifdef MAP_SCROLL_VERTICAL
+					&& !en_far		// shots live in the player's room
+				#endif
+			) {
 				if ((rand8() & _en_y2) == 1) {
 					rdx = _en_x + 4;
 					rdy = _en_y + 4;

@@ -1,3 +1,10 @@
+// Enemy slots: 3 per room; the scroller keeps two rooms (6 slots, by room parity)
+#ifdef MAP_SCROLL_VERTICAL
+	#define EN_SLOTS 6
+#else
+	#define EN_SLOTS 3
+#endif
+
 // NES MK1 v1.0
 // Copyleft Mojon Twins 2013, 2015, 2017, 2018
 

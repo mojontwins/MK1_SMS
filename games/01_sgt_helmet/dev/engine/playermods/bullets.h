@@ -100,8 +100,14 @@ void bullets_move (void) {
 			#ifdef PLAYER_BULLET_FLICKERS
 			if (bst [bi] > PLAYER_BULLET_FLICKERS || half_life)
 			#endif
-			oam_index = oam_spr (
-				bx [bi], SPRITE_ADJUST + by [bi], 
+			#ifdef MAP_SCROLL_VERTICAL
+				scr_dy = pdy;
+				// Room-local: a bullet leaving the player's room is gone
+				if (by [bi] < 12 || by [bi] > 204) { bst [bi] = 0; b_slots [b_slots_i] = bi; ++ b_slots_i; continue; }
+			#endif
+			rdy = scr_y (by [bi]);
+			if (scr_vis) oam_index = oam_spr (
+				bx [bi], rdy, 
 				BULLET_PATTERN, BULLET_PALETTE,
 				oam_index
 			);

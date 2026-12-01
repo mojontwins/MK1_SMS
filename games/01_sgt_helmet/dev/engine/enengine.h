@@ -1,3 +1,13 @@
+#ifdef ENEMS_NEED_FP
+	#asm
+		defc ENEMS_NEED_FP_ASM = 1
+	#endasm
+#else
+	#asm
+		defc ENEMS_NEED_FP_ASM = 0
+	#endasm
+#endif
+
 // NES MK1 v1.0
 // Copyleft Mojon Twins 2013, 2015, 2017, 2018
 
@@ -90,38 +100,187 @@
 	}
 #endif
 
+// SMS: the per-enemy copies between the slot arrays and the _en_* working
+// variables, in asm (from C they cost ~1300 cycles each way per enemy; this
+// is ~600). gpit = slot.
 void enems_update_unsigned_char_arrays (void) {
+#asm
+		ld	a, (_gpit)
+		ld	e, a
+		ld	d, 0
+		ld	hl, _en_t
+		add	hl, de
+		ld	a, (__en_t)
+		ld	(hl), a
+		ld	hl, _en_s
+		add	hl, de
+		ld	a, (__en_s)
+		ld	(hl), a
+		ld	hl, _en_x
+		add	hl, de
+		ld	a, (__en_x)
+		ld	(hl), a
+		ld	hl, _en_y
+		add	hl, de
+		ld	a, (__en_y)
+		ld	(hl), a
+		ld	hl, _en_x1
+		add	hl, de
+		ld	a, (__en_x1)
+		ld	(hl), a
+		ld	hl, _en_x2
+		add	hl, de
+		ld	a, (__en_x2)
+		ld	(hl), a
+		ld	hl, _en_y1
+		add	hl, de
+		ld	a, (__en_y1)
+		ld	(hl), a
+		ld	hl, _en_y2
+		add	hl, de
+		ld	a, (__en_y2)
+		ld	(hl), a
+		ld	hl, _en_mx
+		add	hl, de
+		ld	a, (__en_mx)
+		ld	(hl), a
+		ld	hl, _en_my
+		add	hl, de
+		ld	a, (__en_my)
+		ld	(hl), a
+		ld	hl, _en_ct
+		add	hl, de
+		ld	a, (__en_ct)
+		ld	(hl), a
+		ld	hl, _en_facing
+		add	hl, de
+		ld	a, (__en_facing)
+		ld	(hl), a
+		ld	hl, _en_state
+		add	hl, de
+		ld	a, (__en_state)
+		ld	(hl), a
+	IF ENEMS_NEED_FP_ASM
+		ld	hl, _enf_x
+		add	hl, de
+		add	hl, de
+		ld	bc, (__enf_x)
+		ld	(hl), c
+		inc	hl
+		ld	(hl), b
+		ld	hl, _enf_vx
+		add	hl, de
+		add	hl, de
+		ld	bc, (__enf_vx)
+		ld	(hl), c
+		inc	hl
+		ld	(hl), b
+		ld	hl, _enf_y
+		add	hl, de
+		add	hl, de
+		ld	bc, (__enf_y)
+		ld	(hl), c
+		inc	hl
+		ld	(hl), b
+		ld	hl, _enf_vy
+		add	hl, de
+		add	hl, de
+		ld	bc, (__enf_vy)
+		ld	(hl), c
+		inc	hl
+		ld	(hl), b
+	ENDIF
+#endasm
+}
 
-	en_t [gpit] = _en_t;
-
-	en_s [gpit] = _en_s;
-
-	en_x [gpit] = _en_x;
-
-	en_y [gpit] = _en_y;
-
-	en_x1 [gpit] = _en_x1;
-
-	en_x2 [gpit] = _en_x2;
-
-	en_y1 [gpit] = _en_y1;
-
-	en_y2 [gpit] = _en_y2;
-
-	en_mx [gpit] = _en_mx;
-
-	en_my [gpit] = _en_my;
-
-	en_ct [gpit] = _en_ct;
-
-	en_facing [gpit] = _en_facing;
-
-	en_state [gpit] = _en_state;
-
-	#ifdef ENEMS_NEED_FP
-		enf_x [gpit] = _enf_x; enf_vx [gpit] = _enf_vx;
-		enf_y [gpit] = _enf_y; enf_vy [gpit] = _enf_vy;
-	#endif
+void enems_load_vars (void) {
+#asm
+		ld	a, (_gpit)
+		ld	e, a
+		ld	d, 0
+		ld	hl, _en_t
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_t), a
+		ld	hl, _en_s
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_s), a
+		ld	hl, _en_x
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_x), a
+		ld	hl, _en_y
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_y), a
+		ld	hl, _en_x1
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_x1), a
+		ld	hl, _en_x2
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_x2), a
+		ld	hl, _en_y1
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_y1), a
+		ld	hl, _en_y2
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_y2), a
+		ld	hl, _en_mx
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_mx), a
+		ld	hl, _en_my
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_my), a
+		ld	hl, _en_ct
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_ct), a
+		ld	hl, _en_facing
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_facing), a
+		ld	hl, _en_state
+		add	hl, de
+		ld	a, (hl)
+		ld	(__en_state), a
+	IF ENEMS_NEED_FP_ASM
+		ld	hl, _enf_x
+		add	hl, de
+		add	hl, de
+		ld	c, (hl)
+		inc	hl
+		ld	b, (hl)
+		ld	(__enf_x), bc
+		ld	hl, _enf_vx
+		add	hl, de
+		add	hl, de
+		ld	c, (hl)
+		inc	hl
+		ld	b, (hl)
+		ld	(__enf_vx), bc
+		ld	hl, _enf_y
+		add	hl, de
+		add	hl, de
+		ld	c, (hl)
+		inc	hl
+		ld	b, (hl)
+		ld	(__enf_y), bc
+		ld	hl, _enf_vy
+		add	hl, de
+		add	hl, de
+		ld	c, (hl)
+		inc	hl
+		ld	b, (hl)
+		ld	(__enf_vy), bc
+	ENDIF
+#endasm
 }
 
 void enems_facing (void) {
@@ -158,7 +317,8 @@ void enems_load (void) {
 		en_offs = rdc = (n_pant << 1) + n_pant;
 	#endif
 
-	for (gpit = 0; gpit < 3; ++ gpit) {
+	// SMS scroller: the room's 3 enemies go to slots en_base .. en_base + 2
+	for (gpit = en_base; gpit < en_base + 3; ++ gpit) {
 		
 		#ifdef PERSISTENT_DEATHS	
 			// Fast hack. If enemy is dead, change for type 0 and skip data.
@@ -507,6 +667,16 @@ void enems_load (void) {
 	}
 #endif
 
+#ifdef MAP_SCROLL_VERTICAL
+	// Load room n_pant's enemies into slots base .. base + 2
+
+	// Run as the player (between enemies, and after them)
+	void scroll_en_player_ctx (void) {
+		if (en_far) { pry = sv_pry; py = sv_py; en_far = 0; }
+		map_attr = p_attr;
+	}
+#endif
+
 void enems_move (void) {
 #ifndef PLAYER_TOP_DOWN	
 	pgotten = pgtmx = pgtmy = 0;
@@ -514,44 +684,36 @@ void enems_move (void) {
 	
 	// Updates sprites
 	touched = 0;
+#ifdef MAP_SCROLL_VERTICAL
+	// Scroller: 6 slots, two rooms. The HAL rotates the sprite order already.
+	en_far = 0;
+	for (gpit = 0; gpit < EN_SLOTS; ++ gpit) {
+		// Enemy's room context: its half of the window, its offset on screen,
+		// its persistence index; for an enemy in the other room, the player
+		// is "far above" (pry 0) or "far below" (pry 255), so chasers go the
+		// right way and nothing touches.
+		scroll_en_player_ctx ();
+		if (en_t [gpit] == 0) continue;
+		rdb = en_bank_room [gpit >= 3];
+		if (rdb >= MAP_H) continue;
+		if (rdb == cam_room) { map_attr = win_attr + 16; en_dy = win_dy0; }
+		else { map_attr = win_attr + 16 + 192; en_dy = win_dy0 + 192; }
+		scr_dy = en_dy;
+		en_offs = rdb * 3 - (gpit >= 3 ? 3 : 0);
+		if (rdb != n_pant) {
+			en_far = 1; sv_pry = pry; sv_py = py;
+			pry = rdb < n_pant ? 255 : 0; py = pry << FIXBITS;
+		}
+#else
 	++ en_initial; if (en_initial >= 3) en_initial = 0;
 	gpit = en_initial;
 	gpjt = 3; while (gpjt --) {
 		gpit += 2; if (gpit > 2) gpit -=3;
+#endif
 		
-		// Copy arrays -> temporal vars in ZP
-
-
-		_en_t = en_t [gpit];
-
-		_en_s = en_s [gpit];
-
-		_en_x = en_x [gpit];
-
-		_en_y = en_y [gpit];
-
-		_en_x1 = en_x1 [gpit];
-
-		_en_x2 = en_x2 [gpit];
-
-		_en_y1 = en_y1 [gpit];
-
-		_en_y2 = en_y2 [gpit];
-
-		_en_mx = en_mx [gpit];
-
-		_en_my = en_my [gpit];
-
-		_en_ct = en_ct [gpit];
-
-		_en_facing = en_facing [gpit];
-
-		_en_state = en_state [gpit];
-
-		#ifdef ENEMS_NEED_FP
-			_enf_x = enf_x [gpit]; _enf_vx = enf_vx [gpit];
-			_enf_y = enf_y [gpit]; _enf_vy = enf_vy [gpit];
-		#endif		
+		// Copy arrays -> temporal vars (asm)
+		if (en_t [gpit] == 0) continue;
+		enems_load_vars ();
 
 		if (_en_t == 0) continue;
 		en_is_alive = !(en_flags [gpit] & EN_STATE_DEAD);
@@ -582,9 +744,10 @@ void enems_move (void) {
 					} 
 				#else
 					rda = frame_counter & 0xf;
-					oam_index = oam_meta_spr (
+					rdy = scr_y (_en_y + jitter [15 - rda]);
+					if (scr_vis) oam_index = oam_meta_spr (
 						_en_x + jitter [rda],
-						_en_y + jitter [15 - rda] + SPRITE_ADJUST, 
+						rdy, 
 						oam_index, 
 						spr_enems [ENEMS_EXPLODING_CELL]
 					);
@@ -912,6 +1075,9 @@ void enems_move (void) {
 					_en_t != 5 &&
 				#endif
 				touched == 0 &&
+				#ifdef MAP_SCROLL_VERTICAL
+					!en_far &&
+				#endif
 				collide ()
 			) {
 				// en_sg_1 => kill enemy
@@ -1031,7 +1197,11 @@ void enems_move (void) {
 
 			#ifdef PLAYER_CAN_FIRE
 				// Bullets
-				bi = MAX_BULLETS; while (bi --) if (bst [bi]) {
+				bi = MAX_BULLETS; while (bi --) if (bst [bi]
+					#ifdef MAP_SCROLL_VERTICAL
+						&& !en_far
+					#endif
+				) {
 					#ifdef ENABLE_PURSUERS
 						if (_en_t != 7 || _en_state == 2)
 					#endif
@@ -1103,8 +1273,9 @@ skipdo:
 		// Render enemy metasprite en_spr
 
 		if (en_spr != 0xff) {
-			oam_index = oam_meta_spr (
-				_en_x + en_spr_x_mod, _en_y + SPRITE_ADJUST, 
+			rdy = scr_y (_en_y);
+			if (scr_vis) oam_index = oam_meta_spr (
+				_en_x + en_spr_x_mod, rdy, 
 				oam_index, 
 				spr_enems [en_spr]
 			);
@@ -1114,4 +1285,9 @@ skipdo:
 
 		enems_update_unsigned_char_arrays ();
 	}	
+
+	#ifdef MAP_SCROLL_VERTICAL
+		scroll_en_player_ctx ();
+		scr_dy = pdy;
+	#endif
 }

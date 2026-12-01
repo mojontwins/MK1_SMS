@@ -30,8 +30,33 @@
         PUBLIC  _cm_two_points, _cm_three_points, _collide, _collide_in
         PUBLIC  _saturate, _add_sign
 
+        IFDEF   MAP_SCROLL_VERTICAL
+; Scroller: map_attr is a pointer into the two-room window, which has a row
+; of walls above it and the next room (or walls) below, so cy - 1 = -1 and
+; cy - 1 = 12 are real rows.
+; A = cy (0..13), C = cx  ->  A = map_attr [cx + ((cy - 1) << 4)]
+; destroys HL
+        defc    ATTR_ROWS = 14
+attr_at:
+        add     a, a
+        add     a, a
+        add     a, a
+        add     a, a
+        or      c
+        push    de
+        ld      e, a
+        ld      d, 0
+        ld      hl, (_map_attr)
+        add     hl, de
+        ld      de, -16
+        add     hl, de
+        pop     de
+        ld      a, (hl)
+        ret
+        ELSE
 ; A = cy (0..12), C = cx  ->  A = map_attr [cx | ((cy ? cy - 1 : 0) << 4)]
 ; destroys HL
+        defc    ATTR_ROWS = 13
 attr_at:
         or      a
         jr      z, aa_0
@@ -50,14 +75,15 @@ aa_0:
         pop     de
         ld      a, (hl)
         ret
+        ENDIF
 
 ; void cm_two_points (void): at1, at2 from (cx1, cy1), (cx2, cy2)
 _cm_two_points:
         ld      a, (_cy1)
-        cp      13
+        cp      ATTR_ROWS
         jr      nc, ctp_out
         ld      a, (_cy2)
-        cp      13
+        cp      ATTR_ROWS
         jr      nc, ctp_out
         ld      a, (_cx1)
         ld      c, a
@@ -89,7 +115,7 @@ _cm_three_points:
         add     hl, de                  ; int arithmetic, as in C
         call    hl_shr4_to_a            ; A = (unsigned char) (HL >> 4)
         ld      (_cy1), a
-        cp      13
+        cp      ATTR_ROWS
         jr      nc, c3_2
         call    attr_at
         ld      (_at1), a
@@ -101,7 +127,7 @@ c3_2:
         rrca
         and     $0f
         ld      (_cy2), a
-        cp      13
+        cp      ATTR_ROWS
         jr      nc, c3_3
         call    attr_at
         ld      (_at2), a
@@ -113,7 +139,7 @@ c3_3:
         add     hl, de
         call    hl_shr4_to_a
         ld      (_cy3), a
-        cp      13
+        cp      ATTR_ROWS
         ret     nc
         call    attr_at
         ld      (_at3), a

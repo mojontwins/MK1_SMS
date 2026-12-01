@@ -55,6 +55,9 @@ unsigned char pad_state (unsigned char pad) __z88dk_fastcall;
 
 void scroll (unsigned int x, unsigned int y) __z88dk_callee;
 void split (unsigned int x, unsigned int y) __z88dk_callee;
+// SMS: copy len bytes (1..255) from src to VRAM at the next vblank, before the
+// scroll registers are written (a scroller's incoming name-table row).
+void nt_row_upload (unsigned int vram, const unsigned char *src, unsigned char len) __z88dk_callee;
 
 void bank_spr (unsigned char n) __z88dk_fastcall;
 void bank_bg (unsigned char n) __z88dk_fastcall;

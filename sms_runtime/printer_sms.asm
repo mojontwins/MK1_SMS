@@ -27,11 +27,17 @@
 
         EXTERN  __x, __y, __n, __t, _gp_addr, _gp_gen, _rdit
         EXTERN  _update_list, _update_index
-        EXTERN  _c_ts_tmaps, _c_behs, _map_buff, _map_attr
+        EXTERN  _c_ts_tmaps, _c_behs
+        IFNDEF  MAP_SCROLL_VERTICAL
+        EXTERN  _map_buff, _map_attr
+        ENDIF
         EXTERN  _vram_adr
 
         PUBLIC  _ul_putc, _clear_update_list, _p_t, _draw_tile, _update_list_tile
-        PUBLIC  _map_set, _get_byte, _pr_str, _pr_ul_str_raw, _cls
+        IFNDEF  MAP_SCROLL_VERTICAL
+        PUBLIC  _map_set
+        ENDIF
+        PUBLIC  _get_byte, _pr_str, _pr_ul_str_raw, _cls
         PUBLIC  _ul_attr
 
 ; HL = $3800 + _y * 64 + _x * 2   (no write flag).  _y < 64, _x < 32.  76 cycles
@@ -204,6 +210,7 @@ _update_list_tile:
         jp      ul_word
 
 ; ---------------------------------------------------------------------------
+        IFNDEF  MAP_SCROLL_VERTICAL     ; the scroller has its own (engine/scroller.h)
 ; void map_set (void): metatile (_x, _y) := _t, update buffers and screen.
 ; Destroys _x, _y (they become char coords), like the NES version.
 _map_set:
@@ -235,6 +242,7 @@ _map_set:
         add     a, TOP_ADJUST
         ld      (__y), a
         jr      _update_list_tile
+        ENDIF
 
 ; ---------------------------------------------------------------------------
 ; unsigned char get_byte (void): -- rdit; return *gp_gen ++;

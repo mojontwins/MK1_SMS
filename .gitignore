@@ -54,5 +54,7 @@ games/*/dev/data/maps.*
 games/*/dev/data/enems*.bin
 games/*/dev/assets/maps.h
 games/*/dev/helmet
+games/*/dev/helmet_scroll
 !games/*/map_def/*.map
 games/*/dev/assets/behs.h
+games/01_sgt_helmet/dev/helmet_scroll

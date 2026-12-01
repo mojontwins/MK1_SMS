@@ -64,6 +64,7 @@
 #include "engine/prototypes.h"
 #include "engine/printer.h"
 #include "engine/general.h"
+#include "engine/scroller_early.h"
 #ifdef ENABLE_TEXT_BOX
 	#include "engine/textbox.h"
 #endif
@@ -89,6 +90,9 @@
 #endif
 #include "engine/player.h"
 #include "engine/enengine.h"
+#ifdef MAP_SCROLL_VERTICAL
+	#include "engine/scroller.h"
+#endif
 #if (defined (ACTIVATE_SCRIPTING) && defined (ENABLE_EXTERN_CODE)) || defined (ENABLE_COMPILED_ENEMS)
 	#include "my/extern.h"
 #endif

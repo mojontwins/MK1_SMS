@@ -39,6 +39,10 @@ void oam_size (unsigned char size) __z88dk_fastcall;
 unsigned char oam_spr (unsigned char x, unsigned char y, unsigned char chrnum, unsigned char attr, unsigned char sprid) __z88dk_callee;
 unsigned char oam_meta_spr (unsigned char x, unsigned char y, unsigned char sprid, const unsigned char *data) __z88dk_callee;
 void oam_hide_rest (unsigned char sprid) __z88dk_fastcall;
+// Sprite rotation (on by default): the hardware sprite order changes every
+// frame, so more than 8 sprites on a line flicker instead of vanishing.
+// Needs oam_hide_rest (or oam_clear) every frame: it gives the sprite count.
+void oam_rotate (unsigned char on) __z88dk_fastcall;
 
 void music_play (unsigned char id) __z88dk_fastcall;
 void music_stop (void);

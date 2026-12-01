@@ -45,6 +45,9 @@
         defc    HAL_SAT_PAGE = $c0
         ENDIF
         defc    hal_sat    = HAL_SAT_PAGE * 256
+        IFNDEF  HAL_ROT_STEP
+        defc    HAL_ROT_STEP = 29               ; sprite rotation step (a prime)
+        ENDIF
         defc    hal_sat_hi = HAL_SAT_PAGE
 
         EXTERN  hal_snd_frame           ; sound adapter (neslib_sms_psglib / _nosound)
@@ -54,6 +57,7 @@
         PUBLIC  _hal_irq
         PUBLIC  _hal_slot2, _hal_frame, _hal_upd_buf, _hal_upd_len
         PUBLIC  _ppu_waitnmi, _ppu_off, _ppu_on_all, _ppu_on_bg, _ppu_on_spr, _ppu_mask, _ppu_system
+        PUBLIC  _oam_rotate
         PUBLIC  _oam_clear, _oam_size, _oam_spr, _oam_meta_spr, _oam_hide_rest
         PUBLIC  _pal_all, _pal_bg, _pal_spr, _pal_col, _pal_clear, _pal_bright
         PUBLIC  _pad_poll, _pad_trigger, _pad_state
@@ -102,39 +106,80 @@ _hal_vblank:
         jp      z, irq_sound            ; display off: main code owns the VDP
 
         ; --- 1. sprite table ------------------------------------------------
+        ; Only the n sprites in use are sent (n = last oam_hide_rest / 0 after
+        ; oam_clear), followed by the $D0 end marker. Sprite rotation (on by
+        ; default, oam_rotate (0) turns it off): the list is sent starting at
+        ; entry s and wrapping round, with s advancing by a prime every frame,
+        ; so when more than 8 sprites share a line a different set is dropped
+        ; each frame (flicker instead of permanently missing sprites).
+        ld      a, (hal_oam_n)
+        ld      e, a                    ; E = n
+        or      a
+        jr      z, irq_sat_empty
+        ld      a, (hal_rot_off)
+        or      a
+        ld      a, 0
+        jr      nz, irq_sat_s
+        ld      a, (hal_rot_pos)
+        add     a, HAL_ROT_STEP
+irq_sat_mod:
+        cp      e
+        jr      c, irq_sat_s
+        sub     e
+        jr      irq_sat_mod
+irq_sat_s:
+        ld      (hal_rot_pos), a
+        ld      d, a                    ; D = s (0 <= s < n)
+        ; Y table: Y[s..n-1], Y[0..s-1], $D0
         xor     a
         out     (VDP_CTRL), a
         ld      a, $3f | $40
         out     (VDP_CTRL), a
-        ld      hl, hal_sat
+        ld      h, hal_sat_hi
         ld      c, VDP_DATA
-        ld      b, 64
-irq_saty:
-        outi
-        outi
-        outi
-        outi
-        outi
-        outi
-        outi
-        outi
-        jp      nz, irq_saty
+        ld      l, d
+        ld      a, e
+        sub     d
+        ld      b, a                    ; n - s > 0
+        otir
+        ld      l, 0
+        ld      a, d
+        or      a
+        jr      z, irq_saty_end
+        ld      b, a
+        otir
+irq_saty_end:
+        ld      a, $d0
+        out     (c), a                  ; end marker (harmless at $3F40 if n = 64)
+        ; X/tile pairs: XT[s..n-1], XT[0..s-1]
         ld      a, $80
         out     (VDP_CTRL), a
         ld      a, $3f | $40
         out     (VDP_CTRL), a
+        ld      a, d
+        add     a, a
+        or      $80
+        ld      l, a
+        ld      a, e
+        sub     d
+        add     a, a
+        ld      b, a                    ; 2 (n - s), at most 128
+        otir
         ld      l, $80
-        ld      b, 128
-irq_satxt:
-        outi
-        outi
-        outi
-        outi
-        outi
-        outi
-        outi
-        outi
-        jp      nz, irq_satxt
+        ld      a, d
+        add     a, a
+        jr      z, irq_sat_done
+        ld      b, a
+        otir
+        jr      irq_sat_done
+irq_sat_empty:
+        out     (VDP_CTRL), a           ; A = 0: $3F00
+        ld      a, $3f | $40
+        out     (VDP_CTRL), a
+        ld      a, $d0
+        out     (VDP_DATA), a
+irq_sat_done:
+        ld      c, VDP_DATA             ; the palette upload below relies on C
 
         ; --- 2. palette ------------------------------------------------------
         ld      a, (hal_pal_dirty)
@@ -340,6 +385,21 @@ ps_pal:
 _oam_clear:
         ld      a, $d0
         ld      (hal_sat), a            ; empty list
+        xor     a
+        ld      (hal_oam_n), a
+        ret
+
+; void oam_rotate (unsigned char on) __z88dk_fastcall: sprite rotation on/off
+; (on after reset). With it on, the hardware order of the sprites changes every
+; frame, so overlapping sprites also swap which one is in front.
+_oam_rotate:
+        ld      a, l
+        or      a
+        ld      a, 0
+        jr      nz, orot_set
+        inc     a
+orot_set:
+        ld      (hal_rot_off), a
         ret
 
 _oam_size:                              ; NES 8x8 / 8x16 -> VDP reg 1 bit 1
@@ -353,7 +413,8 @@ _oam_hide_rest:
         and     $3f
         ld      l, a
         ld      h, hal_sat_hi
-        ld      (hl), $d0               ; end of list
+        ld      (hl), $d0               ; end of list (for code reading the shadow)
+        ld      (hal_oam_n), a          ; sprites in use: the IRQ sends only these
         ret
 
 ; unsigned char oam_spr (x, y, chrnum, attr, sprid) __z88dk_callee
@@ -909,6 +970,9 @@ dl_loop:
 _hal_slot2:     defb    0
 _hal_frame:     defb    0
 hal_on:         defb    0
+hal_oam_n:      defb    0               ; sprites in use (oam_hide_rest)
+hal_rot_pos:    defb    0               ; rotation start
+hal_rot_off:    defb    0               ; 0 = rotation on
 hal_irq_ok:     defb    0
 hal_start:      defb    0
 hal_pal_dirty:  defb    0

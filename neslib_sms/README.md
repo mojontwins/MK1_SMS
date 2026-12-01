@@ -67,6 +67,14 @@ lib_sizes:
         defw 5975
 ```
 
+## Sprites: automatic rotation
+
+Like the NES, the SMS shows at most 8 sprites on a line; the 9th and later (in sprite-table order) are not drawn. The library rotates the order automatically. Every frame the IRQ sends the sprites in use starting at a different entry, advancing by a prime step (`HAL_ROT_STEP`, 29 by default) modulo the sprite count, and wrapping round. A crowded line then flickers between different sets of sprites instead of always losing the same ones.
+
+- It needs `oam_hide_rest (sprid)` (or `oam_clear ()`) every frame. AGNES already does this. It tells the library how many sprites are in use, and only those are sent, so the upload is also shorter than sending all 64.
+- `oam_rotate (0)` turns rotation off; `oam_rotate (1)` turns it back on. It is on after reset.
+- Side effect: overlapping sprites swap which one is in front from frame to frame.
+
 ## Music and SFX data (PSGlib adapter)
 
 Each song or SFX is a PSGlib stream with a **1-byte rate header** (50 or 60) in front, as written by `tools/vgm2psg` (see `docs/MUSIC_TOOLS.md`). The adapter plays each stream at its authored rate on both NTSC and PAL consoles. It measures the display rate the first time music or SFX starts; call `snd_init()` at boot to do it up front.

@@ -8,4 +8,5 @@ $FBC -w all $FBCOPT vgm2psg.bas || exit 1
 $FBC -w all $FBCOPT ftxt2vgm.bas || exit 1
 $FBC -w all $FBCOPT agnes_lib.bas || exit 1
 $FBC -w all $FBCOPT smsgfx.bas pnginterface.bas -x smsgfx || exit 1
-echo "OK: vgm2psg ftxt2vgm agnes_lib smsgfx"
+$FBC -w all $FBCOPT cpcmap2sms.bas || exit 1
+echo "OK: vgm2psg ftxt2vgm agnes_lib smsgfx cpcmap2sms"

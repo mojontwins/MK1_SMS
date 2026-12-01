@@ -1,0 +1,125 @@
+# Plan: Sgt. Helmet "Edición Definitiva" on the SMS
+
+Agreed on 2026-12-01. Base: the CPC version in `mojontwins/MK1_Pestecera`, `released/helmet` (MK1 v5, 8 levels), rebuilt on the AGNES engine that already runs Helmet R1.0 on the SMS (`games/01_sgt_helmet`).
+
+Next step after this one: the vertical-scrolling version (`docs/SCROLLER_STUDY.md`, and §8 below).
+
+## 1. The game
+
+The 8 levels use 3 maps (A, B, C), 5 enemy/hotspot sets and 4 palettes. All maps are 1×24 rooms.
+
+| # | Name (EN) | Map | Enemies | Start (room, x, y) | Life | Palette | Tune | Mission |
+|---|---|---|---|---|---|---|---|---|
+| 0 | FIRST BOOT! | C | 4 | 23, 13, 7 | 5 | day | in-game A | Reach the goal (rooms 18/6, top), dodging fences and rays |
+| 1 | GET'EM SAFE | C | 4 | 17, 12, 7 | 5 | dusk | in-game B | Rescue 5 hostages (tile 13 becomes a hostage) |
+| 2 | EVIL COMPUTER | A | 0 | 23, 12, 7 | 10 | day | in-game A | Classic: plant 5 bombs in the computer (room 0), return to base (room 23) |
+| 3 | NIGHT MISSION | B | 1 | 23, 12, 7 | 10 | night | in-game B | Classic, map B |
+| 4 | PEACE MAKER | C | 4 | 11, 12, 7 | 5 | night 2 | in-game A | Reach the goal with no ammo |
+| 5 | GHOST ARMY | A | 2 | 23, 12, 7 | 10 | dusk | in-game B | Classic; keys come from killing ghosts (fanties), which don't respawn |
+| 6 | GHOST NIGHT | B | 3 | 23, 12, 7 | 10 | night 2 | in-game A | As level 5, on map B |
+| 7 | BIKE RENEWAL | C | 4 | 5, 12, 7 | 5 | dusk | in-game B | Blow up the bike with a bomb |
+
+The table follows `dev/my/levelset.h` and `my/ci/*` of the CPC version.
+
+- **Palette names:**
+  - day = `pal`
+  - night = `pal_b`
+  - dusk = `pal_c`
+  - night 2 = `pal_d`
+- **Coordinates:** the start positions above are CPC tile coordinates. They move with the map expansion (§3).
+
+**Also from the CPC version:**
+- **Continue:** a continue screen after game over restarts the current level.
+- **Persistence:** broken walls and rescued hostages stay changed in the map.
+- **Pushable boulders:** they push enemies aside, or kill the rays (types 1–2).
+- **Decorations:** the computer in room 0, the planted bombs after the mission, and the bike in room 21 (levels 2 and 5) and room 5 (level 7).
+- **The "HALF NEW MOTORBIKE FOR SALE!" gag** in room 21.
+- **Fanties:** they need 10 shots (`FANTIES_LIFE_GAUGE`). Other enemies need 2.
+- **Ammo:** maximum 99, and an ammo pickup adds 25.
+- **Messages:** level names and briefings, plus in-game messages ("BOMBS ARE SET! RETURN TO BASE!").
+
+## 2. Decisions
+
+| Topic | Decision |
+|---|---|
+| Maps | All three expanded from the CPC maps (15×10 → 16×12). Fine-tune by hand afterwards |
+| Palettes | All four from the CPC, auto-converted, edited afterwards. Night/dusk tint the sprites too (as on the CPC) |
+| Music / SFX | Convert the CPC WYZ tunes and effects (AY → SN76489) |
+| Messages | Briefing on a level intro screen (level name + briefing). In-game messages in a text bar that temporarily replaces two map rows, then restores them (the scroller freezes the camera while it shows) |
+| Language | English only for now |
+| Art | A guide of what's needed (`games/01_sgt_helmet/ART_GUIDE.md`). Missing pieces use auto-converted CPC graphics as placeholders |
+| HUD | The dynamic sprite HUD already in the engine (life, ammo, objects/hostages, keys) |
+
+## 3. Maps: `cpcmap2sms`
+
+A new FreeBASIC tool, with `.sh`/`.bat` wrappers. Input: a CPC `.MAP` (15×10 rooms, 1-based tiles) and its `.ene` files. Output: a 16×12 `.MAP` and transformed `.ene` files.
+
+- **Rows:** a copy of row 0 goes on top and a copy of row 9 at the bottom. Neighbouring rooms' edges get the same treatment, so vertical openings stay open.
+- **Column:** one extra column per room, a copy of an existing one.
+  - The default choice is the column whose copy doesn't split a two-tile-wide feature: it is chosen where the column equals one of its neighbours, so a run just gets one tile longer.
+  - The choice can be overridden per room in a small text file.
+  - The tool reports its choices, and the viewer ROM shows the result.
+- **Coordinates:**
+  - y' = y + 1.
+  - x' = x + 1 for columns at or right of the inserted one.
+  - This applies to enemies (start, end, and path limits), hotspots, start positions, decoration positions and the coordinates in the mission code (`gpy < 48` becomes `gpy < 64`, and so on). Those are kept as tile constants in `my/` so they move with the expansion.
+- **Map format:** the maps are then converted for AGNES (`rle44`), as Helmet's maps are now.
+
+## 4. Palettes: remap tables
+
+- **Base palettes:** the base pair (background palette 0, sprite palette 1) comes from the art, as now.
+- **Variant files:** each variant (night, dusk, night 2) is a small PNG in `gfx/`. Row 1 holds base colours, and row 2 what each becomes. An artist can edit it directly.
+- **Converter:** `smsgfx` gets a `PALVARIANT name file.png` command that writes `sms_pal_bg_<name>` and `sms_pal_spr_<name>`. `levelset.h` picks the pair per level, and fades keep working.
+- **First version:** made automatically from the CPC tables. Each CPC palette entry that changes between `pal` and the variant is applied to the SMS colours nearest to that entry's base colour.
+
+## 5. Music and SFX: WYZ → SN76489
+
+The CPC has 5 tunes: title, in-game A, in-game B, game over and stage clear. It also has the WYZ sound effects.
+
+- **Plan:** run the WYZ player (Z80) in a small emulator inside a new tool, record the AY-3-8912 register writes every frame, and convert them to SN76489 writes in a VGM. `vgm2psg` then makes PSGlib data with the rate header, as for the other music.
+  - The rate is 50 Hz: the CPC is a PAL machine.
+  - The tool can be reused for the ZX/CPC 128 games.
+- **Conversion details:**
+  - **Tone periods:** converted from the CPC's 1 MHz AY clock to the SN's 3.58 MHz. The AY plays 1 MHz / (16·P) and the SN plays 3.58 MHz / (32·N), so N = P × 1.79. Notes that would need N > 1023 (below ~109 Hz) are raised by octaves, as `ftxt2vgm` does.
+  - **Volumes:** both chips use logarithmic steps, so volumes map almost 1:1.
+  - **Mixer:** AY tone/noise mixing per channel becomes SN tone channels plus the single noise channel. A channel playing noise maps to the SN noise channel, with the pitch chosen from the 3 SN noise rates.
+  - **Envelopes:** if a song uses the AY hardware envelope, it is approximated with volume steps.
+- **SFX:** WYZ effects are converted the same way and played on channels 2 and noise.
+
+## 6. Engine work (on AGNES, in the game's `my/` hooks where possible)
+
+- **Levels:** 8 levels, using AGNES `MULTI_LEVEL` and `levelset.h`: map, enemies, start, life, palette and music per level. The level variables follow the CPC tables.
+- **Missions:**
+  - classic (plant bombs, return to base);
+  - reach the goal;
+  - no ammo;
+  - hostages (special tile → counter, persisted);
+  - ghost keys (fanty killed → key; no fanty respawn);
+  - bike.
+- **Decorations:** room decoration lists (computer, bombs, bike), drawn when entering a room.
+- **Persistence:** of broken walls and taken hostages. AGNES's map persistence keeps the list in VRAM on the SMS.
+- **Boulders:** pushed boulders against enemies (custom `on_tile_pushed`).
+- **Screens:** level intro screen, text bar, continue screen.
+- **Rays:** electric fences and rays are linear enemies of types 1–2 and evil tiles.
+
+## 7. Order of work
+
+1. ~~Plan saved~~.
+2. Art guide (`games/01_sgt_helmet/ART_GUIDE.md`) with reference images.
+3. `cpcmap2sms`; the 3 maps and 5 enemy sets converted; the viewer ROM shows all 3 maps.
+4. Palette variants (`PALVARIANT`), in the viewer.
+5. Level structure: 8 levels, start positions, palettes, life, map/enemy sets.
+6. Missions one by one: classic → goal → no ammo → hostages → ghosts → bike, plus decorations, persistence and boulders.
+7. Intro screen, text bar, continue screen.
+8. WYZ → SN conversion of the 5 tunes and the SFX.
+9. Placeholder art replaced as the new art arrives.
+
+## 8. Scrolling version (next step): camera
+
+Not a centred camera. The player moves freely inside a central band of the screen. The camera only starts to move when the player passes a threshold near the top or bottom, and then catches up gradually.
+
+- **Dead zone:** the band in which the player moves without scrolling, e.g. the middle 64–96 px.
+- **Catch-up:** past the threshold, the camera moves by a fraction of the distance, with a maximum speed per frame, until the player is back inside the band. No snapping.
+- **Limits:** the camera is clamped at the top of room 0 and the bottom of room 23.
+
+The band sizes and the catch-up speed are `config.h` values, tuned in play.

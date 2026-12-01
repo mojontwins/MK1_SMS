@@ -9,4 +9,5 @@ if "%FBC%"=="" set FBC=fbc
 "%FBC%" -w all ftxt2vgm.bas || exit /b 1
 "%FBC%" -w all agnes_lib.bas || exit /b 1
 "%FBC%" -w all smsgfx.bas pnginterface.bas -x smsgfx.exe || exit /b 1
-echo OK: vgm2psg.exe ftxt2vgm.exe agnes_lib.exe smsgfx.exe
+"%FBC%" -w all cpcmap2sms.bas || exit /b 1
+echo OK: vgm2psg.exe ftxt2vgm.exe agnes_lib.exe smsgfx.exe cpcmap2sms.exe

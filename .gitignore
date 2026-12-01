@@ -42,3 +42,4 @@ games/*/dev/assets/res_report.txt
 games/*/dev/data/*.vgm
 games/*/dev/data/mus_*.psg
 games/*/dev/helmet
+!games/*/map_def/*.map

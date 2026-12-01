@@ -31,6 +31,11 @@
 ''                                         metasprites of w x h chars each,
 ''                                         cols x rows cells -> label_NN[] =
 ''                                         {dx, dy, tile, ...} 0x80
+''   PALVARIANT name, remap.png            extra palette pair: remap.png has
+''                                         base colours in row 0 and their
+''                                         replacements in row 1 (one column
+''                                         per colour; unlisted colours stay).
+''                                         -> sms_pal_bg_name, sms_pal_spr_name
 ''   OUTPUT bg.bin, spr.bin, out.h
 ''
 '' Build: fbc smsgfx.bas pnginterface.bas
@@ -82,6 +87,7 @@ Dim Shared cuts(4095) As Cut
 Dim Shared ncuts As Integer
 
 Dim Shared transp As Integer = -1, transp_set As Integer
+Dim Shared varname(15) As String, varfrom(15, 63) As Integer, varto(15, 63) As Integer, varn(15) As Integer, nvar As Integer
 Dim Shared sprpal_fixed(15) As Integer, nsprfixed As Integer
 
 Function make_cut(x0 As Integer, y0 As Integer, isspr As Integer) As Integer
@@ -376,6 +382,20 @@ Do Until EOF(f)
 			.n = cols * rows
 		End With
 		nitems += 1
+	Case "PALVARIANT"
+		Dim vimg As FB.IMAGE Ptr = imageread_png(basedir & a(1), 32)
+		If vimg = 0 Then Print #99, "Fatal: can't read "; basedir & a(1) : End 1
+		Dim keep As FB.IMAGE Ptr = img
+		img = vimg
+		varname(nvar) = a(0) : varn(nvar) = 0
+		For x = 0 To img->width - 1
+			varfrom(nvar, varn(nvar)) = snap(pix(x, 0))
+			varto(nvar, varn(nvar)) = snap(pix(x, 1))
+			varn(nvar) += 1
+		Next
+		nvar += 1
+		ImageDestroy vimg
+		img = keep
 	Case "OUTPUT"
 		outbg = basedir & a(0) : outsp = basedir & a(1) : outh = basedir & a(2)
 	Case Else
@@ -434,6 +454,21 @@ For p As Integer = 0 To 1
 		Print #f, " 0x"; Hex(IIf(k < npal(p), pal(p, k), 0), 2); IIf(k < 15, ",", "");
 	Next
 	Print #f, " };"
+Next
+Print #f, ""
+For k = 0 To nvar - 1
+	Print #f, "// palette variant "; varname(k)
+	For p As Integer = 0 To 1
+		Print #f, "const unsigned char "; IIf(p = 0, "sms_pal_bg_", "sms_pal_spr_"); varname(k); " [16] = {";
+		For x = 0 To 15
+			Dim c As Integer = IIf(x < npal(p), pal(p, x), 0)
+			For y = 0 To varn(k) - 1
+				If varfrom(k, y) = c Then c = varto(k, y) : Exit For
+			Next
+			Print #f, " 0x"; Hex(c, 2); IIf(x < 15, ",", "");
+		Next
+		Print #f, " };"
+	Next
 Next
 Print #f, ""
 For i = 0 To nitems - 1

@@ -1,8 +1,10 @@
 /* Sgt. Helmet SMS - asset viewer.
- * Shows every room of both levels with the converted SMS graphics, plus a
- * parade of all sprites (player walk cycle 1 0 1 2 in the four directions,
- * enemies, items, explosion).
- *   UP / DOWN : previous / next room       button 1 : other level
+ * Shows every room of the three expanded CPC maps (A, B, C; 16x12 rooms made
+ * by cpcmap2sms) with the converted SMS graphics, in the four level palettes,
+ * plus a parade of all sprites (player walk cycle 1 0 1 2, enemies, ghost,
+ * items, explosion).
+ *   UP / DOWN : previous / next room
+ *   button 2  : next map (A, B, C)        button 1 : next palette
  * Build: build.sh / build.bat (z88dk sccz80 + neslib_sms + sms_runtime).
  */
 #include "neslib_sms.h"
@@ -22,7 +24,12 @@ unsigned char map_buff [192];
 unsigned char map_attr [192];
 
 extern const unsigned char bg_tiles [], spr_tiles [];
-extern const unsigned char level0_map [], level1_map [];
+extern const unsigned char map0_map [], map1_map [], map2_map [];
+const unsigned char * const maps [] = { map0_map, map1_map, map2_map };
+const unsigned char * const pals_bg [] = { sms_pal_bg, sms_pal_bg_night, sms_pal_bg_dusk, sms_pal_bg_night2 };
+const unsigned char * const pals_spr [] = { sms_pal_spr, sms_pal_spr_night, sms_pal_spr_dusk, sms_pal_spr_night2 };
+const char * const pal_names [] = { "DAY   ", "NIGHT ", "DUSK  ", "NIGHT2" };
+unsigned char palno;
 const unsigned char behs [48];
 
 unsigned char level, room, pad, pad_old, pad_new, frame_ct, i, j, oam;
@@ -40,15 +47,15 @@ const unsigned char * const spr_en [] = {
 const unsigned char * const spr_it [] = { ssit_00, ssit_01, ssit_02, ssit_03 };
 
 void draw_room (void) {
-	/* tester maps: 1 x 24 rooms of 16 x 12, one byte per tile, value - 1 = metatile */
-	mp = (level ? level1_map : level0_map) + room * 192;
+	/* expanded maps: 1 x 24 rooms of 16 x 12, one byte per tile, value - 1 = metatile */
+	mp = maps [level] + room * 192;
 	for (rdm = 0; rdm < 192; ++ rdm) map_buff [rdm] = mp [rdm] - 1;
 	for (rdy = 0; rdy < 12; ++ rdy) for (rdx = 0; rdx < 16; ++ rdx) {
 		rdm = (rdy << 4) | rdx;
 		_x = rdx << 1; _y = rdy << 1; _t = map_buff [rdm];
 		draw_tile ();
 	}
-	_x = 1; _y = 0; pr_str ("LEVEL ");
+	_x = 1; _y = 0; pr_str ("MAP ");
 	_x = 10; _y = 0; pr_str ("ROOM ");
 }
 
@@ -73,14 +80,19 @@ void main (void) {
 		ppu_waitnmi ();
 		clear_update_list ();
 		pad_old = pad; pad = pad_poll (0); pad_new = (pad ^ pad_old) & pad;
+		if (pad_new & PAD_B) {
+			palno = (palno + 1) & 3;
+			pal_bg (pals_bg [palno]); pal_spr (pals_spr [palno]);
+		}
 		if (pad_new & (PAD_UP | PAD_DOWN | PAD_A)) {
 			if (pad_new & PAD_UP) { if (room) -- room; else room = 23; }
 			if (pad_new & PAD_DOWN) { if (room < 23) ++ room; else room = 0; }
-			if (pad_new & PAD_A) level ^= 1;
+			if (pad_new & PAD_A) { if (++ level == 3) level = 0; }
 			ppu_off (); draw_room (); ppu_on_all ();
 		}
 		/* numbers go through the update list, flushed in vblank */
-		_x = 7; _y = 0; _n = level; p_t ();
+		_x = 5; _y = 0; _n = level; p_t ();
+		_x = 20; _y = 0; pr_str (pal_names [palno]);
 		_x = 15; _y = 0; _n = room; p_t ();
 		++ frame_ct;
 		oam = 0;
@@ -95,6 +107,7 @@ void main (void) {
 		for (i = 0; i < 4; ++ i) oam = oam_meta_spr (24 + i * 24, 168, oam, spr_it [i]);
 		oam = oam_meta_spr (24, 96, oam, ssexpl_00);
 		oam = oam_meta_spr (52, 100, oam, ssbullet_00);
+		oam = oam_meta_spr (72, 96, oam, j ? ssgh_01 : ssgh_00);
 		oam_hide_rest (oam);
 	}
 }

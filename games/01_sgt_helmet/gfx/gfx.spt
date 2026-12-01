@@ -1,5 +1,6 @@
 # Sgt. Helmet's Training Day - SMS graphics (smsgfx script)
-# Temporary art: ts.png and sprites.png are the redrawn sets (Nov 2026);
+# Temporary art: ts_def.png (CPC tile numbering, see ART_GUIDE.md) and
+# sprites.png are the redrawn sets (Nov 2026) with CPC placeholders;
 # font.png and extras.png (explosion, bullet) come from the R1.0 tester.
 
 # Sprite palette: backdrop (transparent), black, then the colour strip
@@ -11,8 +12,8 @@ SPRPAL 0,0,0  0,85,0  85,170,0  0,0,85  0,0,170  85,0,0  170,0,0  170,85,0  255,
 OPEN font.png
 CHARSET font, 0, 0, 32, 2
 
-# Metatiles: 48, map value v (after the -1 offset) = metatile v
-OPEN ts.png
+# Metatiles: 48 in CPC numbering, map value v (after the -1 offset) = metatile v
+OPEN ts_def.png
 METATILES ts0, 0, 0, 16, 3
 
 # Player: 12 cells, right/left/up/down x 3 frames (cycle 1 0 1 2, 1 = idle)
@@ -26,6 +27,9 @@ SPRITES ssen, 0, 16, 2, 2, 8, 1, 0, 0
 # Hotspot items: life recharge, bomb (object), keycard (key), ammo
 SPRITES ssit, 144, 16, 2, 2, 4, 1, 0, 0
 
+# Ghost (fanty), 2 frames (CPC placeholder)
+SPRITES ssgh, 0, 32, 2, 2, 2, 1, 0, 0
+
 # Explosion and bullet (from the R1.0 tester for now)
 OPEN extras.png
 SPRITES ssexpl, 0, 0, 2, 2, 1, 1, 0, 0
@@ -35,5 +39,11 @@ SPRITES ssbullet, 16, 0, 1, 1, 1, 1, 0, 0
 # (TEMPORARY 8x8 icons; digits are the font recoloured for the sprite palette)
 OPEN hud.png
 SPRCHARSET hud, 0, 0, 15, 1
+
+# Level palettes (night, dusk, night 2): remap tables, auto-made from the
+# CPC palette swaps (pal_b, pal_c, pal_d). Row 0 = base colour, row 1 = new.
+PALVARIANT night, pal_night.png
+PALVARIANT dusk, pal_dusk.png
+PALVARIANT night2, pal_night2.png
 
 OUTPUT ../dev/assets/bg_tiles.bin, ../dev/assets/spr_tiles.bin, ../dev/assets/gfx_sms.h

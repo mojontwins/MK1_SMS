@@ -5,7 +5,7 @@ f_0 = f_1 = 0;
 f_2 = 5;
 f_3 = 1;
 c_is_classic = l_is_classic [level];
-ingame_msg = 0;
+tb_phase = TB_IDLE;
 
 // Level 4 (PEACE MAKER): no ammo
 if (level == 4) pammo = 0;

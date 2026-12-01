@@ -3,3 +3,6 @@
 
 // Effects - This code gets included right before waiting for next NMI
 // Add here palette cycles/etc, splits...
+
+// Sgt. Helmet: the in-game text bar (my/extra_modules.h)
+textbar_do ();

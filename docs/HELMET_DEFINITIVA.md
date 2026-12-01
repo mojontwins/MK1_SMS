@@ -110,7 +110,7 @@ The CPC has 5 tunes: title, in-game A, in-game B, game over and stage clear. It 
 4. ~~Palette variants~~ (done): `PALVARIANT`, auto-made from the CPC swaps, shown in the viewer.
 5. ~~Level structure~~ (done): `dev/assets/levelset.h` (8 levels: maps, enemy sets, start positions, life, palettes), `game.c` level loop with continue and ending. The maps and enemies are converted from `map_def/` by the build.
 6. Missions: **coded, partly tested**. In `dev/my/` (`extra_modules.h`, `extra_inits.h`, `extra_routines.h`, `on_entering_screen.h`, `map_renderer_customization.h`, `on_tile_got.h`, `on_enems_killed.h`, `helmet_decos.h`): classic bombs and return, goal, no ammo, hostages (13 → 21, tile_get, persistent), ghosts give keys and stay dead, bike, decorations, broken-wall persistence. Checked in the emulator: all 8 levels start with the right map, room, palette, life and decorations; the ending follows level 8. Still to do: boulders vs enemies (CPC `on_tile_pushed.h`), and playing each mission through.
-7. Intro screen, text bar, continue screen.
+7. ~~Intro screen, text bar, continue screen~~ (done). The text bar went to the **bottom** map row (char rows 22–23), not the top: the sprite HUD sits at the top. It is drawn through the update list (16 chars a frame), stays ~150 frames, then the map row comes back from `map_buff` (4 metatiles a frame); a room change redraws it over the new room. Code: `textbar_do ()` in `dev/my/extra_modules.h`, called from `my/effects.h`.
 8. WYZ → SN conversion of the 5 tunes and the SFX.
 9. Placeholder art replaced as the new art arrives.
 

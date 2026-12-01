@@ -14,7 +14,8 @@ The game is now the **Edición Definitiva**: the 8 levels of the CPC version, on
 | HUD | dynamic sprite HUD: 4 sprites (icon, =, 2 digits) show whatever changed last for ~5 s |
 | Maps and enemies | the 3 CPC maps and 5 enemy sets, expanded to 16×12 rooms (`map_def/`) |
 | 8 levels | done: maps, enemy sets, start positions, life, palettes; level intro, continue, ending |
-| Missions | coded (goal, hostages, classic bombs, no ammo, ghosts give keys, bike); the in-game messages wait for the text bar |
+| Missions | coded (goal, hostages, classic bombs, no ammo, ghosts give keys, bike); not all played through yet |
+| Messages | level intro screen (number, name, briefing); in-game text bar over the bottom map row, restored after ~3 s |
 | Title / ending screens | text screens for now |
 | Music / SFX | R1.0 FamiTracker tunes; WYZ conversion pending; SFX silent |
 

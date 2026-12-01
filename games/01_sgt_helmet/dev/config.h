@@ -537,6 +537,19 @@
 
 // This sections defines how stuff is rendered, where to show counters, etcetera
 
+// SMS dynamic HUD (engine/frame.h): 4 sprites showing the last value that
+// changed, for HUD_SHOW_FRAMES game frames. The *_X / *_Y below only enable
+// each counter now (their positions were for the NES HUD band).
+#define HUD_X					8		// Screen pixels
+#define HUD_Y					4
+#define HUD_SHOW_FRAMES			250		// ~5 seconds of game frames
+#define HUD_TILE_LIFE			(HUD_FIRST + 0)
+#define HUD_TILE_AMMO			(HUD_FIRST + 1)
+#define HUD_TILE_OBJECTS		(HUD_FIRST + 2)
+#define HUD_TILE_KEYS			(HUD_FIRST + 3)
+#define HUD_TILE_EQUAL			(HUD_FIRST + 4)
+#define HUD_TILE_DIGITS			(HUD_FIRST + 5)
+
 #define LIFE_X					3		//
 #define LIFE_Y					29		// Life gauge counter character coordinates
 

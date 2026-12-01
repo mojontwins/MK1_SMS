@@ -9,7 +9,7 @@ Pilot game for MK1_SMS. Base: MK1_NES `testers/01_tester_top_down` (Sgt. Helmet 
 | 1. Graphics converted to SMS (`tools/smsgfx`, `gfx/gfx.spt`) | done |
 | 2. Asset viewer ROM (`viewer/`) | done |
 | 3. Engine (AGNES R1.0 = template) on SMS with Helmet's config | **boots and plays**: title, both missions, flick-screen rooms, enemies, hotspots, music |
-| 4. HUD (the SMS screen is all play area) | to design |
+| 4. HUD | dynamic sprite HUD: 4 sprites (icon, =, 2 digits) show whatever changed last for ~5 s (`engine/frame.h`, `gfx/hud.png`, temporary icons) |
 | 5. Title / frame / cut screens redrawn for 256×192 | text screens for now |
 | 6. SFX | silent placeholders until the FamiTracker SFX are exported as text |
 | 7. Maps / enemies / scripts rebuilt by the AGNES tools inside this repo | the R1.0 generated headers are used as they are (`dev/assets/`) |
@@ -55,7 +55,7 @@ Controls: UP/DOWN change room, button 2 switches level.
 4. compiles with z88dk sccz80 (with the char-promotion fix, `toolchain/`);
 5. builds the ROM (`agnes_lib rom`).
 
-**Controls:** d-pad to move, button 2 to fire, button 1 to push boxes and use items. On the title screen, UP/DOWN choose the mission. SMS pads have no SELECT, so the R1.0 SELECT+B+UP cheat can't be entered.
+**Controls:** d-pad to move, button 1 to fire, push boxes and use things (NES B). On the title screen, UP/DOWN choose the mission. Cheat (skip level): UP + button 1 + button 2 (the NES used SELECT, which the SMS pad doesn't have).
 
 **Engine port notes** (what changed from the NES R1.0 code):
 

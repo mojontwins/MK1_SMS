@@ -2,4 +2,5 @@
 // Copyleft Mojon Twins 2013, 2015, 2017, 2018
 
 // Skip?
-if ((pad0 & (PAD_B|PAD_SELECT|PAD_UP)) == (PAD_B|PAD_SELECT|PAD_UP)) break;
+// SMS (no SELECT): UP + button 1 + button 2
+if ((pad0 & (PAD_A|PAD_B|PAD_UP)) == (PAD_A|PAD_B|PAD_UP)) break;

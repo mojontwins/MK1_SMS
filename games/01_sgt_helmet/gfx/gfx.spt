@@ -31,4 +31,9 @@ OPEN extras.png
 SPRITES ssexpl, 0, 0, 2, 2, 1, 1, 0, 0
 SPRITES ssbullet, 16, 0, 1, 1, 1, 1, 0, 0
 
+# Dynamic HUD (sprites): heart, ammo, bomb, keycard, '=', digits 0..9
+# (TEMPORARY 8x8 icons; digits are the font recoloured for the sprite palette)
+OPEN hud.png
+SPRCHARSET hud, 0, 0, 15, 1
+
 OUTPUT ../dev/assets/bg_tiles.bin, ../dev/assets/spr_tiles.bin, ../dev/assets/gfx_sms.h

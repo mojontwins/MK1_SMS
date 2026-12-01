@@ -24,6 +24,9 @@
 ''   METATILES label, x, y, cols, rows     16x16 metatiles -> label_tmaps[]:
 ''                                         8 bytes each = 4 name-table words
 ''                                         TL TR BL BR (lo = tile, hi = flags)
+''   SPRCHARSET label, x, y, cols, rows    8x8 sprite tiles, in order, no
+''                                         dedupe (#define LABEL_FIRST = first
+''                                         sprite tile), e.g. HUD digits
 ''   SPRITES label, x, y, w, h, cols, rows, dx, dy
 ''                                         metasprites of w x h chars each,
 ''                                         cols x rows cells -> label_NN[] =
@@ -103,7 +106,7 @@ End Function
 
 '' ---------------------------------------------------------------- script items
 Type Item
-	kind As Integer       '' 1 charset, 2 metatiles, 3 sprites
+	kind As Integer       '' 1 charset, 2 metatiles, 3 sprites, 4 sprite charset
 	label As String
 	first As Integer      '' first cut index
 	n As Integer          '' cells
@@ -253,7 +256,7 @@ Function bg_add(i As Integer, dedupe As Integer) As Integer
 	End With
 End Function
 
-Function sp_add(i As Integer) As Integer
+Function sp_add(i As Integer, dedupe As Integer = -1) As Integer
 	Dim As Integer p(63), t, k
 	Dim b(31) As UByte
 	With cuts(i)
@@ -262,7 +265,7 @@ Function sp_add(i As Integer) As Integer
 		Next
 		encode(cuts(i), p(), 0)
 		pack(p(), b())
-		For t = 0 To nsp - 1
+		For t = 0 To IIf(dedupe, nsp - 1, -1)
 			Dim same As Integer = -1
 			For k = 0 To 31
 				If sppat(t, k) <> b(k) Then same = 0 : Exit For
@@ -348,6 +351,17 @@ Do Until EOF(f)
 			End If
 		End With
 		nitems += 1
+	Case "SPRCHARSET"
+		If transp_set = 0 Then transp = pix(0, 0) : transp_set = -1
+		With items(nitems)
+			.kind = 4 : .label = a(0) : .first = ncuts
+			Dim As Integer x0 = Val(a(1)), y0 = Val(a(2)), cols = Val(a(3)), rows = Val(a(4))
+			For cy = 0 To rows - 1 : For cx = 0 To cols - 1
+				make_cut(x0 + cx * 8, y0 + cy * 8, -1)
+			Next : Next
+			.n = cols * rows
+		End With
+		nitems += 1
 	Case "SPRITES"
 		If transp_set = 0 Then transp = pix(0, 0) : transp_set = -1
 		With items(nitems)
@@ -382,6 +396,8 @@ Next
 For i = 0 To nitems - 1
 	If items(i).kind = 2 Then
 		For k = 0 To items(i).n * 4 - 1 : bg_add(items(i).first + k, -1) : Next
+	ElseIf items(i).kind = 4 Then
+		For k = 0 To items(i).n - 1 : sp_add(items(i).first + k, 0) : Next
 	ElseIf items(i).kind = 3 Then
 		For k = 0 To items(i).n * items(i).w * items(i).h - 1
 			If cuts(items(i).first + k).empty = 0 Then sp_add(items(i).first + k)
@@ -423,7 +439,7 @@ Print #f, ""
 For i = 0 To nitems - 1
 	With items(i)
 		Select Case .kind
-		Case 1
+		Case 1, 4
 			Print #f, "#define "; UCase(.label); "_FIRST "; cuts(.first).tile
 		Case 2
 			Print #f, "// "; .label; ": "; .n; " metatiles, 4 name-table words each (TL TR BL BR)"

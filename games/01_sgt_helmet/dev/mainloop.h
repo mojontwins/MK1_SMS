@@ -186,7 +186,9 @@ void prepare_scr (void) {
 		gpit = BREAKABLE_MAX; while (gpit --) brkf [gpit] = 0;
 	#endif
 
-	#ifdef LINE_OF_TEXT
+	// SMS scroller: the name table is a ring of map rows, there is no fixed
+	// text line to clear (this cleared row 26 of the ring: a black band).
+	#if defined (LINE_OF_TEXT) && !defined (MAP_SCROLL_VERTICAL)
 		_x = LINE_OF_TEXT_X; _y = LINE_OF_TEXT;
 		pr_str ("                              ");
 	#endif
@@ -235,7 +237,7 @@ void prepare_scr (void) {
 	#include "my/on_entering_screen.h"
 
 	#ifndef MAP_SCROLL_VERTICAL
-	gpit = 3; while (gpit --) en_spr_id [gpit] = en_s [gpit];
+	gpit = 3; while (gpit --) en_spr_id [gpit] = EN_S (gpit);
 	#endif
 
 	oam_index = 4;
@@ -247,7 +249,7 @@ void prepare_scr (void) {
 	player_move ();
 	enems_move ();
 
-	if (hrt) hotspots_paint ();
+	hotspots_paint ();		// SMS: checks hrt itself; the scroller also draws the other room
 	
 	#ifdef ENABLE_INTERACTIVES	
 		interactives_paint ();
@@ -463,7 +465,7 @@ void game_loop (void) {
 
 			// Paint hotspots
 
-			if (hrt) hotspots_paint ();
+			hotspots_paint ();		// SMS: checks hrt itself; the scroller also draws the other room
 
 			// Paint interactives
 

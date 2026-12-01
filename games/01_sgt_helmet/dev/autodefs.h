@@ -60,6 +60,12 @@
 	#define ENEMS_UPPER_COLLISION_BOUND 12
 #endif
 
+#if defined (MAP_SCROLL_VERTICAL) && !defined (HOTSPOTS_DYNAMIC) && !defined (ENEMS_IN_CHRROM)
+	#error "The vertical scroller draws the hotspots of both rooms on screen: it needs them in RAM (ENEMS_IN_CHRROM or HOTSPOTS_DYNAMIC)."
+#endif
+#if defined (ACTIVATE_SCRIPTING) && defined (LINE_OF_TEXT) && defined (MAP_SCROLL_VERTICAL)
+	#error "Script text lines (LINE_OF_TEXT) print into the name table, which the vertical scroller uses as a ring of map rows. Use a text bar like Helmet's (my/extra_modules.h)."
+#endif
 #if defined (ACTIVATE_SCRIPTING) && defined (LINE_OF_TEXT)
 	#define ENABLE_UL_PRINTER
 #endif

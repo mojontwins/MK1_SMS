@@ -22,7 +22,7 @@ The ROM is `dev\sgt_helmet.sms`. `build.bat scroll` builds the vertical-scroller
 |---|---|---|---|
 | Graphics | `gfx\*.png`, `gfx\gfx.spt` | `smsgfx` | `dev\assets\bg_tiles.bin`, `spr_tiles.bin`, `gfx_sms.h` |
 | Behaviours | `map_def\behs.txt` | (the script) | `dev\assets\behs.h` |
-| Maps | `map_def\map0..2.map` | `rle44mapchrrom platform=sms` | `dev\data\maps.bin_map_NN.bin` + `dev\assets\maps.h` |
+| Maps | `map_def\map0..2.map` | `rawmapchrrom` (unpacked: 192 bytes per room) | `dev\data\maps.bin_map_NN.bin` + `dev\assets\maps.h` |
 | Enemies, hotspots | `map_def\enems0..4.ene` | `eneexp3 ... bin` | `dev\data\enemsN.bin` + `dev\assets\enemsN.h` |
 | Music, SFX | `cpc\mus\*.mus` + `mus\` (or `mus\vgm\*.vgm`) | `wyz2vgm`, `vgm2psg` | `dev\data\*.psg` |
 | Data banks | `dev\data\res.lst` | `agnes_lib pack` | `dev\assets\res*` (bank usage: `res_report.txt`) |
@@ -50,7 +50,8 @@ Which level uses which map and enemy set, its start room and position, life and 
 - **Edit map A only in `helmet_A.apor`, and map B only in `helmet_B.apor`.** The `_ghosts` projects carry a copy of the map just to place their enemies on it. They export it to `map_def\scratch\`, which the build ignores. After changing map A, open `helmet_A_ghosts.apor` and do **Archivo > Importar > Mapa (.map)** with `map0.map`, so its copy is current. Same for B.
 - **Behaviours** (the tile types: obstacle, kills, breakable...) are exported to `behs.txt` by `helmet_A.apor`. Edit them there (right click on the palette). The other projects export theirs to `scratch\`.
 - **Rooms are 16 × 12 tiles** (not MK1's 15 × 10). The map is 1 room wide and 24 tall.
-- **Tile numbers** are the CPC ones (`ART_GUIDE.md`): 0–15 are map tiles (14 is the boulder, 15 the lock), and 16–47 are drawn by the game (hostages, planted bombs, computer, bike). Paint only with 0–15.
+- **Tile numbers** are the CPC ones (`ART_GUIDE.md`). The maps are stored unpacked, so **any of the 48 tiles (0–47) can be painted**: details, shadows, variations. The build warns if a map uses a tile above 47. What a tile does comes from its behaviour (`behs.txt`), so give a new detail tile the behaviour it needs (walkable, obstacle...).
+- **Tiles the game uses for something** (paint them only for that): 13 (a hostage on level 2, shown as 21), 14 (the boulder), 15 (a lock), 17 (a planted bomb), 30 (the alternate grass the game scatters over tile 0), and the tiles of the computer, the bombs and the bike (`dev\my\helmet_decos.h`).
 - **Enemy types:** 1–4 linear (types 3+ can be shot and crushed), 6 ghost (fanty: 10 shots, gives a key), 7 soldier spawner (pursuer). `n` is the speed.
 - **Hotspot types:** 1 object (bomb), 2 key, 3 life, 4 ammo.
 - **Things the code places, not the map** (in `dev\my\`): the computer and the planted bombs (room 0, classic levels), the bike (room 21 on levels 3 and 6, room 5 on level 8), the hostages (tile 13 turns into a hostage on level 2), and the goals: `extra_routines.h`, `map_renderer_customization.h`, `helmet_decos.h`. They use room-local tile coordinates, the same numbers Aportador's HUD shows.

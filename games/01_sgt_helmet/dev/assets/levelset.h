@@ -72,7 +72,7 @@ const unsigned char * const * const l_spr_enems [] =
 	const unsigned char * const * const l_map [] =	
 												{ map_2, map_2, map_0, map_1, map_2, map_0, map_1, map_2 };
 #endif
-#if defined (MAP_FORMAT_RLE53_CHRROM) || defined (MAP_FORMAT_RLE44_CHRROM)
+#if defined (MAP_FORMAT_RLE53_CHRROM) || defined (MAP_FORMAT_RLE44_CHRROM) || defined (MAP_FORMAT_RAW_CHRROM)
 	// SMS: maps in data banks (agnes_lib), screen offsets in assets/maps.h
 	const unsigned char l_map_chr_rom_bank [] = { 
 		MAP_02_CHRROM, MAP_02_CHRROM, MAP_00_CHRROM, MAP_01_CHRROM, MAP_02_CHRROM, MAP_00_CHRROM, MAP_01_CHRROM, MAP_02_CHRROM

@@ -27,7 +27,8 @@ AGNES games (level, pry, en_x, en_y, pad_poll). Python 3, no modules needed.
 import argparse, bisect, gzip, os, random, re, subprocess, sys
 
 IGNORE = ('ci_y0 hal_fade_row _gp_gen _gp_tmap _c_ts_tmaps _c_behs _spr_enems _c_pal_bg '
-          '_c_pal_fg _c_map _c_locks _ingame_msg _hal_frame hal_rot_pos hal_rot_off').split()
+          '_c_pal_fg _c_map _c_locks _ingame_msg _hal_frame hal_rot_pos hal_rot_off '
+          '__PSGlib_MusicStatus __PSGlib_SFXStatus').split()
 RAM_A, RAM_B = 0xC000, 0xCE0A
 
 def symbols(mapf):
@@ -67,12 +68,18 @@ def run(a, rom, mapf, L, seed, pre, pry_override=None):
         for k in range(f, f + n, rnd.randint(6, 14)):
             args += ['--hold', f'{rnd.choice(["1", "2"])}@{k}-{k+2}']
         f += n + rnd.randint(0, 6)
-    ex, ey = s['_en_x'], s['_en_y']
+    if '_en_rec' in s:      # one record per slot (EN_O_X = 2, EN_O_Y = 3)
+        rs = (min(v for v in s.values() if v > s['_en_rec']) - s['_en_rec']) // a.slots
+        exa = lambda sl: s['_en_rec'] + sl * rs + 2
+        eya = lambda sl: s['_en_rec'] + sl * rs + 3
+    else:                   # one array per field
+        exa = lambda sl: s['_en_x'] + sl
+        eya = lambda sl: s['_en_y'] + sl
     for k in range(10):
         fr = rnd.randint(600, FR - 100)
         for sl in range(a.slots):
             if rnd.random() < 0.6:
-                args += ['--poke', f'{ex+sl:X}={rnd.randint(8,232):X}@{fr}', '--poke', f'{ey+sl:X}={rnd.randint(16,180):X}@{fr}']
+                args += ['--poke', f'{exa(sl):X}={rnd.randint(8,232):X}@{fr}', '--poke', f'{eya(sl):X}={rnd.randint(16,180):X}@{fr}']
     sync = ['--sync', f'{s["_pad_poll"]:X}']
     if pry_override is None:          # probe: where is the player when the gallery starts?
         p = s['_pry']
@@ -87,8 +94,8 @@ def run(a, rom, mapf, L, seed, pre, pry_override=None):
     for k in range(4):
         fr = G + 20 + 150 * k
         for sl in range(a.slots):
-            args += ['--poke', f'{ex+sl:X}={rnd.randint(16,224):X}@{fr}',
-                     '--poke', f'{ey+sl:X}={max(16, min(176, pry_override + rnd.randint(-8, 4))):X}@{fr}']
+            args += ['--poke', f'{exa(sl):X}={rnd.randint(16,224):X}@{fr}',
+                     '--poke', f'{eya(sl):X}={max(16, min(176, pry_override + rnd.randint(-8, 4))):X}@{fr}']
     subprocess.run([a.smsshot, rom, str(FR), pre] + args + ['--trace', f'{RAM_A:X}-{RAM_B:X}', pre + '.tr'] + sync,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     os.remove(pre + '_ram.bin')

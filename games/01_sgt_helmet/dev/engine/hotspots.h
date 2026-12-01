@@ -26,31 +26,51 @@ void hotspots_load (void) {
 	}
 }
 
-void hotspots_paint (void) {
-
+// Sprite frame for hotspot type t
+unsigned char hotspot_frame (unsigned char t) {
 #if defined (ENABLE_EASY_OBJECTS) && defined (HS_TYPE_A)
-	if (hrt >= HS_OBJ_MIN + 2*HS_USE_OFFS && hrt <= HS_OBJ_MAX + 2*HS_USE_OFFS) 
-		rda = hrt - 2*HS_USE_OFFS;
-	else if (hrt >= HS_OBJ_MIN + HS_USE_OFFS && hrt <= HS_OBJ_MAX + HS_USE_OFFS) 
-		rda = HS_OBJ_EMPTY;
-	else
+	if (t >= HS_OBJ_MIN + 2*HS_USE_OFFS && t <= HS_OBJ_MAX + 2*HS_USE_OFFS) 
+		return t - 2*HS_USE_OFFS;
+	else if (t >= HS_OBJ_MIN + HS_USE_OFFS && t <= HS_OBJ_MAX + HS_USE_OFFS) 
+		return HS_OBJ_EMPTY;
 #endif
-
-	rda = hrt;
 
 #ifdef ENABLE_RESONATORS
-	if (hrt == HOTSPOT_TYPE_RESONATOR && res_on) rda = HOTSPOT_TYPE_RESONATOR_ON;
+	if (t == HOTSPOT_TYPE_RESONATOR && res_on) return HOTSPOT_TYPE_RESONATOR_ON;
 #endif
 
+	return t;
+}
+
+void hotspots_paint (void) {
+	// The player's room
+	if (hrt) {
+		#ifdef MAP_SCROLL_VERTICAL
+			scr_dy = pdy;
+		#endif
+		rdy = scr_y (hry);
+		if (scr_vis) oam_index = oam_meta_spr (
+			hrx, rdy, 
+			oam_index, 
+			spr_hs [hotspot_frame (hrt)]
+		);
+	}
+
 	#ifdef MAP_SCROLL_VERTICAL
-		scr_dy = pdy;
+		// SMS scroller: the other room on screen shows its hotspot too. It is
+		// only drawn: the player takes hotspots in his own room (hrt), and when
+		// he changes room scroll_enter_room makes that room the active one.
+		rdb = (n_pant == cam_room) ? cam_room + 1 : cam_room;
+		if (rdb < c_map_size && ht [rdb] && hact [rdb]) {
+			scr_dy = room_dy (rdb);
+			rdy = scr_y (hyx [rdb] & 0xf0);
+			if (scr_vis) oam_index = oam_meta_spr (
+				hyx [rdb] << 4, rdy,
+				oam_index,
+				spr_hs [hotspot_frame (ht [rdb])]
+			);
+		}
 	#endif
-	rdy = scr_y (hry);
-	if (scr_vis) oam_index = oam_meta_spr (
-		hrx, rdy, 
-		oam_index, 
-		spr_hs [rda]
-	);
 }
 
 void hotspots_create (void) {

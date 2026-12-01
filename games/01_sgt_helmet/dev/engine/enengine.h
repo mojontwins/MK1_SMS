@@ -16,9 +16,9 @@
 
 #ifdef ENABLE_CHAC_CHAC
 	void enems_draw_chac_chac (unsigned char a1, unsigned char a2, unsigned char a3) {
-		_x = en_x [gpit]; _y = en_y [gpit]    ; _t = a1; map_set ();
-		_x = en_x [gpit]; _y = en_y [gpit] + 1; _t = a2; map_set ();
-		_x = en_x [gpit]; _y = en_y [gpit] + 2; _t = a3; map_set ();
+		_x = EN_X (gpit); _y = EN_Y (gpit)    ; _t = a1; map_set ();
+		_x = EN_X (gpit); _y = EN_Y (gpit) + 1; _t = a2; map_set ();
+		_x = EN_X (gpit); _y = EN_Y (gpit) + 2; _t = a3; map_set ();
 	}
 #endif
 
@@ -83,10 +83,10 @@
 		if (on_pant != 99) {
 			gpjt = on_pant + on_pant + on_pant;
 			for (gpit = 0; gpit < 3; ++ gpit) {
-				ep_x [gpjt] = en_x [gpit];
-				ep_y [gpjt] = en_y [gpit];
-				ep_mx [gpjt] = en_mx [gpit];
-				ep_my [gpjt] = en_my [gpit];
+				ep_x [gpjt] = EN_X (gpit);
+				ep_y [gpjt] = EN_Y (gpit);
+				ep_mx [gpjt] = EN_MX (gpit);
+				ep_my [gpjt] = EN_MY (gpit);
 
 				++ gpjt;	
 			}	
@@ -100,123 +100,46 @@
 	}
 #endif
 
-// SMS: the per-enemy copies between the slot arrays and the _en_* working
-// variables, in asm (from C they cost ~1300 cycles each way per enemy; this
-// is ~500). gpit = slot. IX points at en_t [gpit]; the other slot arrays
-// are found at a fixed distance from it, because ram/bss.h declares en_t ...
-// en_state one after the other and enf_x ... enf_vy one after the other.
-// Keep those declarations together. en_ct is elsewhere (ram/zp.h).
-void enems_update_unsigned_char_arrays (void) {
+// SMS: the per-enemy copies between en_rec [slot] and the _en_* working
+// variables: both are laid out in the same order (ram/bss.h, ram/zp.h), so
+// each copy is one LDIR of EN_REC bytes (~500 cycles with FP fields, 21 bytes).
+
 #asm
-		push	ix
-		ld	a, (_gpit)
+	; en_rec_hl: A = slot -> HL = &en_rec [slot * EN_REC]. Uses DE.
+	; Used by the copies here, by enems_move_asm.h and by scroller.h.
+.en_rec_hl
 		ld	e, a
 		ld	d, 0
-		ld	ix, _en_t
-		add	ix, de
-		ld	a, (__en_t)
-		ld	(ix + 0), a
-		ld	a, (__en_s)
-		ld	(ix + _en_s - _en_t), a
-		ld	a, (__en_x)
-		ld	(ix + _en_x - _en_t), a
-		ld	a, (__en_y)
-		ld	(ix + _en_y - _en_t), a
-		ld	a, (__en_x1)
-		ld	(ix + _en_x1 - _en_t), a
-		ld	a, (__en_y1)
-		ld	(ix + _en_y1 - _en_t), a
-		ld	a, (__en_x2)
-		ld	(ix + _en_x2 - _en_t), a
-		ld	a, (__en_y2)
-		ld	(ix + _en_y2 - _en_t), a
-		ld	a, (__en_mx)
-		ld	(ix + _en_mx - _en_t), a
-		ld	a, (__en_my)
-		ld	(ix + _en_my - _en_t), a
-		ld	hl, _en_ct			; en_ct is not next to the others
+		ld	hl, en_rec_offs
 		add	hl, de
-		ld	a, (__en_ct)
-		ld	(hl), a
-		ld	a, (__en_facing)
-		ld	(ix + _en_facing - _en_t), a
-		ld	a, (__en_state)
-		ld	(ix + _en_state - _en_t), a
-	IF ENEMS_NEED_FP_ASM
-		add	ix, de			; the enf_ arrays are ints: ix = &enf_x [gpit]
-		ld	bc, _enf_x - _en_t
-		add	ix, bc
-		ld	hl, (__enf_x)
-		ld	(ix + 0), l
-		ld	(ix + 0 + 1), h
-		ld	hl, (__enf_y)
-		ld	(ix + _enf_y - _enf_x), l
-		ld	(ix + _enf_y - _enf_x + 1), h
-		ld	hl, (__enf_vx)
-		ld	(ix + _enf_vx - _enf_x), l
-		ld	(ix + _enf_vx - _enf_x + 1), h
-		ld	hl, (__enf_vy)
-		ld	(ix + _enf_vy - _enf_x), l
-		ld	(ix + _enf_vy - _enf_x + 1), h
-	ENDIF
-		pop	ix
+		ld	e, (hl)
+		ld	hl, _en_rec
+		add	hl, de
+		ret
+.en_rec_offs
+		defb	0, EN_REC, 2 * EN_REC, 3 * EN_REC, 4 * EN_REC, 5 * EN_REC
+#endasm
+
+// en_rec [gpit] -> _en_*
+void enems_load_vars (void) {
+#asm
+		ld	a, (_gpit)
+		call	en_rec_hl
+		ld	de, __en_t
+		ld	bc, EN_REC
+		ldir
 #endasm
 }
 
-void enems_load_vars (void) {
+// _en_* -> en_rec [gpit]
+void enems_update_unsigned_char_arrays (void) {
 #asm
-		push	ix
 		ld	a, (_gpit)
-		ld	e, a
-		ld	d, 0
-		ld	ix, _en_t
-		add	ix, de
-		ld	a, (ix + 0)
-		ld	(__en_t), a
-		ld	a, (ix + _en_s - _en_t)
-		ld	(__en_s), a
-		ld	a, (ix + _en_x - _en_t)
-		ld	(__en_x), a
-		ld	a, (ix + _en_y - _en_t)
-		ld	(__en_y), a
-		ld	a, (ix + _en_x1 - _en_t)
-		ld	(__en_x1), a
-		ld	a, (ix + _en_y1 - _en_t)
-		ld	(__en_y1), a
-		ld	a, (ix + _en_x2 - _en_t)
-		ld	(__en_x2), a
-		ld	a, (ix + _en_y2 - _en_t)
-		ld	(__en_y2), a
-		ld	a, (ix + _en_mx - _en_t)
-		ld	(__en_mx), a
-		ld	a, (ix + _en_my - _en_t)
-		ld	(__en_my), a
-		ld	hl, _en_ct			; en_ct is not next to the others
-		add	hl, de
-		ld	a, (hl)
-		ld	(__en_ct), a
-		ld	a, (ix + _en_facing - _en_t)
-		ld	(__en_facing), a
-		ld	a, (ix + _en_state - _en_t)
-		ld	(__en_state), a
-	IF ENEMS_NEED_FP_ASM
-		add	ix, de			; the enf_ arrays are ints: ix = &enf_x [gpit]
-		ld	bc, _enf_x - _en_t
-		add	ix, bc
-		ld	l, (ix + 0)
-		ld	h, (ix + 0 + 1)
-		ld	(__enf_x), hl
-		ld	l, (ix + _enf_y - _enf_x)
-		ld	h, (ix + _enf_y - _enf_x + 1)
-		ld	(__enf_y), hl
-		ld	l, (ix + _enf_vx - _enf_x)
-		ld	h, (ix + _enf_vx - _enf_x + 1)
-		ld	(__enf_vx), hl
-		ld	l, (ix + _enf_vy - _enf_x)
-		ld	h, (ix + _enf_vy - _enf_x + 1)
-		ld	(__enf_vy), hl
-	ENDIF
-		pop	ix
+		call	en_rec_hl
+		ex	de, hl
+		ld	hl, __en_t
+		ld	bc, EN_REC
+		ldir
 #endasm
 }
 
@@ -792,7 +715,7 @@ void enems_move (void) {
 		// is "far above" (pry 0) or "far below" (pry 255), so chasers go the
 		// right way and nothing touches.
 		scroll_en_player_ctx ();
-		if (en_t [gpit] == 0) continue;
+		if (EN_T (gpit) == 0) continue;
 		// SMS: not en_bank_room [gpit >= 3]: sccz80 miscompiles a comparison
 		// used as an array index (it indexes with gpit). docs/FINDINGS.md
 		rdb = en_bank_room [gpit < 3 ? 0 : 1];
@@ -813,7 +736,7 @@ void enems_move (void) {
 #endif
 		
 		// Copy arrays -> temporal vars (asm)
-		if (en_t [gpit] == 0) continue;
+		if (EN_T (gpit) == 0) continue;
 		enems_load_vars ();
 
 		if (_en_t == 0) continue;

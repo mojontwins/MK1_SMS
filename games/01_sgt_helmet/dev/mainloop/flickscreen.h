@@ -12,8 +12,14 @@ void flickscreen_do_horizontal (void) {
 			(cfx + pvx) < 0
 		#endif
 	) {
-		-- n_pant;
-		px = 244 << FIXBITS;
+		// SMS: not past the left edge of the map (column 0)
+		rda = n_pant; while (rda >= c_map_w) rda -= c_map_w;
+		if (rda) {
+			-- n_pant;
+			px = 244 << FIXBITS;
+		} else {
+			px = 4 << FIXBITS; pvx = 0;
+		}
 	} else if (prx == 244 && 
 		#if defined (PLAYER_TOP_DOWN) || !defined (ENABLE_CONVEYORS)
 			pvx > 0
@@ -21,20 +27,37 @@ void flickscreen_do_horizontal (void) {
 			(cfx + pvx) > 0
 		#endif
 	) {
-		++ n_pant;
-		px = 4 << FIXBITS;
+		// SMS: not past the right edge of the map (column c_map_w - 1)
+		rda = n_pant; while (rda >= c_map_w) rda -= c_map_w;
+		if (rda < c_map_w - 1) {
+			++ n_pant;
+			px = 4 << FIXBITS;
+		} else {
+			px = 244 << FIXBITS; pvx = 0;
+		}
 	}
 }
 
 void flickscreen_do_vertical (void) {
 	#ifdef PLAYER_TOP_DOWN				
 
+		// SMS: at the top or bottom edge of the map there is no screen to go
+		// to: stay at the edge (without this, n_pant went out of the map and the
+		// renderer read past the map data).
 		if (pry <= 16 && pvy < 0) {
-			n_pant -= c_map_w;
-			py = 192 << FIXBITS;
+			if (n_pant >= c_map_w) {
+				n_pant -= c_map_w;
+				py = 192 << FIXBITS;
+			} else {
+				py = 16 << FIXBITS; pvy = 0;
+			}
 		} else if (pry >= 192 && pvy > 0) {
-			n_pant += c_map_w;
-			py = 16 << FIXBITS;
+			if (n_pant < c_map_size - c_map_w) {
+				n_pant += c_map_w;
+				py = 16 << FIXBITS;
+			} else {
+				py = 192 << FIXBITS; pvy = 0;
+			}
 		}
 			
 	#else

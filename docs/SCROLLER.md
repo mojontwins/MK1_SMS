@@ -13,10 +13,11 @@ The design follows `SCROLLER_STUDY.md`. This file describes what was built.
 - **Window shift.** When the camera enters another room, the window slides one room (`ldir`) and the incoming room is decoded with the map renderer in asm (`scroll_unrle`, the game's `map_renderer_customization.h`, the locks, `scroll_blit`), under one frame.
 - **Name table ring.** 14 metatile rows (224 px): world row R lives in character rows `(R % 14) * 2` and `+ 1`. When the camera crosses a row, that row is built from the window (`scroll_row_build`, ~3,000 cycles) and copied in the next vblank by the HAL (`nt_row_upload`, 128 bytes), together with the scroll register.
 - **Enemies.** 6 slots, 3 per room, by room parity: room r uses slots `(r & 1) * 3 ..`. The incoming room takes the bank of the room that left, after its enemies are saved (`PERSISTENT_ENEMIES`). In `enems_move`, each enemy runs with its room's `map_attr` and screen offset. For an enemy in the other room, the player is "far above" or "far below" (`pry` 0 or 255) while it runs, so chasers (ghosts, soldiers) head the right way; it can't touch the player or be hit by bullets, and it doesn't shoot.
+- **Hotspots.** Both rooms on screen show their item (`hotspots_paint`): the player's room's is the active one (`hrt`), the other room's is drawn from the hotspot arrays in RAM (`ht`, `hyx`, `hact`). When the player changes room, `scroll_enter_room` makes the new room's item the active one.
 - **Player between rooms.** No redraw: `scroll_player_room` moves `n_pant` and `py` by one room (where `flickscreen.h` ran), and `scroll_enter_room` does the rest of `prepare_scr`'s job: the hotspot, enemy shots and bullets cleared, and the game's `on_entering_screen` hook.
 - **tile_got** (hostages, broken walls) is kept for every room in RAM (`tg_all`, 24 bytes a room), instead of VRAM: rooms are decoded while the display is on.
 - **Sprites.** `scr_y (y)` turns a room-local y into a screen y for the room being drawn (`scr_dy`), and says whether it is on screen.
-- **Text bar.** Drawn over the two character rows at the bottom of the screen in the ring; the camera stops while it shows (`scroll_frozen`) and the player can't leave the screen meanwhile. Afterwards the rows under it are rebuilt from the window. In Helmet, the level's message shows once (not on every room), and the computer room's every time.
+- **Text bar.** Drawn over the two character rows at the bottom of the screen in the ring; the camera stops from the moment the message is queued until the bar is gone (`scroll_frozen`), and the bar is restored at the rows it was drawn on (`tb_cy`) and the player can't leave the screen meanwhile. Afterwards the rows under it are rebuilt from the window. In Helmet, the level's message shows once (not on every room), and the computer room's every time.
 
 ## Code
 
@@ -32,13 +33,13 @@ The design follows `SCROLLER_STUDY.md`. This file describes what was built.
 ## Cost (Helmet, NTSC, 400 frames scrolling through rooms 23 → 22)
 
 - About 60 % of the frame; one frame in 400 ran long (the room decode).
-- `enems_move` is now Z80 (`engine/enems_move_asm.h`, `ENEMS_MOVE_ASM`). On level 8 with 4 live enemies it takes 36 % of a frame; the C took 50 % (that C figure is with the slot bug below fixed: the earlier "37 %" was the buggy C, which skipped some enemies).
+- `enems_move` is now Z80 (`engine/enems_move_asm.h`, `ENEMS_MOVE_ASM`). On level 8 with 4 live enemies it takes 34 % of a frame; the C takes 56 % (with the slot bug below fixed: the earlier "37 %" was the buggy C, which skipped some enemies).
 - **Fixed:** sccz80 miscompiled `en_bank_room [gpit >= 3]` (FINDINGS §17): slots 1–5 used the wrong room, and some enemies never moved. Pursuers also sometimes spawned with speed 0 (`rand8`, same section).
+- **Fixed:** a black band (one character row) at a fixed place in the map: `prepare_scr` cleared the script text line (`LINE_OF_TEXT`, row 26), which in the scroller is a row of the ring (FINDINGS §19).
 - The scroller itself (camera, ring, rows): ~1.5 % on average.
 
 ## Not done yet
 
-- **One hotspot**: only the player's room shows its item. The other room's item appears when the player enters that room.
 - **Bullets** stop at the room boundary, and enemies in the other room can't be shot.
 - **Enemy shots** come only from enemies in the player's room.
 - The text bar can sit up to 7 px above the bottom when `cam_y` isn't a multiple of 8.

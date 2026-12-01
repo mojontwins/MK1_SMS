@@ -297,8 +297,9 @@ void map_set (void) {
 }
 
 // Room decode, for the map renderer (map_renderer_complex.h) when the
-// scroller fills the window. scroll_unrle: RLE44 screen n_pant of the current
-// map into map_buff (from its data bank).
+// scroller fills the window. scroll_unrle: screen n_pant of the current map
+// into map_buff (from its data bank): RLE44, or a plain copy for
+// MAP_FORMAT_RAW_CHRROM.
 void scroll_unrle (void) {
 	#asm
 			ld	a, (_c_map_chr_rom_bank)
@@ -315,6 +316,15 @@ void scroll_unrle (void) {
 			ld	h, (hl)
 			ld	l, a			; HL = the screen in the bank
 			ld	de, (_map_buff)
+	#endasm
+	#ifdef MAP_FORMAT_RAW_CHRROM
+	#asm
+			; Unpacked (rawmapchrrom): copy the 192 tiles
+			ld	bc, 192
+			ldir
+	#endasm
+	#else
+	#asm
 			ld	c, 192
 		.su_loop
 			ld	a, (hl)
@@ -343,6 +353,7 @@ void scroll_unrle (void) {
 		.su_done
 			pop	hl
 	#endasm
+	#endif
 }
 
 // scroll_blit: the tile_got bits of room n_pant (rescued hostages -> 0, broken

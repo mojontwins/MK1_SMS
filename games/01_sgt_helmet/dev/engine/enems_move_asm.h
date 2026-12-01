@@ -121,9 +121,9 @@ void enems_move (void) {
 		; scroll_en_player_ctx ();
 		call	em_player_ctx
 
-		; if (en_t [gpit] == 0) continue;
-		ld	hl, _en_t
-		call	em_idx
+		; if (EN_T (gpit) == 0) continue;
+		ld	a, (_gpit)
+		call	en_rec_hl			; HL = &en_rec [gpit], type first
 		ld	a, (hl)
 		or	a
 		jp	z, em_next
@@ -244,9 +244,9 @@ void enems_move (void) {
 
 	.em_body
 		; Copy arrays -> temporal vars (asm)
-		; if (en_t [gpit] == 0) continue;
-		ld	hl, _en_t
-		call	em_idx
+		; if (EN_T (gpit) == 0) continue;
+		ld	a, (_gpit)
+		call	en_rec_hl			; HL = &en_rec [gpit], type first
 		ld	a, (hl)
 		or	a
 		jp	z, em_next

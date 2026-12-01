@@ -68,58 +68,51 @@ void scroll_enems_bank (void) {
 	#endasm
 	#ifdef PERSISTENT_ENEMIES
 	#asm
-			; Save the outgoing room: ep_* [room * 3 + i] = en_* [base + i]
+			; Save the outgoing room, for i = 0 .. 2:
+			;	ep_x [room * 3 + i] = EN_X (base + i); and the same for y, mx, my
 			ld	a, (hl)
 			cp	MAP_H
 			jr	nc, seb_nosave
 			ld	l, a
 			add	a, a
 			add	a, l
-			ld	l, a
-			ld	h, 0			; HL = room * 3
+			ld	e, a			; E = room * 3: index in ep_*
 			ld	a, (_en_base)
-			ld	c, a
-			ld	b, 0			; BC = base
-			push	hl
-			ld	de, _ep_x
-			add	hl, de
-			ex	de, hl
-			ld	hl, _en_x
-			add	hl, bc
+			ld	c, a			; C = slot
+			push	ix
+			ld	b, 3
+		.seb_save
 			push	bc
-			ld	bc, 3
-			ldir
-			pop	bc
-			pop	hl
+			push	de
+			ld	a, c
+			call	en_rec_hl
 			push	hl
-			ld	de, _ep_y
+			pop	ix			; IX = the record
+			pop	de
+			push	de
+			ld	d, 0
+			ld	hl, _ep_x
 			add	hl, de
-			ex	de, hl
-			ld	hl, _en_y
-			add	hl, bc
-			push	bc
-			ld	bc, 3
-			ldir
+			ld	a, (ix + EN_O_X)
+			ld	(hl), a
+			ld	hl, _ep_y
+			add	hl, de
+			ld	a, (ix + EN_O_Y)
+			ld	(hl), a
+			ld	hl, _ep_mx
+			add	hl, de
+			ld	a, (ix + EN_O_MX)
+			ld	(hl), a
+			ld	hl, _ep_my
+			add	hl, de
+			ld	a, (ix + EN_O_MY)
+			ld	(hl), a
+			pop	de
+			inc	e
 			pop	bc
-			pop	hl
-			push	hl
-			ld	de, _ep_mx
-			add	hl, de
-			ex	de, hl
-			ld	hl, _en_mx
-			add	hl, bc
-			push	bc
-			ld	bc, 3
-			ldir
-			pop	bc
-			pop	hl
-			ld	de, _ep_my
-			add	hl, de
-			ex	de, hl
-			ld	hl, _en_my
-			add	hl, bc
-			ld	bc, 3
-			ldir
+			inc	c
+			djnz	seb_save
+			pop	ix
 		.seb_nosave
 	#endasm
 	#endif
@@ -144,30 +137,37 @@ void scroll_enems_bank (void) {
 			ld	(_n_pant), a
 			jr	seb_sprid
 		.seb_empty
+			; EN_T (base + i) = 0, for i = 0 .. 2
 			ld	a, (_en_base)
-			ld	e, a
-			ld	d, 0
-			ld	hl, _en_t
-			add	hl, de
-			xor	a
-			ld	(hl), a
-			inc	hl
-			ld	(hl), a
-			inc	hl
-			ld	(hl), a
+			ld	b, 3
+		.seb_e
+			push	af
+			push	bc
+			call	en_rec_hl
+			ld	(hl), 0
+			pop	bc
+			pop	af
+			inc	a
+			djnz	seb_e
 		.seb_sprid
-			; en_spr_id [base + i] = en_s [base + i]
+			; en_spr_id [base + i] = EN_S (base + i), for i = 0 .. 2
 			ld	a, (_en_base)
+			ld	b, 3
+		.seb_s
+			push	af
+			push	bc
 			ld	c, a
+			call	en_rec_hl
+			inc	hl			; EN_O_S = 1
+			ld	a, (hl)
 			ld	b, 0
-			ld	hl, _en_s
-			add	hl, bc
-			ex	de, hl
 			ld	hl, _en_spr_id
 			add	hl, bc
-			ex	de, hl
-			ld	bc, 3
-			ldir
+			ld	(hl), a
+			pop	bc
+			pop	af
+			inc	a
+			djnz	seb_s
 			xor	a
 			ld	(_en_base), a
 	#endasm
@@ -363,6 +363,10 @@ void scroll_nt_fill (void) {
 			call	_scroll_row_build
 			ld	hl, (_sr_row)
 			call	_scroll_row_vram
+			; No interrupt between setting the VDP address and the data:
+			; the frame interrupt reads the VDP status, and with the display
+			; on it writes the VDP too (one row was left half drawn).
+			di
 			ld	a, e
 			out	($bf), a
 			ld	a, d
@@ -371,6 +375,7 @@ void scroll_nt_fill (void) {
 			ld	hl, _row_buf
 			ld	bc, 128 * 256 + $be
 			otir
+			ei
 			ld	hl, (_sr_row)
 			inc	hl
 			ld	(_sr_row), hl

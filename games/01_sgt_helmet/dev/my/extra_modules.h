@@ -56,6 +56,9 @@ void hud_show (unsigned char icon, unsigned char val);
 
 const unsigned char *ingame_msg;
 unsigned char tb_phase, tb_i, tb_timer, tb_len, tb_col, tb_crow;
+#ifdef MAP_SCROLL_VERTICAL
+	unsigned int tb_cy;		// map character row of the bar, fixed while it is up
+#endif
 
 void ingame_text (const unsigned char *s) {
 	// Skip leading spaces (the CPC strings are padded) and centre it
@@ -65,6 +68,9 @@ void ingame_text (const unsigned char *s) {
 	while (tb_len && s [tb_len - 1] == ' ') -- tb_len;
 	tb_col = (32 - tb_len) >> 1;
 	tb_phase = TB_DRAW; tb_i = 0; tb_timer = TB_FRAMES;
+	#ifdef MAP_SCROLL_VERTICAL
+		scroll_frozen = 1;	// from now on, so the bar is drawn and restored in one place
+	#endif
 }
 
 void textbar_do (void) {
@@ -72,8 +78,10 @@ void textbar_do (void) {
 		case TB_DRAW:
 			#ifdef MAP_SCROLL_VERTICAL
 				// The two character rows at the bottom of the screen, in the
-				// name-table ring (up to 7 px off when cam_y isn't a multiple of 8)
-				tb_crow = ((cam_y >> 3) + 22) % 28;
+				// name-table ring (up to 7 px off when cam_y isn't a multiple of 8).
+				// Taken once: the restore must use the same rows.
+				if (tb_i == 0) tb_cy = (cam_y >> 3) + 22;
+				tb_crow = tb_cy % 28;
 			#endif
 			rdb = 16; while (rdb --) {
 				#ifdef MAP_SCROLL_VERTICAL
@@ -98,8 +106,8 @@ void textbar_do (void) {
 			#ifdef MAP_SCROLL_VERTICAL
 				// The one or two metatile rows under the bar, whole, from the window
 				{
-					unsigned int r = ((cam_y >> 3) + 22 + tb_i) >> 1;
-					if (tb_i == 0 || r != (((cam_y >> 3) + 22) >> 1)) {
+					unsigned int r = (tb_cy + tb_i) >> 1;
+					if (tb_i == 0 || r != (tb_cy >> 1)) {
 						sr_row = r;
 						scroll_row_send ();
 					}

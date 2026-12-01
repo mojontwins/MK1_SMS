@@ -23,8 +23,9 @@ sfx_16      data/fx_12.psg     group=sfx    # FLOAT
 sfx_17      data/fx_02.psg     group=sfx    # BREAKB (wall broken)
 sfx_18      data/fx_08.psg     group=sfx    # RING (hostage)
 sfx_19      data/fx_00.psg     group=sfx    # FANFARE (level won)
-# Level data: maps (rle44mapchrrom list fragment) and enemies + hotspots
-@include    maps.bin.lst group=levels
+# Level data: maps (rawmapchrrom list fragment: 4.5 KB each, each map in any
+# bank; the engine switches to it) and enemies + hotspots
+@include    maps.bin.lst
 enems_0     data/enems0.bin     group=levels
 enems_1     data/enems1.bin     group=levels
 enems_2     data/enems2.bin     group=levels

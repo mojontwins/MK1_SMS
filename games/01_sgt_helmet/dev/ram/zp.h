@@ -59,7 +59,6 @@ unsigned char en_cttouched [EN_SLOTS];         // Counters used to show explosio
 unsigned char en_flags [EN_SLOTS];             // Enemies flags
 unsigned char en_life [EN_SLOTS];              // Enemies life gauges
 unsigned char en_status [EN_SLOTS];            // Enemies statused, repurposed per enemy type
-unsigned char en_ct [EN_SLOTS];                // Enemies General repurposeable counter
 
 unsigned char en_rawv [EN_SLOTS];              // Speed, used for pursuer-type enemies
 
@@ -76,12 +75,38 @@ unsigned char en_rawv [EN_SLOTS];              // Speed, used for pursuer-type e
 
 // Those variables are used as temporal copies of general arrays defined in BSS (check bss.h)
 
-unsigned char _en_t, _en_s;
-unsigned char _en_x, _en_y;
-unsigned char _en_x1, _en_y1, _en_x2, _en_y2;
-signed char _en_mx, _en_my;
-unsigned char _en_ct, _en_facing, _en_state;
-signed int _enf_x, _enf_y, _enf_vx, _enf_vy;
+// SMS: one block, in the order of an en_rec record (ram/bss.h), so a whole
+// enemy is copied with one LDIR. Defined in asm, so the order is guaranteed.
+// Keep this list, the asm below and the EN_O_* offsets in the same order.
+
+extern unsigned char _en_t, _en_s;
+extern unsigned char _en_x, _en_y;
+extern unsigned char _en_x1, _en_y1, _en_x2, _en_y2;
+extern signed char _en_mx, _en_my;
+extern unsigned char _en_ct, _en_facing, _en_state;
+extern signed int _enf_x, _enf_y, _enf_vx, _enf_vy;
+
+#asm
+	SECTION bss_compiler
+.__en_t		defs 1
+.__en_s		defs 1
+.__en_x		defs 1
+.__en_y		defs 1
+.__en_x1	defs 1
+.__en_y1	defs 1
+.__en_x2	defs 1
+.__en_y2	defs 1
+.__en_mx	defs 1
+.__en_my	defs 1
+.__en_ct	defs 1
+.__en_facing	defs 1
+.__en_state	defs 1
+.__enf_x	defs 2
+.__enf_y	defs 2
+.__enf_vx	defs 2
+.__enf_vy	defs 2
+	SECTION code_compiler
+#endasm
 
 // Signals, all purpose, for enemies
 
@@ -226,7 +251,7 @@ const unsigned char *c_pal_fg;          // Pointer to current foreground palette
 #if defined (MAP_FORMAT_RLE16) || defined (MAP_FORMAT_RLE53) || defined (MAP_FORMAT_RLE44)
     const unsigned char * const *c_map;
 #endif
-#if defined (MAP_FORMAT_RLE53_CHRROM) || defined (MAP_FORMAT_RLE44_CHRROM)
+#if defined (MAP_FORMAT_RLE53_CHRROM) || defined (MAP_FORMAT_RLE44_CHRROM) || defined (MAP_FORMAT_RAW_CHRROM)
     const unsigned int *c_map;
     unsigned char c_map_chr_rom_bank;
 #endif

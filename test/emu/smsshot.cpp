@@ -2,7 +2,9 @@
 // pressing keys on given frames, and writes PPM screenshots + a RAM dump.
 // usage: smsshot rom.sms frames out_prefix [shot_frame ...] [--hold key@from-to ...]
 //        [--trace A-B file]  (hex RAM range A..B written every frame)
+//        [--vwatch A-B file]  (with --sync: VRAM A..B each time it changes, with the PC after the change)
 //        [--watch PC A-B file]  (with --sync: RAM range A..B each time the CPU reaches PC)
+//        (writes prefix_ram.bin and prefix_vram.bin at the end)
 //        [--sync PC]  (hex: frames are game frames, counted each time the CPU reaches PC)
 //        [--poke ADDR=VAL@frame ...]  (hex ADDR and VAL: write RAM before that frame, for tests)
 #include "gearsystem.h"
@@ -22,8 +24,9 @@ int main(int argc,char**argv){
   GearsystemCore* core=new GearsystemCore(); core->Init(GS_PIXEL_RGBA8888);
   if(!core->LoadROM(argv[1])){fprintf(stderr,"load failed\n");return 1;}
   int frames=atoi(argv[2]); std::string pre=argv[3];
-  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; int profFrom=-1, profTo=-1; std::string profOut; unsigned trA=0,trB=0; std::string trOut; FILE*trF=0; int syncPC=-1; int watchPC=-1; unsigned wA=0,wB=0; FILE*wF=0;
+  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; int profFrom=-1, profTo=-1; std::string profOut; unsigned trA=0,trB=0; std::string trOut; FILE*trF=0; int syncPC=-1; int watchPC=-1; unsigned vwA=0,vwB=0; FILE*vwF=0; std::vector<u8> vwLast; unsigned wA=0,wB=0; FILE*wF=0;
   for(int i=4;i<argc;i++){ if(!strcmp(argv[i],"--profile")&&i+2<argc){ sscanf(argv[++i],"%d-%d",&profFrom,&profTo); profOut=argv[++i]; continue; }
+    if(!strcmp(argv[i],"--vwatch")&&i+2<argc){ sscanf(argv[++i],"%x-%x",&vwA,&vwB); vwF=fopen(argv[++i],"w"); continue; }
     if(!strcmp(argv[i],"--watch")&&i+3<argc){ sscanf(argv[++i],"%x",&watchPC); sscanf(argv[++i],"%x-%x",&wA,&wB); wF=fopen(argv[++i],"w"); continue; }
     if(!strcmp(argv[i],"--sync")&&i+1<argc){ sscanf(argv[++i],"%x",&syncPC); continue; }
     if(!strcmp(argv[i],"--trace")&&i+2<argc){ sscanf(argv[++i],"%x-%x",&trA,&trB); trOut=argv[++i]; continue; }
@@ -43,6 +46,8 @@ int main(int argc,char**argv){
     while(f<frames && vb<(long)frames*40){
       unsigned int cyc; bool v=core->RunCycle(fb.data(),cyc,true);
       if(v){ core->EndFrame(snd2,&sc2); ++vb; }
+      if(vwF){ u8*vr=core->GetVideo()->GetVRAM(); if(vwLast.empty()) vwLast.assign(vr+vwA,vr+vwB+1);
+        else if(memcmp(vwLast.data(),vr+vwA,vwB-vwA+1)){ fprintf(vwF,"%d %04X ",f,cpu->GetState()->PC->GetValue()); for(unsigned a=vwA;a<=vwB;a++) fprintf(vwF,"%02x",vr[a]); fputc(10,vwF); vwLast.assign(vr+vwA,vr+vwB+1);} }
       if(wF && cpu->GetState()->PC->GetValue()==(u16)watchPC){ fprintf(wF,"%d ",f); for(unsigned a=wA;a<=wB;a++) fprintf(wF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,wF); }
       if(cpu->GetState()->PC->GetValue()!=(u16)syncPC) continue;
       ++f;
@@ -57,7 +62,7 @@ int main(int argc,char**argv){
     }
     if(trF) fclose(trF);
     std::string rf=pre+"_ram.bin"; FILE*r=fopen(rf.c_str(),"wb");
-    for(int a=0xC000;a<0xE000;a++){ u8 v=core->GetMemory()->Retrieve(a); fwrite(&v,1,1,r);} fclose(r);
+    for(int a=0xC000;a<0xE000;a++){ u8 v=core->GetMemory()->Retrieve(a); fwrite(&v,1,1,r);} fclose(r); { std::string vf=pre+"_vram.bin"; FILE*vv=fopen(vf.c_str(),"wb"); fwrite(core->GetVideo()->GetVRAM(),1,0x4000,vv); fclose(vv); }
     printf("game frames %d, video frames %ld\n",f,vb);
     return 0;
   }
@@ -83,7 +88,7 @@ int main(int argc,char**argv){
   }
   // dump work RAM C000-DFFF
   std::string rf=pre+"_ram.bin"; FILE*r=fopen(rf.c_str(),"wb");
-  for(int a=0xC000;a<0xE000;a++){ u8 v=core->GetMemory()->Retrieve(a); fwrite(&v,1,1,r);} fclose(r);
+  for(int a=0xC000;a<0xE000;a++){ u8 v=core->GetMemory()->Retrieve(a); fwrite(&v,1,1,r);} fclose(r); { std::string vf=pre+"_vram.bin"; FILE*vv=fopen(vf.c_str(),"wb"); fwrite(core->GetVideo()->GetVRAM(),1,0x4000,vv); fclose(vv); }
   if(trF) fclose(trF);
   printf("audio_energy %lld\n",audioEnergy);
   return 0; }

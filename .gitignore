@@ -35,6 +35,7 @@ tools/rle44mapMK1
 tools/eneexp3
 tools/wyz2vgm
 tools/rle44mapchrrom
+tools/rawmapchrrom
 tools/ftxt2dmf
 tools/cpcmap2sms
 # map data is source, not a linker map
@@ -58,3 +59,4 @@ games/*/dev/helmet_scroll
 !games/*/map_def/*.map
 games/*/dev/assets/behs.h
 games/01_sgt_helmet/dev/helmet_scroll
+__pycache__/

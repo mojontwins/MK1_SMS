@@ -121,8 +121,28 @@ void draw_scr (void) {
 		}
 	#endif
 
-	#if defined (MAP_FORMAT_RLE44_CHRROM) && defined (MAP_SCROLL_VERTICAL)
+	#if (defined (MAP_FORMAT_RLE44_CHRROM) || defined (MAP_FORMAT_RAW_CHRROM)) && defined (MAP_SCROLL_VERTICAL)
 		scroll_unrle ();			// asm, engine/scroller_early.h
+	#elif defined (MAP_FORMAT_RAW_CHRROM)
+		// SMS: the screen is stored unpacked: 192 bytes straight into map_buff
+		#asm
+				ld	a, (_c_map_chr_rom_bank)
+				ld	l, a
+				call	_bankswitch
+				ld	a, (_n_pant)
+				ld	l, a
+				ld	h, 0
+				add	hl, hl
+				ld	de, (_c_map)
+				add	hl, de
+				ld	a, (hl)
+				inc	hl
+				ld	h, (hl)
+				ld	l, a			; HL = c_map [n_pant]: the screen in the bank
+				ld	de, _map_buff
+				ld	bc, 192
+				ldir
+		#endasm
 	#elif defined (MAP_FORMAT_RLE44_CHRROM)
 		bankswitch (c_map_chr_rom_bank);
 		CHR_SEEK (c_map [n_pant]);

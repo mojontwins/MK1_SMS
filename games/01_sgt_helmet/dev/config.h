@@ -76,7 +76,8 @@
 //#define MAP_FORMAT_RLE53				// RLE'd by rle53mapMK1. 32 tiles max.
 //#define MAP_FORMAT_RLE44				// RLE'd by rle44mapMK1. 16 tiles max.
 //#define MAP_FORMAT_RLE53_CHRROM		// RLE'd by rle53mapchrrom and stored in CHR-ROM. 32 tiles max.
-#define MAP_FORMAT_RLE44_CHRROM		// RLE'd by rle44mapchrrom and stored in CHR-ROM. 16 tiles max. SMS: in data banks
+//#define MAP_FORMAT_RLE44_CHRROM		// RLE'd by rle44mapchrrom and stored in CHR-ROM. 16 tiles max. SMS: in data banks
+#define MAP_FORMAT_RAW_CHRROM			// SMS: unpacked by rawmapchrrom (192 bytes per screen, any tile 0-255), in data banks
 
 //#define MAP_WITH_DECORATIONS			// Add decorations when use a 16 tiles mode.
 
@@ -382,7 +383,7 @@
 #define SHOOTIES_BASE_SPRID				40
 #define SHOOTIES_SHOOT_OFFS_X			16
 #define SHOOTIES_SHOOT_OFFS_Y			-2
-#define SHOOT_FREQ						(pry+23>=en_y[gpit]&&pry<=en_y[gpit]+23&&((en_facing[gpit]&&en_x[gpit]>prx)||(en_facing[gpit]==0&&en_x[gpit]<prx))&&(rand8()&0x1f)==0)
+#define SHOOT_FREQ						(pry+23>=EN_Y(gpit)&&pry<=EN_Y(gpit)+23&&((EN_FACING(gpit)&&EN_X(gpit)>prx)||(EN_FACING(gpit)==0&&EN_X(gpit)<prx))&&(rand8()&0x1f)==0)
 
 // Punchies
 
@@ -390,7 +391,7 @@
 #define PUNCHIES_BASE_SPRID				32
 #define PUNCHIES_PUNCH_OFFS_X			16
 #define PUNCHIES_PUNCH_OFFS_Y			-7
-#define PUNCH_FREQ						(pry+23>=en_y[gpit]&&pry<=en_y[gpit]+23&&((en_facing[gpit]&&en_x[gpit]>prx)||(en_facing[gpit]==0&&en_x[gpit]<prx))&&DELTA(prx,en_x [gpit]+4)<16)
+#define PUNCH_FREQ						(pry+23>=EN_Y(gpit)&&pry<=EN_Y(gpit)+23&&((EN_FACING(gpit)&&EN_X(gpit)>prx)||(EN_FACING(gpit)==0&&EN_X(gpit)<prx))&&DELTA(prx,EN_X(gpit)+4)<16)
 
 // Steady shooters
 

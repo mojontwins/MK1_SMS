@@ -670,3 +670,15 @@ Impact: that one line is the only occurrence in the engine and in Helmet. It is 
 `ab_test.py` plays two builds with the same random input on every level, then a "gallery" where enemies are put on the player's row while he fires. It compares all game RAM on every game frame. What is not compared: pointers into ROM, the sound driver and the HAL vblank counters (they run in the interrupt), and `collide_in` scratch.
 
 Comparing at vblank (without `--sync`) does not work for this: on heavy frames the game is in the middle of its logic when vblank comes, and a build that lags on different frames than the other gets its input on different game frames.
+
+## 19. Three engine bugs found while moving Helmet to unpacked maps
+
+**Walking off the map (flick screen, top-down).** `flickscreen.h` had map-edge checks only for platformers. In a top-down game the player could walk off the top or bottom of the map (Helmet level 3 starts in room 23, the last one), and `n_pant` went out of range. With RLE44 the renderer then decoded the bytes after the screen-offset table, and a run could overshoot `map_buff` by up to 15 bytes, overwriting `level`, `first_game` and nearby variables. The player now stops at the edges of the map (all four).
+
+**A black band in the scroller.** `prepare_scr` clears the script text line (`LINE_OF_TEXT`, character row 26) at every screen. In the scroller the name table is a ring of map rows, so that cleared one character row of the map: a black band that moved with the scenery. It isn't done in the scroller any more, and scripts with `LINE_OF_TEXT` stop the build there (`autodefs.h`). Found with `smsshot --vwatch` (VRAM changes, with the PC that made them).
+
+**Scroller fill with interrupts on.** `scroll_nt_fill` set the VDP address without `di` (the HAL's own routines use it). It turned out not to be the cause of the band, but it's needed anyway: the frame interrupt reads the VDP status port, which resets the address latch.
+
+## 20. Enemy fields as one record per slot
+
+The per-enemy fields that `enems_move` works on (`en_t` … `en_state`, `enf_*`) used to be one array per field. They're now one 21-byte record per slot (`en_rec`, `ram/bss.h`), in the same order as the `_en_*` working variables, which are declared in inline asm (`ram/zp.h`) so their order is guaranteed. Loading or storing an enemy is one `ldir` (~566 cycles with the call, from ~855 with C-era asm copies and ~773 with IX copies). C reaches a field with `EN_X (gpit)` and the like. Checked against the previous layout by comparing RAM symbol by symbol, with the old arrays regrouped into records: 48 runs identical.

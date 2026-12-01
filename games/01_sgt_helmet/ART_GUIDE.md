@@ -18,7 +18,7 @@ The reference images are in `gfx/reference/`:
 
 ## 1. Background tiles: `gfx/ts_def.png` (256×48, 48 metatiles of 16×16)
 
-The numbering is the CPC one, because the mission code, the decorations and the map data all use CPC tile numbers. Map tiles are 0–15. The rest are decorations and special tiles that the code draws.
+The numbering is the CPC one, because the mission code, the decorations and the map data all use CPC tile numbers. Tiles 0–15 are the CPC map tiles; the rest are decorations and special tiles that the code draws. The maps are stored unpacked now, so any tile (0–47) can also be painted in the maps: the free ones below are a good place for details and shadows.
 
 | Tile | What it is | Used for | Now in `ts_def.png` |
 |---|---|---|---|
@@ -34,7 +34,7 @@ The numbering is the CPC one, because the mission code, the decorations and the 
 | 31 | Rubble | Not referenced by the CPC code; spare | CPC placeholder |
 | 32–35, 36–39 | The evil computer: tiles 32, 33, 34 (top row) and 36, 37, 38 (bottom row) form a 3×2 block | Room 0 in the classic levels | CPC placeholder |
 | 40–41 | The motorbike (2 tiles side by side) | Room 21 (levels 2 and 5) and room 5 (level 7) | Your tiles 22–23 (2013 bike) |
-| 22–29, 42–47 | Free | — | CPC leftovers / empty |
+| 22–29, 42–47 | Free: can be painted in the maps (details, shadows) | — | CPC leftovers / empty |
 
 Tiles 16–23 of your current set (TV, building, tables) aren't referenced by the 8-level game, so they aren't in `ts_def.png`. Tell me if any should be used as decorations.
 

@@ -43,9 +43,10 @@ z88dk's libraries were not modified. The `clear_vram` slowness (FINDINGS §5.3) 
 | D4 | `build.sh` with SDCC guard + list of tools invoked | `phase0_probe/build.sh` |
 | D5 | Headless Gearsystem harness: screenshots, scripted input, RAM dump, function-level cycle profiler | `emu_harness/smsshot.cpp`, `build_smsshot.sh` |
 | D6 | Profile symboliser against z88dk `.map` files | `emu_harness/symprof.py` |
-| D7 | Game-frame A/B test (two builds, same input, all RAM compared every game frame); smsshot `--trace`, `--sync`, `--watch` | `test/emu/ab_test.py`, `test/emu/smsshot.cpp` |
 | D7 | Inventory generator (asm, neslib calls, NES-isms, plain char, HUD, divergence, RAM, sizes) | `scripts/inventory.sh` → `inventory/` |
 | D8 | sccz80 compile probe for any AGNES `dev/` folder | `scripts/sccz80_compile_probe.sh` → `logs/sccz80_probe/` |
+| D9 | Game-frame A/B test (two builds, same input, all RAM compared every game frame); smsshot `--trace`, `--sync`, `--watch`, `--vwatch`; VRAM dump | `test/emu/ab_test.py`, `test/emu/smsshot.cpp` |
+| D10 | Unpacked maps for the data banks (`MAP_FORMAT_RAW_CHRROM`): 192 bytes per screen, any tile 0–255, identical screens stored once; same list file and outputs as `rle44mapchrrom platform=sms` | `tools/rawmapchrrom.bas` |
 
 ## E. Plan document corrections (claude.ai doc)
 

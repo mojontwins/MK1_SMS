@@ -219,24 +219,54 @@ unsigned char flags [MAX_FLAGS];        // Array of flags used by interactives, 
 
 // More globals for baddies (for current screen)
 
-unsigned char en_t [EN_SLOTS];                 // Enemy types.
+// SMS: the per-enemy fields that enems_move works on are kept as one record
+// per slot, en_rec, in the same order as the _en_* working variables (ram/zp.h).
+// So enems_load_vars () and enems_update_unsigned_char_arrays () copy a whole
+// enemy with one LDIR. From C, use the macros: EN_X (gpit) is the old
+// en_x [gpit]; ENF_X (gpit) the old enf_x [gpit].
 
-unsigned char en_x [EN_SLOTS];                 // Enemy X coordinates.
-unsigned char en_y [EN_SLOTS];                 // Enemy Y coordinates.
+#define EN_O_T          0               // type
+#define EN_O_S          1               // base sprite index in spr_enems
+#define EN_O_X          2
+#define EN_O_Y          3               // coordinates
+#define EN_O_X1         4
+#define EN_O_Y1         5               // starting point (patrollers; repurposed by other types)
+#define EN_O_X2         6
+#define EN_O_Y2         7               // ending point (patrollers; repurposed by other types)
+#define EN_O_MX         8
+#define EN_O_MY         9               // direction + speed (signed)
+#define EN_O_CT         10              // general purpose counter
+#define EN_O_FACING     11              // generally 0 = right, 4 = left
+#define EN_O_STATE      12
+#define EN_O_FX         13              // fixed point (ENEMS_NEED_FP): x, y, vx, vy, ints
+#define EN_O_FY         15
+#define EN_O_FVX        17
+#define EN_O_FVY        19
+#ifdef ENEMS_NEED_FP
+    #define EN_REC      21
+#else
+    #define EN_REC      13
+#endif
 
-unsigned char en_x1 [EN_SLOTS];
-unsigned char en_y1 [EN_SLOTS];                // Enemy starting point coordinates (for patrollers, repurposed for other types)
+unsigned char en_rec [EN_SLOTS * EN_REC];
 
-unsigned char en_x2 [EN_SLOTS];
-unsigned char en_y2 [EN_SLOTS];                // Enemy ending point coordinates (for patrollers, repurposed for other types)
-
-signed char en_mx [EN_SLOTS];                  // Enemy direction + speed in the X axis.
-signed char en_my [EN_SLOTS];                  // Enemy direction + speed in the Y axis.
-
-unsigned char en_s [EN_SLOTS];                 // Enemy base sprite index in spr_enems.
-unsigned char en_facing [EN_SLOTS];            // Generally, 0 = facing right, 4 = facing left.
-
-unsigned char en_state [EN_SLOTS];             // Enemy State
+#define EN_T(n)         en_rec [(n) * EN_REC + EN_O_T]
+#define EN_S(n)         en_rec [(n) * EN_REC + EN_O_S]
+#define EN_X(n)         en_rec [(n) * EN_REC + EN_O_X]
+#define EN_Y(n)         en_rec [(n) * EN_REC + EN_O_Y]
+#define EN_X1(n)        en_rec [(n) * EN_REC + EN_O_X1]
+#define EN_Y1(n)        en_rec [(n) * EN_REC + EN_O_Y1]
+#define EN_X2(n)        en_rec [(n) * EN_REC + EN_O_X2]
+#define EN_Y2(n)        en_rec [(n) * EN_REC + EN_O_Y2]
+#define EN_MX(n)        (*((signed char *) (en_rec + (n) * EN_REC + EN_O_MX)))
+#define EN_MY(n)        (*((signed char *) (en_rec + (n) * EN_REC + EN_O_MY)))
+#define EN_CT(n)        en_rec [(n) * EN_REC + EN_O_CT]
+#define EN_FACING(n)    en_rec [(n) * EN_REC + EN_O_FACING]
+#define EN_STATE(n)     en_rec [(n) * EN_REC + EN_O_STATE]
+#define ENF_X(n)        (*((signed int *) (en_rec + (n) * EN_REC + EN_O_FX)))
+#define ENF_Y(n)        (*((signed int *) (en_rec + (n) * EN_REC + EN_O_FY)))
+#define ENF_VX(n)       (*((signed int *) (en_rec + (n) * EN_REC + EN_O_FVX)))
+#define ENF_VY(n)       (*((signed int *) (en_rec + (n) * EN_REC + EN_O_FVY)))
 
 unsigned char en_spr_x_mod;             // Modifier to X position of sprite (for effects)
 
@@ -250,12 +280,7 @@ unsigned char en_spr_x_mod;             // Modifier to X position of sprite (for
 
 // Fixed point variables (coordiantes, velocity) for some kinds of enemies.
 
-#ifdef ENEMS_NEED_FP
-    signed int enf_x [EN_SLOTS];
-    signed int enf_vx [EN_SLOTS];
-    signed int enf_y [EN_SLOTS];
-    signed int enf_vy [EN_SLOTS];
-#endif
+// (SMS: enf_x, enf_y, enf_vx, enf_vy are in en_rec, see above.)
 
 // Generator for PURSUER type enemies.
 

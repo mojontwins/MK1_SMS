@@ -18,6 +18,64 @@ void hud_show (unsigned char icon, unsigned char val) {
 	hud_icon = icon; hud_val = val; hud_ct = HUD_SHOW_FRAMES;
 }
 
+// The 4 sprites, written straight into the HAL's SAT shadow (page
+// hal_sat_hi: Y of sprite n at n, X/tile at $80 + 2n), like oam_spr does.
+// ~180 cycles instead of 4 oam_spr calls from C. Values 0..99.
+void hud_draw (void) {
+#asm
+		EXTERN	hal_sat_hi
+		ld	a, (_hud_val)
+		ld	b, HUD_TILE_DIGITS - 1		; tens tile
+	.hud_draw_tens
+		inc	b
+		sub	10
+		jr	nc, hud_draw_tens
+		add	10 + HUD_TILE_DIGITS
+		ld	c, a						; units tile
+
+		ld	a, (_oam_index)
+		rrca
+		rrca
+		and	$3f
+		ld	l, a						; first sprite #
+		ld	h, hal_sat_hi
+		ld	a, HUD_Y - 1				; the SMS draws sprites one line lower
+		ld	(hl), a
+		inc	l
+		ld	(hl), a
+		inc	l
+		ld	(hl), a
+		inc	l
+		ld	(hl), a
+
+		ld	a, l
+		sub	3
+		add	a, a
+		or	$80
+		ld	l, a
+		ld	(hl), HUD_X
+		inc	l
+		ld	a, (_hud_icon)
+		ld	(hl), a
+		inc	l
+		ld	(hl), HUD_X + 8
+		inc	l
+		ld	(hl), HUD_TILE_EQUAL
+		inc	l
+		ld	(hl), HUD_X + 16
+		inc	l
+		ld	(hl), b
+		inc	l
+		ld	(hl), HUD_X + 24
+		inc	l
+		ld	(hl), c
+
+		ld	a, (_oam_index)
+		add	16
+		ld	(_oam_index), a
+#endasm
+}
+
 void hud_update (void) {
 	// Detect changes. The last one detected wins, so the order is the
 	// priority when several change at once (life last: shown at level start).
@@ -58,12 +116,7 @@ void hud_update (void) {
 
 	if (hud_ct) {
 		-- hud_ct;
-		rda = hud_val; rdb = 0;
-		while (rda >= 10) { rda -= 10; ++ rdb; }
-		oam_index = oam_spr (HUD_X, HUD_Y, hud_icon, 0, oam_index);
-		oam_index = oam_spr (HUD_X + 8, HUD_Y, HUD_TILE_EQUAL, 0, oam_index);
-		oam_index = oam_spr (HUD_X + 16, HUD_Y, HUD_TILE_DIGITS + rdb, 0, oam_index);
-		oam_index = oam_spr (HUD_X + 24, HUD_Y, HUD_TILE_DIGITS + rda, 0, oam_index);
+		hud_draw ();
 	}
 
 #if defined (HS_INV_X)

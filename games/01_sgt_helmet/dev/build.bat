@@ -39,7 +39,7 @@ echo == librarian
 
 echo == compile
 if not exist %NL%\lib\neslib_sms.lib call %NL%\build_lib.bat > nul
-zcc +sms -O3 -m -crt0=%RT%\crt0_agnes.asm -I. -I%RT% -I%NL%\include -Ca-I%RT% game.c %RT%\printer_sms.asm %RT%\general_sms.asm assets\res_index.asm -L%NL%\lib -lneslib_sms_psglib -lneslib_sms -o helmet -create-app || exit /b 1
+zcc +sms -O3 -custom-copt-rules=..\..\..\toolchain\sccz80_shifts.rules -m -crt0=%RT%\crt0_agnes.asm -I. -I%RT% -I%NL%\include -Ca-I%RT% game.c %RT%\printer_sms.asm %RT%\general_sms.asm assets\res_index.asm -L%NL%\lib -lneslib_sms_psglib -lneslib_sms -o helmet -create-app || exit /b 1
 
 echo == ROM
 "%T%\agnes_lib.exe" rom helmet.sms assets\res sgt_helmet.sms kb=128 || exit /b 1

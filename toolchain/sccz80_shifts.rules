@@ -1,0 +1,367 @@
+;; sccz80 peepholes for MK1_SMS: inline the shifts by a constant.
+;; sccz80 calls l_asr_hl_by_e / l_asr_u_hl_by_e (a loop: ~35 cycles a bit
+;; plus the call) even for "x >> 4". These rules unroll them.
+;; Two passes: copt matches a rule as soon as its last line is read, so the
+;; ">> 6 into a byte" rules match the unrolled code the first rules leave.
+;; That rule is na_th_an's HLshr6_A (used in all his Z80 games).
+;; Used with: zcc ... -custom-copt-rules=toolchain/sccz80_shifts.rules
+
+	ld	h,0
+	ld	de,1
+	call	l_asr_hl_by_e
+=
+	ld	h,0
+	srl	l
+
+	ld	h,0
+	ld	de,1
+	call	l_asr_u_hl_by_e
+=
+	ld	h,0
+	srl	l
+
+	ld	h,0
+	ld	de,2
+	call	l_asr_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,2
+	call	l_asr_u_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,3
+	call	l_asr_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,3
+	call	l_asr_u_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,4
+	call	l_asr_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,4
+	call	l_asr_u_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,5
+	call	l_asr_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,5
+	call	l_asr_u_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,6
+	call	l_asr_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,6
+	call	l_asr_u_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,7
+	call	l_asr_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+
+	ld	h,0
+	ld	de,7
+	call	l_asr_u_hl_by_e
+=
+	ld	h,0
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+	srl	l
+
+	ld	de,1
+	call	l_asr_hl_by_e
+=
+	sra	h
+	rr	l
+
+	ld	de,1
+	call	l_asr_u_hl_by_e
+=
+	srl	h
+	rr	l
+
+	ld	de,2
+	call	l_asr_hl_by_e
+=
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+
+	ld	de,2
+	call	l_asr_u_hl_by_e
+=
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+
+	ld	de,3
+	call	l_asr_hl_by_e
+=
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+
+	ld	de,3
+	call	l_asr_u_hl_by_e
+=
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+
+	ld	de,4
+	call	l_asr_hl_by_e
+=
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+
+	ld	de,4
+	call	l_asr_u_hl_by_e
+=
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+
+	ld	de,5
+	call	l_asr_hl_by_e
+=
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+
+	ld	de,5
+	call	l_asr_u_hl_by_e
+=
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+
+	ld	de,6
+	call	l_asr_hl_by_e
+=
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+
+	ld	de,6
+	call	l_asr_u_hl_by_e
+=
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+
+	ld	de,7
+	call	l_asr_hl_by_e
+=
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+
+	ld	de,7
+	call	l_asr_u_hl_by_e
+=
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+
+
+
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	sra	h
+	rr	l
+	ld	h,0
+	ld	a,l
+=
+	sla	h
+	sla	h
+	ld	a,l
+	rlca
+	rlca
+	and	3
+	or	h
+	ld	l,a
+	ld	h,0
+
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	srl	h
+	rr	l
+	ld	h,0
+	ld	a,l
+=
+	sla	h
+	sla	h
+	ld	a,l
+	rlca
+	rlca
+	and	3
+	or	h
+	ld	l,a
+	ld	h,0

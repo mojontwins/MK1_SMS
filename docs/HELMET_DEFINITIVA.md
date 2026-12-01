@@ -128,4 +128,15 @@ The band sizes and the catch-up speed are `config.h` values, tuned in play.
 
 Maps (3 × ~1.8 KB) and enemies + hotspots (5 × 336 bytes) live in a data bank, not in the fixed banks: AGNES' CHR-ROM modes (`MAP_FORMAT_RLE44_CHRROM`, `ENEMS_IN_CHRROM`) with the `CHR_*` macros of `sms_runtime/chrrom_sms.h` (`patches/0004` applied to `dev/engine`). The build makes them with `rle44mapchrrom platform=sms` and `eneexp3 ... bin`; `agnes_lib` places them (group `levels`). This took the fixed banks from 2.3 KB to 9.3 KB free.
 
-CPU, profiled over 300 frames of play (NTSC): the game uses about 43 % of the frame. The heaviest: `enems_move` (~23 % of a frame), `player_move` (~10 %), `hud_update` (~5 %), and the compiler's signed shift `l_asr1` (~4.5 %, 15 calls a frame: the fixed point to pixel conversions). Those are the first candidates for assembly when space or time gets tight.
+CPU, profiled over the same 300 frames of play (NTSC), before → after:
+
+| | before | after |
+|---|---|---|
+| frame time used | ~43 % | ~36 % |
+| `l_asr` (sccz80's shift loop) | 4.5 % | gone |
+| `hud_update` + draw | 5.2 % | 2.6 % |
+| fixed banks free | 9.3 KB | 8.8 KB |
+
+- **Shifts:** sccz80 calls a loop (`l_asr_hl_by_e`, ~35 cycles a bit + the call) for every `x >> n`, even `unsigned char >> 4`. `toolchain/sccz80_shifts.rules` (zcc `-custom-copt-rules`) unrolls them: `srl l` ×n when the value is a byte, `sra h / rr l` ×n otherwise, and na_th_an's `HLshr6_A` for `>> 6` into a byte (the fixed point → pixel conversions). Costs ~550 bytes of code, all builds of the game use it.
+- **HUD:** `hud_draw ()` (in `engine/frame.h`) writes the 4 sprites straight into the HAL's SAT shadow (`hal_sat_hi`, now PUBLIC in `neslib_sms`).
+- **Next, if needed:** `enems_move` (~25 % of a frame, mostly array ↔ `_en_*` copies and the type `switch`, `l_case`), `player_move` (~10 %).

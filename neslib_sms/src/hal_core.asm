@@ -50,6 +50,7 @@
         defc    HAL_ROT_STEP = 29               ; sprite rotation step (a prime)
         ENDIF
         defc    hal_sat_hi = HAL_SAT_PAGE
+        PUBLIC  hal_sat_hi              ; for game code writing the SAT shadow directly (e.g. a HUD in asm)
 
         EXTERN  hal_snd_frame           ; sound adapter (neslib_sms_psglib / _nosound)
 

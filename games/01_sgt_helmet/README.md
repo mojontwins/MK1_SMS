@@ -2,6 +2,8 @@
 
 Pilot game for MK1_SMS. Base: MK1_NES `testers/01_tester_top_down` (Sgt. Helmet R1.0, AGNES 1.0 engine). Its maps, enemies, scripts and music are copied here unchanged: `map/`, `enems/`, `script/`, `ogt/`.
 
+How to change the maps, enemies, graphics, music and SFX, and rebuild: **[HOWTO.md](HOWTO.md)**.
+
 ## Status
 
 The game is now the **Edición Definitiva**: the 8 levels of the CPC version, on the AGNES engine. Plan and progress: `docs/HELMET_DEFINITIVA.md`.

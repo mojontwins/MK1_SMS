@@ -40,14 +40,15 @@ End Function
 Sub usage()
 	Print "cpcmap2sms - MK1 15x10 rooms -> AGNES/SMS 16x12 rooms (MK1_SMS)"
 	Print "usage: cpcmap2sms in.map out.map map_w map_h [-ene in.ene out.ene]... [-cols f.txt]"
-	Print "                  [-pair a b]... [-prefer C] [-h out.h prefix]"
+	Print "                  [-pair a b]... [-prefer C] [-h out.h prefix] [-base0]"
+	Print "  -base0  write tile numbers from 0 (the input is Mappy-style, from 1), as Aportador does"
 	End 1
 End Sub
 
 '' ------------------------------------------------------------ arguments
 Dim As String fin = Command(1), fout = Command(2), hfile, hprefix, colsfile
 Dim As String enein(15), eneout(15)
-Dim As Integer nene, i, r, x, y, a
+Dim As Integer nene, i, r, x, y, a, base0
 If Len(Command(4)) = 0 Then usage()
 mapw = Val(Command(3)) : maph = Val(Command(4)) : rooms = mapw * maph
 a = 5
@@ -58,6 +59,7 @@ Do While Len(Command(a))
 	Case "-pair" : pa(npairs) = Val(Command(a + 1)) : pb(npairs) = Val(Command(a + 2)) : npairs += 1 : a += 2
 	Case "-prefer" : prefer = Val(Command(a + 1)) : a += 1
 	Case "-h" : hfile = Command(a + 1) : hprefix = Command(a + 2) : a += 2
+	Case "-base0" : base0 = -1
 	Case Else : usage()
 	End Select
 	a += 1
@@ -126,6 +128,10 @@ For r = 0 To rooms - 1
 		Next
 	Next
 Next
+If base0 Then
+	For i = 0 To UBound(outmap) : If outmap(i) Then outmap(i) -= 1
+	Next
+End If
 Kill fout
 f = FreeFile
 Open fout For Binary Access Write As #f

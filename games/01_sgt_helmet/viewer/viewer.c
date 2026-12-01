@@ -47,9 +47,9 @@ const unsigned char * const spr_en [] = {
 const unsigned char * const spr_it [] = { ssit_00, ssit_01, ssit_02, ssit_03 };
 
 void draw_room (void) {
-	/* expanded maps: 1 x 24 rooms of 16 x 12, one byte per tile, value - 1 = metatile */
+	/* expanded maps: 1 x 24 rooms of 16 x 12, one byte per tile = metatile (0-based, as Aportador exports) */
 	mp = maps [level] + room * 192;
-	for (rdm = 0; rdm < 192; ++ rdm) map_buff [rdm] = mp [rdm] - 1;
+	for (rdm = 0; rdm < 192; ++ rdm) map_buff [rdm] = mp [rdm];
 	for (rdy = 0; rdy < 12; ++ rdy) for (rdx = 0; rdx < 16; ++ rdx) {
 		rdm = (rdy << 4) | rdx;
 		_x = rdx << 1; _y = rdy << 1; _t = map_buff [rdm];

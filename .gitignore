@@ -54,3 +54,4 @@ games/*/dev/data/enems*.bin
 games/*/dev/assets/maps.h
 games/*/dev/helmet
 !games/*/map_def/*.map
+games/*/dev/assets/behs.h

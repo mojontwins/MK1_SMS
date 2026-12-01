@@ -7,6 +7,6 @@ setlocal
 cd /d "%~dp0"
 set T=..\..\..\tools
 set C=..\cpc
-"%T%\cpcmap2sms.exe" %C%\map\mapa0.MAP map0.map 1 24 -ene %C%\enems\enems0.ene enems0.ene -ene %C%\enems\enems2.ene enems2.ene -pair 9 10 -h xcol0.h MAP0 || exit /b 1
-"%T%\cpcmap2sms.exe" %C%\map\mapa1.MAP map1.map 1 24 -ene %C%\enems\enems1.ene enems1.ene -ene %C%\enems\enems3.ene enems3.ene -pair 9 10 -h xcol1.h MAP1 || exit /b 1
-"%T%\cpcmap2sms.exe" %C%\map\mapa2.MAP map2.map 1 24 -ene %C%\enems\enems4.ene enems4.ene -pair 9 10 -h xcol2.h MAP2 || exit /b 1
+"%T%\cpcmap2sms.exe" %C%\map\mapa0.MAP map0.map 1 24 -ene %C%\enems\enems0.ene enems0.ene -ene %C%\enems\enems2.ene enems2.ene -pair 9 10 -base0 -h xcol0.h MAP0 || exit /b 1
+"%T%\cpcmap2sms.exe" %C%\map\mapa1.MAP map1.map 1 24 -ene %C%\enems\enems1.ene enems1.ene -ene %C%\enems\enems3.ene enems3.ene -pair 9 10 -base0 -h xcol1.h MAP1 || exit /b 1
+"%T%\cpcmap2sms.exe" %C%\map\mapa2.MAP map2.map 1 24 -ene %C%\enems\enems4.ene enems4.ene -pair 9 10 -base0 -h xcol2.h MAP2 || exit /b 1

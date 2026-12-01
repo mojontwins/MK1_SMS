@@ -24,6 +24,7 @@ test/ratetest/             main.c  data.asm  libtest.c  libstub.asm  run_ratetes
 DefleMask / Furnace / SnevenTracker ... --(File > Export VGM)--> song.vgm --+
                                                                             +--> vgm2psg --> song.psg --> librarian --> music_play(id)
 FamiTracker (the NES songs) --(File > Export text)--> music.txt --> ftxt2vgm --> song.vgm --+
+WYZTracker (the CPC/MSX songs) --> song.mus + player (wyz_wrap.asm) --> wyz2vgm --> song.vgm --+
 ```
 
 Steps:
@@ -100,6 +101,26 @@ Other effects are reported and ignored. The MK1_NES songs only use `B`, `D` and 
 - **Duty cycle.** It is ignored: the SN only has square waves.
 - **Noise.** The 16 NES noise pitches become the 3 SN noise rates. `-periodic` maps noise duty 1 to SN periodic noise.
 - **Volume.** NES volumes are linear and SN attenuation is in 2 dB steps, so the default table matches loudness in dB. `-linear` uses 15−v instead. `-trivol` sets the triangle level.
+
+## wyz2vgm
+
+Converts WYZTracker songs and effects, as the CPC MK1 games play them, to SN76489 VGM. It doesn't reimplement the player: it runs the real CPC WYZ player (`tools/wyz/wyz_player.asm`, proPLAYER 0.47c as embedded in MTE MK1 v5) in a Z80 interpreter (`tools/z80emu.bi`), 50 times a second, and records the AY registers the player writes through the CPC's PPI ports.
+
+```
+z88dk-z80asm -b -o=wyz.bin wyz_wrap.asm        (player + the game's instruments and effects)
+wyz2vgm wyz.bin song.mus song.vgm [-max seconds]
+wyz2vgm wyz.bin -sfx N fx.vgm [-ch C]
+vgm2psg song.vgm song.psg                      (music)
+vgm2psg fx.vgm fx.psg -sfx 23                  (effects: SN channel 2 + noise)
+```
+
+- **The wrapper** (`games/01_sgt_helmet/mus/wyz_wrap.asm` is the example): `ORG $4000`, a jump table (init, load song, ISR, start effect, player off, the `INTERR` address, number of effects), the player, the game's `instrumentos` and `efectos`, and `TABLA_SONG` / `TABLA_EFECTOS`. The `.mus` file is the uncompressed song (the CPC packs it with apultra; use the file from before that).
+- **Loops** are found by state: when the player's variables, channel buffers and the AY registers repeat a previous frame exactly, the song loops from there. If the repeated part is silent (a jingle that ends), the VGM ends without a loop. Songs without the loop flag end when the player switches itself off.
+- **Channels:** AY A → SN 0, AY C → SN 1, AY B → SN 2. The CPC games play their effects on AY B; PSGlib's SFX take SN 2, so the same voice gives way to the effects. Effects are converted from their own channel (`-ch`, default 1 = B) to SN 2.
+- **Tone:** N = P × 1.7898 (AY at 1 MHz on the CPC, SN at 3.579545 MHz). Notes too low for the SN's 10 bits go up an octave.
+- **Volume:** the AY's 16 logarithmic levels → the SN's 2 dB steps (level 15 → 0, 13 → 2, 10 → 5, 7 → 9, 4 → 14, 3 or less → off).
+- **Envelopes:** an envelope faster than 25 Hz is WYZ's sawtooth bass: it becomes a tone at the envelope's pitch, at level 13. Slow envelopes are followed frame by frame.
+- **Noise:** the SN noise channel takes the loudest AY channel with noise on. The AY noise period picks the nearest SN white-noise rate (clock/512, /1024, /2048).
 
 ## PAL/NTSC: same tempo on both consoles
 

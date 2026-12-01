@@ -688,7 +688,8 @@
 // SMS: music and SFX are librarian resources (data/res.lst): SFX 0..19 come
 // first, so the SFX numbers below are their resource ids; music ids follow.
 #define MUSIC_INGAME 			LIB_MUS_INGAME
-#define MUSIC_INGAME_B 			LIB_MUS_INGAME		// Until the WYZ tunes are converted (plan step 8)
+#define MUSIC_INGAME_B 			LIB_MUS_INGAME_B
+#define MUSIC_CLEAR				LIB_MUS_CLEAR
 #define MUSIC_TITLE				LIB_MUS_TITLE
 #define MUSIC_GAME_OVER 		LIB_MUS_GAMEOVER
 

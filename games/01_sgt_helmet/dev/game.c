@@ -150,6 +150,7 @@ void main(void) {
 			} 
 
 			++ level;
+			if (level < MAX_LEVELS) pres_zone_clear ();
 			if (level == MAX_LEVELS) {
 				pres_ending ();
 				break;

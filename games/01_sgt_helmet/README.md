@@ -17,7 +17,7 @@ The game is now the **Edición Definitiva**: the 8 levels of the CPC version, on
 | Missions | coded (goal, hostages, classic bombs, no ammo, ghosts give keys, bike); not all played through yet |
 | Messages | level intro screen (number, name, briefing); in-game text bar over the bottom map row, restored after ~3 s |
 | Title / ending screens | text screens for now |
-| Music / SFX | R1.0 FamiTracker tunes; WYZ conversion pending; SFX silent |
+| Music / SFX | the 5 CPC WYZ tunes and 15 effects, converted to SN76489 by `tools/wyz2vgm` at build time |
 
 ## Graphics (temporary art)
 
@@ -55,7 +55,7 @@ Controls: UP/DOWN change room, button 2 switches level.
 
 1. converts the graphics (`smsgfx`);
 2. converts the maps and enemies in `map_def/` (`rle44mapMK1`, `eneexp3`);
-3. converts the music (`ftxt2vgm` and `vgm2psg`);
+3. converts the CPC music and effects (`mus/wyz_wrap.asm` assembled with z88dk-z80asm, then `wyz2vgm` and `vgm2psg`);
 4. packs the data banks (`agnes_lib pack`);
 5. compiles with z88dk sccz80 (with the char-promotion fix, `toolchain/`);
 6. builds the ROM (`agnes_lib rom`).
@@ -72,7 +72,7 @@ Controls: UP/DOWN change room, button 2 switches level.
 - **6502 inline asm:** rewritten in C (`enengine.h`, `SET_FROM_PTR`).
 - **Update list:** 4-byte records, `set_vram_update (&update_index, update_list)`.
 - **Map persistence:** kept in VRAM, at `0x3400`.
-- **Music and SFX:** librarian resource ids (`dev/data/res.lst`). The SFX come first, so their ids are the engine's SFX numbers.
+- **Music and SFX:** librarian resource ids (`dev/data/res.lst`). The SFX come first, so their ids are the engine's SFX numbers; `res.lst` says which CPC effect each engine SFX uses. All SFX play on SN channel 2 + noise (`definitions.h` wraps `sfx_play`).
 - **Graphics:** loaded once at boot from bank resources (`sms_load_graphics ()` in `game.c`).
 - **Player animation:** 3 frames per direction (`config.h` `CELL_FACING_*`, `my/player_frame_selector.h`).
 - **Engine additions for Helmet:** `my/on_enems_killed.h` hook in `enems_kill`; `PERSISTENT_DEATHS_CUSTOM` (the hook decides which deaths persist: ghosts); `PERSISTENT_BREAKABLE` (broken walls share the `tile_got` bits and come back as `BREAKABLE_ERASE`).

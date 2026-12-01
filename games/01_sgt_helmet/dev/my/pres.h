@@ -87,10 +87,28 @@ unsigned char pres_continue (void) {
 	return rda;
 }
 
-void pres_common (void) {
+void pres_common_m (unsigned char m) {
 	bat_in ();
-	music_play (MUSIC_GAME_OVER);
+	music_play (m);
 	while (!pad_poll (0));
+	music_stop ();
+	bat_out ();
+}
+
+#define pres_common() pres_common_m (MUSIC_GAME_OVER)
+
+// Level won (CPC: zone_clear, with the stage clear tune)
+void pres_zone_clear (void) {
+	cls ();
+	pr_centered (11, "ZONE CLEAR!");
+	bat_in ();
+	music_play (MUSIC_CLEAR);
+	rdt = 0;
+	while (!(pad_poll (0) & (PAD_A | PAD_B | PAD_START)) && rdt < 250) {
+		ppu_waitnmi ();
+		++ rdt;
+	}
+	music_stop ();
 	bat_out ();
 }
 
@@ -109,7 +127,7 @@ void pres_ending (void) {
 	pr_centered (10, "ALL 8 MISSIONS COMPLETE.");
 	pr_centered (12, "YOU ARE NOW A REAL SOLDIER!");
 	pr_centered (14, "MISSION ACCOMPLISHED!!");
-	pres_common ();
+	pres_common_m (MUSIC_TITLE);
 }
 
 void credits (void) {

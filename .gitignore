@@ -33,6 +33,7 @@ games/*/dev/assets/gfx_sms.h
 tools/smsgfx
 tools/rle44mapMK1
 tools/eneexp3
+tools/wyz2vgm
 tools/cpcmap2sms
 # map data is source, not a linker map
 !games/*/map/*.map
@@ -44,5 +45,8 @@ games/*/dev/assets/res_index.asm
 games/*/dev/assets/res_report.txt
 games/*/dev/data/*.vgm
 games/*/dev/data/mus_*.psg
+games/*/dev/data/wyz_*.psg
+games/*/dev/data/fx_*.psg
+games/*/dev/data/wyz.bin
 games/*/dev/helmet
 !games/*/map_def/*.map

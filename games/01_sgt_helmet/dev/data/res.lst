@@ -1,29 +1,33 @@
 # Sgt. Helmet SMS - librarian resources (agnes_lib pack)
 @rom 128
-# SFX first: their resource ids are the engine's SFX numbers (config.h)
-# TEMPORARY: all SFX are silent until the FamiTracker SFX are exported as text
-sfx_00      data/sfx_silent.psg     group=sfx
-sfx_01      data/sfx_silent.psg     group=sfx
-sfx_02      data/sfx_silent.psg     group=sfx
-sfx_03      data/sfx_silent.psg     group=sfx
-sfx_04      data/sfx_silent.psg     group=sfx
-sfx_05      data/sfx_silent.psg     group=sfx
-sfx_06      data/sfx_silent.psg     group=sfx
-sfx_07      data/sfx_silent.psg     group=sfx
-sfx_08      data/sfx_silent.psg     group=sfx
-sfx_09      data/sfx_silent.psg     group=sfx
-sfx_10      data/sfx_silent.psg     group=sfx
-sfx_11      data/sfx_silent.psg     group=sfx
-sfx_12      data/sfx_silent.psg     group=sfx
-sfx_13      data/sfx_silent.psg     group=sfx
-sfx_14      data/sfx_silent.psg     group=sfx
-sfx_15      data/sfx_silent.psg     group=sfx
-sfx_16      data/sfx_silent.psg     group=sfx
-sfx_17      data/sfx_silent.psg     group=sfx
-sfx_18      data/sfx_silent.psg     group=sfx
-sfx_19      data/sfx_silent.psg     group=sfx
-mus_ingame  data/mus_00.psg
-mus_title   data/mus_01.psg
-mus_gameover data/mus_02.psg
+# SFX first: their resource ids are the engine's SFX numbers (config.h).
+# They are the CPC WYZ effects (cpc/dev_my/wyz/efectos.h), converted by
+# build.sh (wyz2vgm -sfx N, then vgm2psg -sfx 23): data/fx_NN.psg = CPC effect NN.
+sfx_00      data/fx_00.psg     group=sfx    # START
+sfx_01      data/fx_03.psg     group=sfx    # TILE (push, lock)
+sfx_02      data/fx_05.psg     group=sfx    # OBJECT
+sfx_03      data/fx_11.psg     group=sfx    # USE (refill)
+sfx_04      data/fx_14.psg     group=sfx    # PHIT (player hit)
+sfx_05      data/fx_01.psg     group=sfx    # DUMMY1 (bullet hits wall)
+sfx_06      data/fx_07.psg     group=sfx    # ENHIT (enemy hit)
+sfx_07      data/fx_00.psg     group=sfx    # DUMMY2 (title start)
+sfx_08      data/fx_12.psg     group=sfx    # JUMP
+sfx_09      data/fx_04.psg     group=sfx    # BULLET (shoot)
+sfx_10      data/fx_04.psg     group=sfx    # COCO
+sfx_11      data/fx_12.psg     group=sfx    # SPRING
+sfx_12      data/fx_09.psg     group=sfx    # COUNT
+sfx_13      data/fx_01.psg     group=sfx    # BREAKH (wall hit)
+sfx_14      data/fx_13.psg     group=sfx    # HITTER
+sfx_15      data/fx_06.psg     group=sfx    # STEPON (enemy killed)
+sfx_16      data/fx_12.psg     group=sfx    # FLOAT
+sfx_17      data/fx_02.psg     group=sfx    # BREAKB (wall broken)
+sfx_18      data/fx_08.psg     group=sfx    # RING (hostage)
+sfx_19      data/fx_00.psg     group=sfx    # FANFARE (level won)
+# Music: the CPC WYZ tunes (cpc/mus/*.mus), wyz2vgm + vgm2psg
+mus_title   data/wyz_00.psg
+mus_ingame  data/wyz_01.psg
+mus_gameover data/wyz_02.psg
+mus_ingame_b data/wyz_03.psg
+mus_clear   data/wyz_04.psg
 bg_tiles    assets/bg_tiles.bin     group=gfx
 spr_tiles   assets/spr_tiles.bin    group=gfx

@@ -15,6 +15,12 @@
 #define EST_MUR 				4
 #define EST_REBOUND				8
 
+// SFX: the CPC effects all play on one tone channel + noise, so every SFX
+// takes PSGlib's channel 2 + noise (sfx_play channel 2), whatever channel
+// the engine asks for.
+void sfx_play_wyz (unsigned char id) { sfx_play (id, 2); }
+#define sfx_play(id, ch)		sfx_play_wyz (id)
+
 // Macros
 
 #define COORDS(x,y) 			((x) | ((y) << 4))

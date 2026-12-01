@@ -16,27 +16,25 @@ void bat_out (void) {
 	ppu_off ();
 }
 
+// Centered string on row y
+void pr_centered (unsigned char y, const unsigned char *str) {
+	gp_gen = (unsigned char *) str; rda = 0; while (*gp_gen ++) ++ rda;
+	_x = (32 - rda) >> 1; _y = y; pr_str ((unsigned char *) str);
+}
+
 unsigned char pres_title (void) {
 	cls ();
-	_x = 10; _y = 6; pr_str ("SGT. HELMET");
-	_x = 9; _y = 8; pr_str ("TRAINING DAY");
-	_x = 11; _y = 14; pr_str ("MISSION A");
-	_x = 11; _y = 16; pr_str ("MISSION B");
-	_x = 4; _y = 21; pr_str ("UP/DOWN + BUTTON 1 OR 2");
+	pr_centered (6, "SGT. HELMET");
+	pr_centered (8, "TRAINING DAY");
+	pr_centered (10, "EDICION DEFINITIVA");
+	pr_centered (16, "PRESS BUTTON 1 OR 2");
 	bat_in ();
 	music_play (MUSIC_TITLE);
 
-	gpit = 0;
 	while (1) {
 		pad0 = pad_poll (0);
 		if (pad0 & (PAD_A | PAD_B | PAD_START)) break;
-		// SMS: no SELECT button, UP/DOWN choose the mission
-		if (pad0 & (PAD_UP | PAD_DOWN)) {
-			sfx_play (SFX_START, 1);
-			gpit = 1 - gpit;
-			while (pad_poll (0));
-		}
-		oam_index = oam_meta_spr (64, 112 + (gpit << 4) - 4, 0, spr_player [CELL_FACING_RIGHT + 1]);
+		oam_index = oam_meta_spr (124, 112, 0, spr_player [CELL_FACING_RIGHT + 1]);
 		oam_hide_rest (oam_index);
 		ppu_waitnmi ();
 	}
@@ -46,7 +44,47 @@ unsigned char pres_title (void) {
 
 	bat_out ();
 
-	return gpit;
+	return 0;
+}
+
+const unsigned char * const level_numbers [] = {
+	"LEVEL 1", "LEVEL 2", "LEVEL 3", "LEVEL 4", "LEVEL 5", "LEVEL 6", "LEVEL 7", "LEVEL 8"
+};
+
+// Level intro: number, name, briefing (CPC: level_screen.h)
+void pres_level (void) {
+	pal_bg (palts0);
+	pal_spr (palss0);
+	cls ();
+	pr_centered (8, level_numbers [level]);
+	pr_centered (11, level_names [level]);
+	if (level_briefings [level]) pr_centered (14, level_briefings [level]);
+	else pr_centered (14, "SET 5 BOMBS IN EVIL COMPUTER");
+
+	bat_in ();
+	rdt = 0;
+	while (!(pad_poll (0) & (PAD_A | PAD_B | PAD_START)) && rdt < 150) {
+		ppu_waitnmi ();
+		++ rdt;
+	}
+	bat_out ();
+}
+
+// Continue? Button 1 = yes, button 2 = no
+unsigned char pres_continue (void) {
+	cls ();
+	pr_centered (10, "CONTINUE?");
+	pr_centered (12, "BUTTON 1: YES");
+	pr_centered (13, "BUTTON 2: NO ");
+	bat_in ();
+	while (1) {
+		pad0 = pad_poll (0);
+		if (pad0 & PAD_B) { rda = 1; break; }
+		if (pad0 & PAD_A) { rda = 0; break; }
+		ppu_waitnmi ();
+	}
+	bat_out ();
+	return rda;
 }
 
 void pres_common (void) {
@@ -68,9 +106,9 @@ void pres_game_over (void) {
 void pres_ending (void) {
 	cls ();
 	_x = 8; _y = 8; pr_str ("CONGRATULATIONS!");
-	_x = 2; _y = 10; pr_str ("YOU MANAGED TO SET THE BOMBS");
-	_x = 4; _y = 12; pr_str ("AND DESTROY THE COMPUTER");
-	_x = 5; _y = 14; pr_str ("MISSION ACCOMPLISHED!!");	
+	pr_centered (10, "ALL 8 MISSIONS COMPLETE.");
+	pr_centered (12, "YOU ARE NOW A REAL SOLDIER!");
+	pr_centered (14, "MISSION ACCOMPLISHED!!");
 	pres_common ();
 }
 

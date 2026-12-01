@@ -1,7 +1,6 @@
-// NES MK1 v1.0
-// Copyleft Mojon Twins 2013, 2015, 2017, 2018
+// MK1_SMS - Sgt. Helmet, Edicion Definitiva
+// on_tile_got.h: a hostage (tile 21, beh 34) has been rescued.
+// (CPC my/ci/on_special_tile.h). PERSISTENT_TILE_GET keeps it rescued.
 
-// Add here your code. An TILE_GET has just been got.
-// You may add checks and set variables and stuff.
-
-// The value of the tile just got is QTILE (cx1, cy1)
+-- f_2;
+hud_show (HUD_TILE_OBJECTS, f_2);

@@ -1,32 +1,11 @@
-// NES MK1 v1.0
-// Copyleft Mojon Twins 2013, 2015, 2017, 2018
-
-// Tile behaviours
-
-// Add these:
-// + 1 kills      (useless if + 8 obstacle)
-// + 4 platform   (side view)
-// + 8 obstacle   (nullifies + 1 & + 2, see bellow)
-// +16 breakable
-// +32 conveyor   (pushes left, + 1 pushes right)
-// +64 slippery
-
-// Special values (= nonsensical combinations):
-//  2 quicksands ( " , needs ENABLE_QUICKSANDS)
-//  9 not safe block (safe spot not saved when jumping off this)
-// 10 lock
-// 11 pushable
-// 32 ladder   (== 32, no obstacle!)
-// 34 tile_get (== 34, no obstacle!)
-// 64 float    (== 64, no obstacle!)
-// 74 trampol. (== 74,    obstacle!)
+// Sgt. Helmet, Edicion Definitiva: tile behaviours (CPC numbering, ts_def.png)
+// 0 walk, 1 kills, 8 obstacle, 10 lock, 11 pushable, 16 breakable, 34 tile_get.
+//  0-15: map tiles (8 = fence: breakable + kills, 14 pushable, 15 lock)
+// 16-31: 17 planted bomb, 21 hostage (tile_get), 30 alt grass, 31 breaking
+// 32-41: decorations (computer 32-34/36-38, bike 40-41): obstacles
 
 const unsigned char behs0 [] = {
-	0, 0, 8, 8, 8, 8, 8, 8,17, 8, 8, 8, 8, 8, 11, 10,
-	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1
+	0, 0, 8, 8, 8, 8, 8, 8,17, 8, 8, 8, 8, 8,11,10,
+	0, 0, 0, 0, 0,34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+	8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0, 0
 };
-
-// 68 = 4 + 64, slippery platform
-// 24 = 8 + 16, breakable obstacle
-// 40 = 8 + 32, conveyor platform, pushes left.

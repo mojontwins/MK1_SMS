@@ -4,16 +4,19 @@ Pilot game for MK1_SMS. Base: MK1_NES `testers/01_tester_top_down` (Sgt. Helmet 
 
 ## Status
 
+The game is now the **Edición Definitiva**: the 8 levels of the CPC version, on the AGNES engine. Plan and progress: `docs/HELMET_DEFINITIVA.md`.
+
 | Step | State |
 |---|---|
-| 1. Graphics converted to SMS (`tools/smsgfx`, `gfx/gfx.spt`) | done |
-| 2. Asset viewer ROM (`viewer/`) | done |
-| 3. Engine (AGNES R1.0 = template) on SMS with Helmet's config | **boots and plays**: title, both missions, flick-screen rooms, enemies, hotspots, music |
-| 4. HUD | dynamic sprite HUD: 4 sprites (icon, =, 2 digits) show whatever changed last for ~5 s (`engine/frame.h`, `gfx/hud.png`, temporary icons) |
-| 5. Title / frame / cut screens redrawn for 256×192 | text screens for now |
-| 6. SFX | silent placeholders until the FamiTracker SFX are exported as text |
-| 7. Maps / enemies / scripts rebuilt by the AGNES tools inside this repo | the R1.0 generated headers are used as they are (`dev/assets/`) |
-| 8. Level 1 (night) palette | uses level 0's for now |
+| Graphics converted to SMS (`tools/smsgfx`, `gfx/gfx.spt`) | done, CPC placeholders where art is missing (`ART_GUIDE.md`) |
+| Asset viewer ROM (`viewer/`) | done: 3 maps, 4 palettes |
+| Engine (AGNES R1.0 = template) on SMS | plays |
+| HUD | dynamic sprite HUD: 4 sprites (icon, =, 2 digits) show whatever changed last for ~5 s |
+| Maps and enemies | the 3 CPC maps and 5 enemy sets, expanded to 16×12 rooms (`map_def/`) |
+| 8 levels | done: maps, enemy sets, start positions, life, palettes; level intro, continue, ending |
+| Missions | coded (goal, hostages, classic bombs, no ammo, ghosts give keys, bike); the in-game messages wait for the text bar |
+| Title / ending screens | text screens for now |
+| Music / SFX | R1.0 FamiTracker tunes; WYZ conversion pending; SFX silent |
 
 ## Graphics (temporary art)
 
@@ -50,12 +53,15 @@ Controls: UP/DOWN change room, button 2 switches level.
 `dev/build.sh` (or `dev/build.bat`) runs the whole build and writes `dev/sgt_helmet.sms` (128 KB):
 
 1. converts the graphics (`smsgfx`);
-2. converts the music (`ftxt2vgm` and `vgm2psg`);
-3. packs the data banks (`agnes_lib pack`);
-4. compiles with z88dk sccz80 (with the char-promotion fix, `toolchain/`);
-5. builds the ROM (`agnes_lib rom`).
+2. converts the maps and enemies in `map_def/` (`rle44mapMK1`, `eneexp3`);
+3. converts the music (`ftxt2vgm` and `vgm2psg`);
+4. packs the data banks (`agnes_lib pack`);
+5. compiles with z88dk sccz80 (with the char-promotion fix, `toolchain/`);
+6. builds the ROM (`agnes_lib rom`).
 
-**Controls:** d-pad to move, button 1 to fire, push boxes and use things (NES B). On the title screen, UP/DOWN choose the mission. Cheat (skip level): UP + button 1 + button 2 (the NES used SELECT, which the SMS pad doesn't have).
+`map_def/` holds the expanded maps and enemy sets. They were made once from the CPC files by `map_def/convert_cpc.sh` (`.bat`), and are source from then on: edit them by hand (Mappy / ponedor). Running that script again overwrites those edits.
+
+**Controls:** d-pad to move, button 1 to fire, push boxes and use things (NES B). The game always starts at level 1; a game over from level 2 on offers a continue. Cheat (skip level): UP + button 1 + button 2 (the NES used SELECT, which the SMS pad doesn't have).
 
 **Engine port notes** (what changed from the NES R1.0 code):
 
@@ -68,3 +74,4 @@ Controls: UP/DOWN change room, button 2 switches level.
 - **Music and SFX:** librarian resource ids (`dev/data/res.lst`). The SFX come first, so their ids are the engine's SFX numbers.
 - **Graphics:** loaded once at boot from bank resources (`sms_load_graphics ()` in `game.c`).
 - **Player animation:** 3 frames per direction (`config.h` `CELL_FACING_*`, `my/player_frame_selector.h`).
+- **Engine additions for Helmet:** `my/on_enems_killed.h` hook in `enems_kill`; `PERSISTENT_DEATHS_CUSTOM` (the hook decides which deaths persist: ghosts); `PERSISTENT_BREAKABLE` (broken walls share the `tile_got` bits and come back as `BREAKABLE_ERASE`).

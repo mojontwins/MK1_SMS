@@ -9,6 +9,10 @@ T=$R/tools; NL=$R/neslib_sms; RT=$R/sms_runtime
 echo "== graphics"
 ( cd ../gfx && ../../../tools/smsgfx gfx.spt )
 
+echo "== maps and enemies (map_def -> assets)"
+for m in 0 1 2; do "$T/rle44mapMK1" ../map_def/map$m.map assets/map$m.h 1 24 15 $m 1 scrsizes nodecos cwithheader > /dev/null; done
+for e in 0 1 2 3 4; do "$T/eneexp3" ../map_def/enems$e.ene assets/enems$e.h $e 1 > /dev/null; done
+
 echo "== music (FamiTracker text -> VGM -> PSG with rate header)"
 "$T/ftxt2vgm" ../ogt/music.txt data/mus.vgm -all > /dev/null
 for f in data/mus_0?.vgm; do "$T/vgm2psg" "$f" "${f%.vgm}.psg" -q; done

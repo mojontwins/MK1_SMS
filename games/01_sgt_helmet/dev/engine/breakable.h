@@ -14,6 +14,9 @@
 					brkf [gpit] = 0;
 					_x = brkx [gpit]; _y = brky [gpit]; _t = BREAKABLE_ERASE;
 					#include "my/on_tile_break.h"
+					#ifdef PERSISTENT_BREAKABLE
+						tile_got [(_y << 1) | (_x > 7)] |= bits [_x & 7];
+					#endif
 					map_set ();
 				} else {
 					do_process_breakable = 1;
@@ -50,6 +53,9 @@ void breakable_break (void) {
 #else
 		_t = BREAKABLE_ERASE;
 		#include "my/on_tile_break.h"
+					#ifdef PERSISTENT_BREAKABLE
+						tile_got [(_y << 1) | (_x > 7)] |= bits [_x & 7];
+					#endif
 		map_set ();
 #endif		
 	}

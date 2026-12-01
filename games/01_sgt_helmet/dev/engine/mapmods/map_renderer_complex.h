@@ -209,7 +209,14 @@ void draw_scr (void) {
 		SET_FROM_PTR (rdt, gp_ram); ++ gp_ram;
 
 		#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET)			
-			if (tile_got [rdd] & bits [rdm & 7]) rdt = 0;
+			if (tile_got [rdd] & bits [rdm & 7]) {
+				#ifdef PERSISTENT_BREAKABLE
+					// SMS: the same bits keep broken walls broken
+					rdt = (c_behs [rdt] & 16) ? BREAKABLE_ERASE : 0;
+				#else
+					rdt = 0;
+				#endif
+			}
 			if ((rdm & 7) == 7) ++ rdd;
 		#endif
 

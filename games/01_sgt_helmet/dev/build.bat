@@ -13,6 +13,10 @@ pushd ..\gfx
 ..\..\..\tools\smsgfx.exe gfx.spt || exit /b 1
 popd
 
+echo == maps and enemies (map_def -^> assets)
+for %%m in (0 1 2) do "%T%\rle44mapMK1.exe" ..\map_def\map%%m.map assets\map%%m.h 1 24 15 %%m 1 scrsizes nodecos cwithheader > nul || exit /b 1
+for %%e in (0 1 2 3 4) do "%T%\eneexp3.exe" ..\map_def\enems%%e.ene assets\enems%%e.h %%e 1 > nul || exit /b 1
+
 echo == music (FamiTracker text -^> VGM -^> PSG with rate header)
 "%T%\ftxt2vgm.exe" ..\ogt\music.txt data\mus.vgm -all > nul || exit /b 1
 for %%f in (data\mus_0?.vgm) do "%T%\vgm2psg.exe" "%%f" "%%~dpnf.psg" -q || exit /b 1

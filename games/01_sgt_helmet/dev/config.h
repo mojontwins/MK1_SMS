@@ -20,11 +20,12 @@
 #define MAP_H					24		// Map dimensions in screens
 #define MAP_SIZE				MAP_W*MAP_H
 
-#define PLAYER_LIFE				9		// Max / Initial life
+#define PLAYER_LIFE				(l_max_life [level])	// Max / Initial life (per level)
 #define PLAYER_REFILL			1		// Life refill
 
 #define MULTI_LEVEL						// Comment for single level
-#define MAX_LEVELS				2
+#define MAX_LEVELS				8
+#define LVL_INI_Y				9		// Map row 8 (CPC row 7 + 1). py has a 16px offset: row r is py = (r + 1) << 4
 
 #define MAX_FLAGS 				16		// Keep it low if you don't need flags
 
@@ -65,7 +66,7 @@
 
 //#define HOTSPOT_TYPE_RESONATOR	4	// An example of custom hotspot
 
-//#define WIN_LEVEL_CUSTOM				// A level ends when win_level == 1
+#define WIN_LEVEL_CUSTOM				// A level ends when win_level == 1
 										// And such a thing has to be setup by YOU
 
 //#define KILL_PLAYER_CUSTOM			// Advanced custom handling. Beware!
@@ -82,7 +83,7 @@
 // Use the complex renderer if you need to post-process the map buffer before
 // printing.
 
-//#define MAP_RENDERER_COMPLEX			// Comment for the simple, old renderer
+#define MAP_RENDERER_COMPLEX			// Comment for the simple, old renderer
 
 // ============================================================================
 // II. Engine type
@@ -155,8 +156,8 @@
 #define BREAKABLE_ANIM						// Show explosion when breaking
 #define BREAKABLE_MAX					4	// Max # of concurrent explosions
 #define BREAKABLE_MAX_FRAMES			8	// Frames to show explosion
-#define BREAKABLE_ERASE					29	// Tile to erase broken tiles
-#define BREAKABLE_BREAKING				30	// Tile to display while breaking
+#define BREAKABLE_ERASE					1	// Tile to erase broken tiles
+#define BREAKABLE_BREAKING				31	// Tile to display while breaking
 //#define BREAKABLE_WALKABLE				// If defined (side view), tiles break when stepped on
 
 // Conveyors, beh & 32 [+1] (must be & 8!)
@@ -178,8 +179,9 @@
 // Special, "collectable" map tiles.
 // beh == 34
 
-//#define ENABLE_TILE_GET
-//#define PERSISTENT_TILE_GET
+#define ENABLE_TILE_GET
+#define PERSISTENT_TILE_GET
+#define PERSISTENT_BREAKABLE			// Broken walls are kept in the tile_got bits (become BREAKABLE_ERASE)
 
 // Trampolines. Needs PLAYER_VY_TRAMPOLINE
 // beh == 66
@@ -283,7 +285,8 @@
 //#define ENEMS_INVINCIBILITY			25	// If defined, make enemies invincible for N frames when hit.
 
 #define PERSISTENT_ENEMIES
-//#define PERSISTENT_DEATHS
+#define PERSISTENT_DEATHS
+#define PERSISTENT_DEATHS_CUSTOM			// my/on_enems_killed.h decides what stays dead (Helmet: ghosts)
 
 #define ENEMS_TOUCHED_FRAMES			8	// # frames to stay frozen after hit
 #define ENEMS_RECOIL_ON_HIT  			1	// horizontal recoil when hit, #ifdef, value is speed in pixels!
@@ -291,7 +294,7 @@
 
 //#define ENEMS_ENABLE_DYING_FRAME
 
-#define ENEMS_EXPLODING_CELL 			40
+#define ENEMS_EXPLODING_CELL 			48
 #define ENEMS_EXPLODING_CELLS_HIDES			// Define and the baddie will be substituted by the explosion
 
 #define ENEMS_OCCLUDING_CELL			33	// If you use pezons or saws you need a flame for occlusion
@@ -301,18 +304,18 @@
 
 // Fanties / Homing fanties
 
-//#define ENABLE_FANTY
+#define ENABLE_FANTY
 //#define ENABLE_HOMING_FANTY
 //#define ENABLE_TIMED_FANTY
 
-#define FANTY_BASE_SPRID				32
+#define FANTY_BASE_SPRID				40
 #define FANTY_WITH_FACING
 #define FANTY_COLLIDES
 #define FANTY_KILLED_BY_TILE
-//#define FANTY_LIFE_GAUGE				5	// Define if you need these to be tougher
+#define FANTY_LIFE_GAUGE				10	// Define if you need these to be tougher
 
-#define FANTY_A 						4
-#define FANTY_MAXV 						48
+#define FANTY_A 						3
+#define FANTY_MAXV 						64
 //#define FANTY_FAST_ANIM						// If defined, cells A/B are changed every frame (for transparency effects)
 
 #define FANTY_DISTANCE					80
@@ -481,7 +484,7 @@
 //#define PLAYER_BULLET_FLICKERS		8	// Bullets flickers for N frames before dying, if defined
 
 #define MAX_AMMO						99	// If defined, ammo is not infinite!
-	#define AMMO_REFILL					50	// type 3 hotspots refill amo, using tile 20
+	#define AMMO_REFILL					25	// type 3 hotspots refill amo, using tile 20
 	//#define INITIAL_AMMO 				0	// If defined, ammo = X when entering game.
 
 #define BULLET_PALETTE					3
@@ -490,7 +493,7 @@
 // Scripting
 // ---------
 
-#define ACTIVATE_SCRIPTING				// Activates msc scripting and flag related stuff.
+//#define ACTIVATE_SCRIPTING			// Activates msc scripting and flag related stuff.
 #define CLEAR_FLAGS						// Zero all flags when entering a level
 
 //#define ENABLE_EXTERN_CODE			// Enables custom code to be run from the script using EXTERN n
@@ -685,6 +688,7 @@
 // SMS: music and SFX are librarian resources (data/res.lst): SFX 0..19 come
 // first, so the SFX numbers below are their resource ids; music ids follow.
 #define MUSIC_INGAME 			LIB_MUS_INGAME
+#define MUSIC_INGAME_B 			LIB_MUS_INGAME		// Until the WYZ tunes are converted (plan step 8)
 #define MUSIC_TITLE				LIB_MUS_TITLE
 #define MUSIC_GAME_OVER 		LIB_MUS_GAMEOVER
 

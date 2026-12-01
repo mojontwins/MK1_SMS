@@ -17,7 +17,10 @@ const unsigned char * const spr_enems0 [] = {
 	ssen_06, ssen_07, 0, 0, ssen_06, ssen_07, 0, 0,	// 4
 	ssen_06, ssen_07, 0, 0, ssen_06, ssen_07, 0, 0,	// 5 (R1.0 had a 5th set; reuse 4 for now)
 
-	// Explosion (offset 40)
+	// Ghosts = fanties (FANTY_BASE_SPRID 40), 2 frames, + 4 when facing left
+	ssgh_00, ssgh_01, 0, 0, ssgh_00, ssgh_01, 0, 0,
+
+	// Explosion (ENEMS_EXPLODING_CELL 48)
 	ssexpl_00
 };
 

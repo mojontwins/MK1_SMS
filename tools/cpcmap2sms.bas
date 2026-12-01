@@ -178,7 +178,7 @@ If Len(hfile) Then
 	Print #f, "// <PREFIX>_XCOL_<room> (x' = x + 1 for x >= that column)."
 	Print #f, ""
 	For r = 0 To rooms - 1
-		Print #f, "#define "; UCase(hprefix); "_XCOL_"; r; " "; xcol(r)
+		Print #f, "#define " & UCase(hprefix) & "_XCOL_" & LTrim(Str(r)) & " " & LTrim(Str(xcol(r)))
 	Next
 	Print #f, ""
 	Print #f, "// Transform CPC tile coordinates (room must be a constant)"

@@ -31,6 +31,9 @@ games/*/dev/assets/bg_tiles.bin
 games/*/dev/assets/spr_tiles.bin
 games/*/dev/assets/gfx_sms.h
 tools/smsgfx
+tools/rle44mapMK1
+tools/eneexp3
+tools/cpcmap2sms
 # map data is source, not a linker map
 !games/*/map/*.map
 !games/*/enems/*.map

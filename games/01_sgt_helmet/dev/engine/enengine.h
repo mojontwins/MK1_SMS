@@ -461,9 +461,12 @@ void enems_load (void) {
 			if (en_respawn [gpit]) _en_ct = en_respawn [gpit];
 		#endif
 
-		#ifdef PERSISTENT_DEATHS
+		#if defined (PERSISTENT_DEATHS) && !defined (PERSISTENT_DEATHS_CUSTOM)
 			ep_dead [en_offs + gpit] = 1;
 		#endif
+
+		// SMS: custom hook (my/on_enems_killed.h). _en_t is the type.
+		#include "my/on_enems_killed.h"
 
 		#ifdef ACTIVATE_SCRIPTING
 			run_script (2 * MAP_SIZE + 5);

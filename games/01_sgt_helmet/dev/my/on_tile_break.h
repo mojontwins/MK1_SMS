@@ -1,5 +1,3 @@
-// NES MK1 v1.0
-// Copyleft Mojon Twins 2013, 2015, 2017, 2018
-
-// Add here your code. A tile has just broken.
-// Tile is at _x, _y. DO NOT MODIFY!
+// MK1_SMS - Sgt. Helmet, Edicion Definitiva
+// on_tile_break.h: a wall has just broken at _x, _y. DO NOT MODIFY them.
+// PERSISTENT_BREAKABLE (engine) keeps it broken in the tile_got bits.

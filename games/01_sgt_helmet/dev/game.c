@@ -32,8 +32,12 @@
 #include "assets/behs.h"
 #include "assets/map0.h"
 #include "assets/map1.h"
+#include "assets/map2.h"
 #include "assets/enems0.h"
 #include "assets/enems1.h"
+#include "assets/enems2.h"
+#include "assets/enems3.h"
+#include "assets/enems4.h"
 #include "assets/spritedata.h"
 #include "assets/tiledata.h"
 #include "assets/metasprites.h"
@@ -123,23 +127,30 @@ void main(void) {
 
 	while (1) {	
 
-		//title ();
+		// Title. Levels always start at 0; the cheat (UP+1+2) skips levels.
 
-#ifdef MULTI_LEVEL		
-		level = pres_title ();
+#ifdef MULTI_LEVEL
+		pres_title ();
+		level = 0;
 #endif
-		plife = PLAYER_LIFE;
 
-		// Game loop
+		// Levels loop
 
 		while (1) {
+			plife = PLAYER_LIFE;		// Per level (l_max_life)
+			pres_level ();
 			game_init (); 
 			game_loop ();
 
 			if (game_over) {
 				pres_game_over ();
+				// Continue? (CPC: offered from level 1 on)
+				if (level && pres_continue ()) continue;
 				break;
-			} else {
+			} 
+
+			++ level;
+			if (level == MAX_LEVELS) {
 				pres_ending ();
 				break;
 			}

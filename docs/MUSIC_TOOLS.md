@@ -102,6 +102,26 @@ Other effects are reported and ignored. The MK1_NES songs only use `B`, `D` and 
 - **Noise.** The 16 NES noise pitches become the 3 SN noise rates. `-periodic` maps noise duty 1 to SN periodic noise.
 - **Volume.** NES volumes are linear and SN attenuation is in 2 dB steps, so the default table matches loudness in dB. `-linear` uses 15−v instead. `-trivol` sets the triangle level.
 
+## ftxt2dmf: FamiTracker → DefleMask (for the musician)
+
+`ftxt2vgm` records what the NES song plays; `ftxt2dmf` translates the song itself into a **DefleMask module for the Sega Master System** (`.dmf`, format 24, opens in DefleMask 1.0/legacy and in Furnace). The musician edits it there, exports VGM, and `vgm2psg` makes the game data (a game build picks it up from `mus/vgm/`, see the game's `HOWTO.md`).
+
+```
+ftxt2dmf music.txt song.dmf [-t N]          one track
+ftxt2dmf music.txt song.dmf -all            every track: song_00.dmf, song_01.dmf...
+ftxt2dmf music.txt -list                    list the tracks
+```
+
+The input is FamiTracker's **File > Export text** (the `music.txt` AGNES already uses).
+
+- **Channels:** pulse 1 → Square 1, pulse 2 → Square 2, triangle → Square 3, noise → Noise. DPCM and expansion chips are dropped.
+- **Kept:** orders, patterns, rows, speed; tempo becomes DefleMask's clock (Hz = tempo × 2 / 5, tempo 150 = 60 Hz); notes, volume column, instruments (volume macro, arpeggio macro in all three FamiTracker modes, the duty macro of instruments used on the noise channel), note cut and release (as note off).
+- **Effects:** 0xy, 1xx, 2xx, 3xx, 4xy, Axy, Bxx, Dxx, Fxx (speed) go across. Qxy/Rxy become E1xy/E2xy, Pxx becomes E5xx, Gxx becomes EDxx, Sxx becomes ECxx, and Vxx on the noise channel becomes 20xy. Others are dropped and counted in the report.
+- **SN76489 limits, handled:** notes below A-2 can't sound on the SN (its lowest tone is ~109 Hz): they are raised by octaves (counted in the report; usually the triangle bass). The noise channel has only three rates: FamiTracker noise 0–5 → C (low), 6–A → C#, B–F → D (high). Each song starts its noise channel with `20 01` (white noise, fixed rates).
+- **Lost (reported):** pitch and hi-pitch macros (the SMS `.dmf` has none), macro release points.
+- **Checked:** the Helmet R1.0 songs convert, load in Furnace (dev260), and Furnace's VGM export of them goes through `vgm2psg`.
+- The `.dmf` is written as a zlib stream of stored blocks (no compression library needed). DefleMask and Furnace compress it again when they save.
+
 ## wyz2vgm
 
 Converts WYZTracker songs and effects, as the CPC MK1 games play them, to SN76489 VGM. It doesn't reimplement the player: it runs the real CPC WYZ player (`tools/wyz/wyz_player.asm`, proPLAYER 0.47c as embedded in MTE MK1 v5) in a Z80 interpreter (`tools/z80emu.bi`), 50 times a second, and records the AY registers the player writes through the CPC's PPI ports.

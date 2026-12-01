@@ -13,5 +13,6 @@ if "%FBC%"=="" set FBC=fbc
 "%FBC%" rle44mapMK1.bas || exit /b 1
 "%FBC%" eneexp3.bas || exit /b 1
 "%FBC%" -w all wyz2vgm.bas || exit /b 1
+"%FBC%" -w all ftxt2dmf.bas || exit /b 1
 "%FBC%" rle44mapchrrom.bas cmdlineparser.bas mtparser.bas || exit /b 1
-echo OK: vgm2psg.exe ftxt2vgm.exe agnes_lib.exe smsgfx.exe cpcmap2sms.exe rle44mapMK1.exe eneexp3.exe wyz2vgm.exe rle44mapchrrom.exe
+echo OK: vgm2psg.exe ftxt2vgm.exe agnes_lib.exe smsgfx.exe cpcmap2sms.exe rle44mapMK1.exe eneexp3.exe wyz2vgm.exe rle44mapchrrom.exe ftxt2dmf.exe

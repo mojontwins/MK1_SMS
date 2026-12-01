@@ -8,8 +8,12 @@ Pilot game for MK1_SMS. Base: MK1_NES `testers/01_tester_top_down` (Sgt. Helmet 
 |---|---|
 | 1. Graphics converted to SMS (`tools/smsgfx`, `gfx/gfx.spt`) | done |
 | 2. Asset viewer ROM (`viewer/`) | done |
-| 3. Engine (AGNES template) on SMS with Helmet's config | next |
-| 4. Maps / enemies / scripts through the AGNES tools, music through `ftxt2vgm` + `vgm2psg` | with step 3 |
+| 3. Engine (AGNES R1.0 = template) on SMS with Helmet's config | **boots and plays**: title, both missions, flick-screen rooms, enemies, hotspots, music |
+| 4. HUD (the SMS screen is all play area) | to design |
+| 5. Title / frame / cut screens redrawn for 256×192 | text screens for now |
+| 6. SFX | silent placeholders until the FamiTracker SFX are exported as text |
+| 7. Maps / enemies / scripts rebuilt by the AGNES tools inside this repo | the R1.0 generated headers are used as they are (`dev/assets/`) |
+| 8. Level 1 (night) palette | uses level 0's for now |
 
 ## Graphics (temporary art)
 
@@ -40,3 +44,27 @@ This goes away once those tiles are redrawn with the SMS palette.
 `viewer/build.sh` (or `.bat`) converts the graphics and builds `viewer.sms`. The screen shows every room of both levels, with the sprites animated over the map.
 
 Controls: UP/DOWN change room, button 2 switches level.
+
+## Building the game
+
+`dev/build.sh` (or `dev/build.bat`) runs the whole build and writes `dev/sgt_helmet.sms` (128 KB):
+
+1. converts the graphics (`smsgfx`);
+2. converts the music (`ftxt2vgm` and `vgm2psg`);
+3. packs the data banks (`agnes_lib pack`);
+4. compiles with z88dk sccz80 (with the char-promotion fix, `toolchain/`);
+5. builds the ROM (`agnes_lib rom`).
+
+**Controls:** d-pad to move, button 2 to fire, button 1 to push boxes and use items. On the title screen, UP/DOWN choose the mission. SMS pads have no SELECT, so the R1.0 SELECT+B+UP cheat can't be entered.
+
+**Engine port notes** (what changed from the NES R1.0 code):
+
+- **Hot routines:** `engine/printer.h` and the collision helpers in `engine/general.h` now come from `sms_runtime/` (Z80).
+- **Screen geometry:** `autodefs.h` makes the play area the whole screen: `TOP_ADJUST 0`, `SCROLL_Y 0`, sprites at `pry - 16`.
+- **No attribute table:** palette bits live in each name-table word on the SMS, so the attribute-table writes are gone from the map renderers and the frame.
+- **6502 inline asm:** rewritten in C (`enengine.h`, `SET_FROM_PTR`).
+- **Update list:** 4-byte records, `set_vram_update (&update_index, update_list)`.
+- **Map persistence:** kept in VRAM, at `0x3400`.
+- **Music and SFX:** librarian resource ids (`dev/data/res.lst`). The SFX come first, so their ids are the engine's SFX numbers.
+- **Graphics:** loaded once at boot from bank resources (`sms_load_graphics ()` in `game.c`).
+- **Player animation:** 3 frames per direction (`config.h` `CELL_FACING_*`, `my/player_frame_selector.h`).

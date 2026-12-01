@@ -3,7 +3,7 @@
 ;
 ; Replaces the C (and 6502 inline asm) versions of:
 ;   ul_putc, clear_update_list, p_t, draw_tile, update_list_tile, map_set,
-;   get_byte, pr_str, pr_ul_str, cls
+;   get_byte, pr_str, pr_ul_str (as pr_ul_str_raw, without the frame waits), cls
 ; Same contracts as the NES engine: parameters in the engine's globals
 ; (_x, _y, _n, _t, gp_addr, gp_gen, rdit...), no C arguments except pr_str.
 ;
@@ -31,7 +31,7 @@
         EXTERN  _vram_adr
 
         PUBLIC  _ul_putc, _clear_update_list, _p_t, _draw_tile, _update_list_tile
-        PUBLIC  _map_set, _get_byte, _pr_str, _pr_ul_str, _cls
+        PUBLIC  _map_set, _get_byte, _pr_str, _pr_ul_str_raw, _cls
         PUBLIC  _ul_attr
 
 ; HL = $3800 + _y * 64 + _x * 2   (no write flag).  _y < 64, _x < 32.  76 cycles
@@ -276,9 +276,9 @@ pr_nl:
         inc     (hl)
         jr      pr_line
 
-; void pr_ul_str (void): string at gp_gen, through the update list
+; void pr_ul_str_raw (void): string at gp_gen, through the update list
 ; (the NES version also waits a frame before and after; the caller does that)
-_pr_ul_str:
+_pr_ul_str_raw:
         call    nt_xy
         ld      (_gp_addr), hl
 pu_loop:

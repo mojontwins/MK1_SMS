@@ -1,0 +1,29 @@
+# Sgt. Helmet SMS - librarian resources (agnes_lib pack)
+@rom 128
+# SFX first: their resource ids are the engine's SFX numbers (config.h)
+# TEMPORARY: all SFX are silent until the FamiTracker SFX are exported as text
+sfx_00      data/sfx_silent.psg     group=sfx
+sfx_01      data/sfx_silent.psg     group=sfx
+sfx_02      data/sfx_silent.psg     group=sfx
+sfx_03      data/sfx_silent.psg     group=sfx
+sfx_04      data/sfx_silent.psg     group=sfx
+sfx_05      data/sfx_silent.psg     group=sfx
+sfx_06      data/sfx_silent.psg     group=sfx
+sfx_07      data/sfx_silent.psg     group=sfx
+sfx_08      data/sfx_silent.psg     group=sfx
+sfx_09      data/sfx_silent.psg     group=sfx
+sfx_10      data/sfx_silent.psg     group=sfx
+sfx_11      data/sfx_silent.psg     group=sfx
+sfx_12      data/sfx_silent.psg     group=sfx
+sfx_13      data/sfx_silent.psg     group=sfx
+sfx_14      data/sfx_silent.psg     group=sfx
+sfx_15      data/sfx_silent.psg     group=sfx
+sfx_16      data/sfx_silent.psg     group=sfx
+sfx_17      data/sfx_silent.psg     group=sfx
+sfx_18      data/sfx_silent.psg     group=sfx
+sfx_19      data/sfx_silent.psg     group=sfx
+mus_ingame  data/mus_00.psg
+mus_title   data/mus_01.psg
+mus_gameover data/mus_02.psg
+bg_tiles    assets/bg_tiles.bin     group=gfx
+spr_tiles   assets/spr_tiles.bin    group=gfx

@@ -14,7 +14,7 @@ void update_list_tile (void);
 void map_set (void);
 unsigned char get_byte (void);
 void pr_str (const unsigned char *s) __z88dk_fastcall;
-void pr_ul_str (void);
+void pr_ul_str_raw (void);       // the engine wraps it in pr_ul_str () with the frame waits
 void cls (void);
 extern unsigned char ul_attr;
 

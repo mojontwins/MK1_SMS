@@ -18,8 +18,9 @@
 ''                               the first image used with SPRITES)
 ''   SPRPAL r,g,b r,g,b ...      fixed order for sprite palette colours 1..15
 ''   OPEN file.png
-''   CHARSET label, x, y, cols, rows       8x8 chars, in order, no dedupe
-''                                         (#define label_FIRST tile)
+''   CHARSET label, x, y, cols, rows       8x8 chars, in order, no dedupe,
+''                                         always palette 0 (text is printed
+''                                         with attribute 0) (#define label_FIRST)
 ''   METATILES label, x, y, cols, rows     16x16 metatiles -> label_tmaps[]:
 ''                                         8 bytes each = 4 name-table words
 ''                                         TL TR BL BR (lo = tile, hi = flags)
@@ -72,6 +73,7 @@ Type Cut
 	tile As Integer       '' final tile number
 	flags As Integer      '' NT flags (bg): bit1 hflip, bit2 vflip
 	empty As Integer      '' sprites: fully transparent
+	force0 As Integer     '' charsets: always palette 0 (printed with a fixed attribute)
 End Type
 Dim Shared cuts(4095) As Cut
 Dim Shared ncuts As Integer
@@ -147,10 +149,12 @@ Sub build_palettes()
 	'' background: tiles whose colours are all in palette 1 use it
 	For i = 0 To ncuts - 1
 		If cuts(i).isspr = 0 Then
-			Dim ok As Integer = -1
-			For k = 0 To 63
-				If pal_find(1, cuts(i).c(k)) < 0 Then ok = 0 : Exit For
-			Next
+			Dim ok As Integer = Not cuts(i).force0
+			If ok Then
+				For k = 0 To 63
+					If pal_find(1, cuts(i).c(k)) < 0 Then ok = 0 : Exit For
+				Next
+			End If
 			cuts(i).pal = IIf(ok, 1, 0)
 			If ok = 0 Then
 				For k = 0 To 63 : cnt0(cuts(i).c(k)) += 1 : Next
@@ -330,7 +334,7 @@ Do Until EOF(f)
 			Dim As Integer x0 = Val(a(1)), y0 = Val(a(2)), cols = Val(a(3)), rows = Val(a(4))
 			If .kind = 1 Then
 				For cy = 0 To rows - 1 : For cx = 0 To cols - 1
-					make_cut(x0 + cx * 8, y0 + cy * 8, 0)
+					cuts(make_cut(x0 + cx * 8, y0 + cy * 8, 0)).force0 = -1
 				Next : Next
 				.n = cols * rows
 			Else

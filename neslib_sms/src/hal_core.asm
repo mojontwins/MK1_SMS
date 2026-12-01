@@ -45,6 +45,7 @@
         defc    HAL_SAT_PAGE = $c0
         ENDIF
         defc    hal_sat    = HAL_SAT_PAGE * 256
+        defc    HAL_HIDDEN_Y = $c0              ; Y of an unused sprite (off screen)
         IFNDEF  HAL_ROT_STEP
         defc    HAL_ROT_STEP = 29               ; sprite rotation step (a prime)
         ENDIF
@@ -280,8 +281,7 @@ _hal_init:
         otir
         xor     a
         ld      (hal_on), a
-        ld      a, $d0
-        ld      (hal_sat), a            ; empty sprite list
+        call    _oam_clear              ; empty sprite list
         ld      a, (hal_irq_ok)
         or      a
         ret     z
@@ -383,8 +383,17 @@ ps_pal:
 ; Sprites
 ; ============================================================================
 _oam_clear:
-        ld      a, $d0
-        ld      (hal_sat), a            ; empty list
+        ; all 64 sprites hidden (Y = $C0: below the 192 visible lines). The
+        ; shadow never holds $D0 (the VDP's end-of-list marker): the IRQ adds
+        ; it after the n sprites in use, so a stale entry (e.g. the slot the
+        ; engine never draws) can't cut the rotated list short.
+        ld      hl, hal_sat
+        ld      b, 64
+        ld      a, HAL_HIDDEN_Y
+oc_loop:
+        ld      (hl), a
+        inc     l
+        djnz    oc_loop
         xor     a
         ld      (hal_oam_n), a
         ret
@@ -413,7 +422,7 @@ _oam_hide_rest:
         and     $3f
         ld      l, a
         ld      h, hal_sat_hi
-        ld      (hl), $d0               ; end of list (for code reading the shadow)
+        ld      (hl), HAL_HIDDEN_Y      ; first unused sprite hidden in the shadow
         ld      (hal_oam_n), a          ; sprites in use: the IRQ sends only these
         ret
 

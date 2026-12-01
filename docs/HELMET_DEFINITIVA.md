@@ -104,10 +104,10 @@ The CPC has 5 tunes: title, in-game A, in-game B, game over and stage clear. It 
 
 ## 7. Order of work
 
-1. ~~Plan saved~~.
-2. Art guide (`games/01_sgt_helmet/ART_GUIDE.md`) with reference images.
-3. `cpcmap2sms`; the 3 maps and 5 enemy sets converted; the viewer ROM shows all 3 maps.
-4. Palette variants (`PALVARIANT`), in the viewer.
+1. ~~Plan saved~~ (done).
+2. ~~Art guide~~ (done): `games/01_sgt_helmet/ART_GUIDE.md`, with reference images.
+3. ~~`cpcmap2sms`; the 3 maps in the viewer ROM~~ (done). Every room got its column at 12, the column the NES maps had and the CPC dropped; no room split the fence pair. The 5 enemy sets get converted with step 5.
+4. ~~Palette variants~~ (done): `PALVARIANT`, auto-made from the CPC swaps, shown in the viewer.
 5. Level structure: 8 levels, start positions, palettes, life, map/enemy sets.
 6. Missions one by one: classic → goal → no ammo → hostages → ghosts → bike, plus decorations, persistence and boulders.
 7. Intro screen, text bar, continue screen.

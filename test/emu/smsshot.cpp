@@ -1,6 +1,9 @@
 // smsshot: headless Gearsystem harness. Runs a ROM for N frames, optionally
 // pressing keys on given frames, and writes PPM screenshots + a RAM dump.
 // usage: smsshot rom.sms frames out_prefix [shot_frame ...] [--hold key@from-to ...]
+//        [--trace A-B file]  (hex RAM range A..B written every frame)
+//        [--watch PC A-B file]  (with --sync: RAM range A..B each time the CPU reaches PC)
+//        [--sync PC]  (hex: frames are game frames, counted each time the CPU reaches PC)
 //        [--poke ADDR=VAL@frame ...]  (hex ADDR and VAL: write RAM before that frame, for tests)
 #include "gearsystem.h"
 #include "Profiler.h"
@@ -19,13 +22,45 @@ int main(int argc,char**argv){
   GearsystemCore* core=new GearsystemCore(); core->Init(GS_PIXEL_RGBA8888);
   if(!core->LoadROM(argv[1])){fprintf(stderr,"load failed\n");return 1;}
   int frames=atoi(argv[2]); std::string pre=argv[3];
-  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; int profFrom=-1, profTo=-1; std::string profOut;
+  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; int profFrom=-1, profTo=-1; std::string profOut; unsigned trA=0,trB=0; std::string trOut; FILE*trF=0; int syncPC=-1; int watchPC=-1; unsigned wA=0,wB=0; FILE*wF=0;
   for(int i=4;i<argc;i++){ if(!strcmp(argv[i],"--profile")&&i+2<argc){ sscanf(argv[++i],"%d-%d",&profFrom,&profTo); profOut=argv[++i]; continue; }
+    if(!strcmp(argv[i],"--watch")&&i+3<argc){ sscanf(argv[++i],"%x",&watchPC); sscanf(argv[++i],"%x-%x",&wA,&wB); wF=fopen(argv[++i],"w"); continue; }
+    if(!strcmp(argv[i],"--sync")&&i+1<argc){ sscanf(argv[++i],"%x",&syncPC); continue; }
+    if(!strcmp(argv[i],"--trace")&&i+2<argc){ sscanf(argv[++i],"%x-%x",&trA,&trB); trOut=argv[++i]; continue; }
     if(!strcmp(argv[i],"--poke")&&i+1<argc){ Poke p; sscanf(argv[++i],"%x=%x@%d",&p.a,&p.v,&p.f); pokes.push_back(p); continue; }
     if(!strcmp(argv[i],"--hold")&&i+1<argc){ char k[16]; int a,b; sscanf(argv[++i],"%15[^@]@%d-%d",k,&a,&b);
       holds.push_back({keyOf(k),a,b,!strcmp(k,"pause")}); } else shots.push_back(atoi(argv[i])); }
   std::vector<u8> fb(GS_RESOLUTION_MAX_WIDTH_WITH_OVERSCAN*GS_RESOLUTION_MAX_HEIGHT_WITH_OVERSCAN*4);
   static s16 snd[GS_AUDIO_BUFFER_SIZE]; int sc=0; long long audioEnergy=0;
+  if(!trOut.empty()) trF=fopen(trOut.c_str(),"w");
+  if(syncPC>=0){
+    // Game-frame mode: a "frame" is one pass through the game loop, marked by
+    // the CPU reaching syncPC (e.g. _pad_poll). Holds, pokes, shots and the
+    // trace use game frames, so a build that lags (or not) on some frame sees
+    // the same input on the same game frame.
+    static s16 snd2[GS_AUDIO_BUFFER_SIZE]; int sc2=0; int f=0; long vb=0;
+    Processor* cpu=core->GetProcessor();
+    while(f<frames && vb<(long)frames*40){
+      unsigned int cyc; bool v=core->RunCycle(fb.data(),cyc,true);
+      if(v){ core->EndFrame(snd2,&sc2); ++vb; }
+      if(wF && cpu->GetState()->PC->GetValue()==(u16)watchPC){ fprintf(wF,"%d ",f); for(unsigned a=wA;a<=wB;a++) fprintf(wF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,wF); }
+      if(cpu->GetState()->PC->GetValue()!=(u16)syncPC) continue;
+      ++f;
+      for(auto&h:holds){ if(f==h.a){ if(h.pause) core->KeyPressed(Joypad_1,Key_Start); else core->KeyPressed(Joypad_1,h.k);}
+                         if(f==h.b+1){ if(h.pause) core->KeyReleased(Joypad_1,Key_Start); else core->KeyReleased(Joypad_1,h.k);} }
+      for(auto&p:pokes) if(f==p.f) core->GetMemory()->Write((u16)p.a,(u8)p.v);
+      if(trF){ fprintf(trF,"%d ",f); for(unsigned a=trA;a<=trB;a++) fprintf(trF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,trF); }
+      for(int sh:shots) if(sh==f){ core->RenderFrameBuffer(fb.data()); GS_RuntimeInfo ri; core->GetRuntimeInfo(ri);
+        char fn[512]; snprintf(fn,sizeof fn,"%s_f%04d.ppm",pre.c_str(),f); FILE*o=fopen(fn,"wb");
+        fprintf(o,"P6\n%d %d\n255\n",ri.screen_width,ri.screen_height); for(int q=0;q<ri.screen_width*ri.screen_height;q++) fwrite(&fb[q*4],1,3,o); fclose(o); }
+      unsigned int c2; if(core->RunCycle(fb.data(),c2,true)){ core->EndFrame(snd2,&sc2); ++vb; }   // step off syncPC
+    }
+    if(trF) fclose(trF);
+    std::string rf=pre+"_ram.bin"; FILE*r=fopen(rf.c_str(),"wb");
+    for(int a=0xC000;a<0xE000;a++){ u8 v=core->GetMemory()->Retrieve(a); fwrite(&v,1,1,r);} fclose(r);
+    printf("game frames %d, video frames %ld\n",f,vb);
+    return 0;
+  }
   for(int f=1;f<=frames;f++){
     for(auto&h:holds){ if(f==h.a){ if(h.pause) core->KeyPressed(Joypad_1,Key_Start); else core->KeyPressed(Joypad_1,h.k);} 
                        if(f==h.b+1){ if(h.pause) core->KeyReleased(Joypad_1,Key_Start); else core->KeyReleased(Joypad_1,h.k);} }
@@ -39,6 +74,7 @@ int main(int argc,char**argv){
         profFrom,profTo,(unsigned long long)pr->GetTotalCycles(),pr->GetTotalCycles()/59736.0);
       for(auto fn:v) fprintf(o,"%04X %u %u %llu %llu %u %u\n",fn->address,fn->bank,fn->calls,(unsigned long long)fn->inclusive_cycles,(unsigned long long)fn->exclusive_cycles,fn->min_cycles,fn->max_cycles);
       fclose(o); pr->Enable(false); printf("profile %s\n",profOut.c_str()); }
+    if(trF){ fprintf(trF,"%d ",f); for(unsigned a=trA;a<=trB;a++) fprintf(trF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,trF); }
     for(int i=0;i<sc;i++) audioEnergy+= (long long)snd[i]*snd[i]/1024;
     for(int s:shots) if(s==f){ GS_RuntimeInfo ri; core->GetRuntimeInfo(ri);
       char fn[512]; snprintf(fn,sizeof fn,"%s_f%04d.ppm",pre.c_str(),f); FILE*o=fopen(fn,"wb");
@@ -48,6 +84,7 @@ int main(int argc,char**argv){
   // dump work RAM C000-DFFF
   std::string rf=pre+"_ram.bin"; FILE*r=fopen(rf.c_str(),"wb");
   for(int a=0xC000;a<0xE000;a++){ u8 v=core->GetMemory()->Retrieve(a); fwrite(&v,1,1,r);} fclose(r);
+  if(trF) fclose(trF);
   printf("audio_energy %lld\n",audioEnergy);
   return 0; }
 bool g_mcp_stdio_mode = false;

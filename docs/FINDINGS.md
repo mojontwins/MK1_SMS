@@ -643,3 +643,30 @@ The HAL was refactored so it can be reused outside this engine (`neslib_sms/`, w
 On the stock crt0, the linker picks the library's fast `clear_vram` over the classic one: 210,040 cycles at boot, instead of 2.68 M.
 
 The engine-specific asm (printer, collision helpers) stays outside the library, in `sms_runtime/`, because it works on the engine's own globals.
+
+## 17. Two more bugs, found by the `enems_move` A/B test
+
+Both were found by playing the C build and the asm build of Sgt. Helmet side by side (`test/emu/ab_test.py`, §18). In both cases the asm did what the C source says, and the C build did not.
+
+**sccz80: a comparison used as an array index.** sccz80 compiles
+
+```c
+rdb = en_bank_room [gpit >= 3];
+```
+
+by computing `gpit >= 3` into the carry flag (`sub 3` / `ccf`) and then indexing the array with `gpit` itself. `==` and `!=` are wrong the same way, at every optimisation level. `!x` is right (it goes through `l_lneg`). `cond ? 1 : 0` is right.
+
+Impact: that one line is the only occurrence in the engine and in Helmet. It is in the scroller's enemy loop: slots 1 and 2 used the other room's context (collision map, screen offset), and slots 3–5 read past the array, so some enemies were never updated. It is fixed in `engine/enengine.h` with `gpit < 3 ? 0 : 1`. To file upstream with the promotion bug (§10).
+
+**HAL: `rand8 ()` returned garbage in H.** `rand8` is declared `unsigned char`, and sccz80 promotes the result by using HL as is. `_rand8` shared its code with `_rand16` and returned the whole seed. So `1 << (rand8 () % 5)` (pursuer speed) was a signed 16-bit division of the seed: negative half of the time, and the shift then gave 0. Those pursuers spawned with speed 0 and never moved. `_rand8` now calls `_rand16` and clears H. The other `unsigned char` HAL functions (`pad_*`, `oam_*`, `ppu_system`) were checked: they clear H.
+
+## 18. Game-frame A/B testing (`test/emu`)
+
+`smsshot` has two new options:
+
+- `--trace A-B file`: writes RAM A..B (hex) every frame.
+- `--sync PC`: a "frame" becomes a game frame, counted each time the CPU reaches PC (`_pad_poll`). Holds, pokes, shots and the trace then use game frames, so a faster build that lags less still gets the same input on the same game frame. `--watch PC A-B file` logs RAM each time the CPU reaches another address (that is how the index bug above was found).
+
+`ab_test.py` plays two builds with the same random input on every level, then a "gallery" where enemies are put on the player's row while he fires. It compares all game RAM on every game frame. What is not compared: pointers into ROM, the sound driver and the HAL vblank counters (they run in the interrupt), and `collide_in` scratch.
+
+Comparing at vblank (without `--sync`) does not work for this: on heavy frames the game is in the middle of its logic when vblank comes, and a build that lags on different frames than the other gets its input on different game frames.

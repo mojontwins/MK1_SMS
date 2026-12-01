@@ -39,6 +39,9 @@ Static survey for 12 Espitene, the largest game:
 | `saturate` | 514 | 136 | 3.8× | `general_sms.asm` |
 | `add_sign` | 264 | 103 | 2.6× | `general_sms.asm` |
 | boot VRAM clear | 2,683,002 | 210,052 | 12.8× | `crt0_agnes.asm` |
+| `enems_move`, Helmet scroller, level 8, 4 live enemies (per frame) | 29,855 | 21,565 | 1.4× | `engine/enems_move_asm.h` |
+| `enems_move`, Helmet flick screen, level 8 (per frame) | 8,978 | 6,749 | 1.3× | `engine/enems_move_asm.h` |
+| copies slot arrays ↔ `_en_*` (each way, per enemy) | 855 | 773 | 1.1× | `enengine.h` (IX-indexed) |
 
 The `general_sms.asm` row figures include the call from C. They were measured in `phase1_probe/tests/test_general.c`, which also checks the asm against the original C on 3,000 random cases per function: 0 mismatches (`logs/test_general_results.txt`). The C figures for those six functions come from the patched sccz80, i.e. *correct* C. The unpatched compiler is faster on some of them only because it computes wrong results (FINDINGS §10).
 
@@ -54,7 +57,8 @@ The rest of the HAL is also asm but not separately benchmarked: IRQ, pads, palet
 
 ## 3. The order for the rest
 
-1. **`enems_move` skeleton → asm.** Load/store of the `_en_*` temporaries (6502 asm on NES too), the 3-enemy loop, rendering (`oam_meta_spr` call set-up), player-vs-enemy collision, enemy-vs-bullet loop. The per-type modules (`enemmods/*.h`) stay in C at first, then the common ones are converted: linear, fanty, pursuers, and whichever each game uses.
+1. **Done for Helmet's configuration (`ENEMS_MOVE_ASM`)**: the loop, the scroller room context, the linear / fanty / pursuer movers, collisions, rendering. Rare paths stay in C. Checked with `test/emu/ab_test.py` (FINDINGS §18): 48 runs, every game frame identical. What is left of its cost: the copies between slot arrays and `_en_*` (~1,550 cycles per enemy both ways) and `oam_meta_spr`. Removing the copies means the movers work on the arrays directly, which changes how the C hooks see an enemy.
+   *(Original plan:)* **`enems_move` skeleton → asm.** Load/store of the `_en_*` temporaries (6502 asm on NES too), the 3-enemy loop, rendering (`oam_meta_spr` call set-up), player-vs-enemy collision, enemy-vs-bullet loop. The per-type modules (`enemmods/*.h`) stay in C at first, then the common ones are converted: linear, fanty, pursuers, and whichever each game uses.
 2. **`player_move` → asm**, in two halves: vertical (gravity, jump, `cm_*` probes, `player_process_tile`), then horizontal. The 16-bit fixed-point `px/py/pvx/pvy` (FIXBITS 6) is where sccz80's signed-int helpers pile up.
 3. **Map decoders → asm.** `draw_scr` with `add_tile`/`get_byte`, for PACKED, RLE16, RLE53, RLE44 and the banked (former CHR-ROM) variants. Not per frame, but it causes the visible stall at each screen change.
 4. **`cocos_do`, `bullets_move`, `hotspots_paint`**, then the optional modules each game enables.

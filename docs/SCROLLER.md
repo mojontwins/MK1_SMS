@@ -32,7 +32,8 @@ The design follows `SCROLLER_STUDY.md`. This file describes what was built.
 ## Cost (Helmet, NTSC, 400 frames scrolling through rooms 23 → 22)
 
 - About 60 % of the frame; one frame in 400 ran long (the room decode).
-- `enems_move` with 6 enemies is ~37 % of the frame, the biggest by far: it is the engine's C enemy code, run twice as often as in the flick-screen game. The copies between slot arrays and working variables are already in asm. The next step is the enemy modules themselves (linear, pursuers, fanty) and the type `switch` (`l_case`, ~3 %).
+- `enems_move` is now Z80 (`engine/enems_move_asm.h`, `ENEMS_MOVE_ASM`). On level 8 with 4 live enemies it takes 36 % of a frame; the C took 50 % (that C figure is with the slot bug below fixed: the earlier "37 %" was the buggy C, which skipped some enemies).
+- **Fixed:** sccz80 miscompiled `en_bank_room [gpit >= 3]` (FINDINGS §17): slots 1–5 used the wrong room, and some enemies never moved. Pursuers also sometimes spawned with speed 0 (`rand8`, same section).
 - The scroller itself (camera, ring, rows): ~1.5 % on average.
 
 ## Not done yet

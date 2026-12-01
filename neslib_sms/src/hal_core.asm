@@ -787,8 +787,11 @@ _bank_spr:
 ; ============================================================================
 ; Random numbers: 16-bit xorshift (7,9,8), John Metcalf. ~80 cycles.
 ; ============================================================================
+_rand8:                                 ; unsigned char: H must be 0, sccz80
+        call    _rand16                 ; promotes the result as HL (else
+        ld      h, 0                    ; rand8 () % 5 divides the whole seed)
+        ret
 _rand16:
-_rand8:
         ld      hl, (hal_seed)
         ld      a, h
         rra

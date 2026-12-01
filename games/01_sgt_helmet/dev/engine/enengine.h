@@ -102,184 +102,121 @@
 
 // SMS: the per-enemy copies between the slot arrays and the _en_* working
 // variables, in asm (from C they cost ~1300 cycles each way per enemy; this
-// is ~600). gpit = slot.
+// is ~500). gpit = slot. IX points at en_t [gpit]; the other slot arrays
+// are found at a fixed distance from it, because ram/bss.h declares en_t ...
+// en_state one after the other and enf_x ... enf_vy one after the other.
+// Keep those declarations together. en_ct is elsewhere (ram/zp.h).
 void enems_update_unsigned_char_arrays (void) {
 #asm
+		push	ix
 		ld	a, (_gpit)
 		ld	e, a
 		ld	d, 0
-		ld	hl, _en_t
-		add	hl, de
+		ld	ix, _en_t
+		add	ix, de
 		ld	a, (__en_t)
-		ld	(hl), a
-		ld	hl, _en_s
-		add	hl, de
+		ld	(ix + 0), a
 		ld	a, (__en_s)
-		ld	(hl), a
-		ld	hl, _en_x
-		add	hl, de
+		ld	(ix + _en_s - _en_t), a
 		ld	a, (__en_x)
-		ld	(hl), a
-		ld	hl, _en_y
-		add	hl, de
+		ld	(ix + _en_x - _en_t), a
 		ld	a, (__en_y)
-		ld	(hl), a
-		ld	hl, _en_x1
-		add	hl, de
+		ld	(ix + _en_y - _en_t), a
 		ld	a, (__en_x1)
-		ld	(hl), a
-		ld	hl, _en_x2
-		add	hl, de
-		ld	a, (__en_x2)
-		ld	(hl), a
-		ld	hl, _en_y1
-		add	hl, de
+		ld	(ix + _en_x1 - _en_t), a
 		ld	a, (__en_y1)
-		ld	(hl), a
-		ld	hl, _en_y2
-		add	hl, de
+		ld	(ix + _en_y1 - _en_t), a
+		ld	a, (__en_x2)
+		ld	(ix + _en_x2 - _en_t), a
 		ld	a, (__en_y2)
-		ld	(hl), a
-		ld	hl, _en_mx
-		add	hl, de
+		ld	(ix + _en_y2 - _en_t), a
 		ld	a, (__en_mx)
-		ld	(hl), a
-		ld	hl, _en_my
-		add	hl, de
+		ld	(ix + _en_mx - _en_t), a
 		ld	a, (__en_my)
-		ld	(hl), a
-		ld	hl, _en_ct
+		ld	(ix + _en_my - _en_t), a
+		ld	hl, _en_ct			; en_ct is not next to the others
 		add	hl, de
 		ld	a, (__en_ct)
 		ld	(hl), a
-		ld	hl, _en_facing
-		add	hl, de
 		ld	a, (__en_facing)
-		ld	(hl), a
-		ld	hl, _en_state
-		add	hl, de
+		ld	(ix + _en_facing - _en_t), a
 		ld	a, (__en_state)
-		ld	(hl), a
+		ld	(ix + _en_state - _en_t), a
 	IF ENEMS_NEED_FP_ASM
-		ld	hl, _enf_x
-		add	hl, de
-		add	hl, de
-		ld	bc, (__enf_x)
-		ld	(hl), c
-		inc	hl
-		ld	(hl), b
-		ld	hl, _enf_vx
-		add	hl, de
-		add	hl, de
-		ld	bc, (__enf_vx)
-		ld	(hl), c
-		inc	hl
-		ld	(hl), b
-		ld	hl, _enf_y
-		add	hl, de
-		add	hl, de
-		ld	bc, (__enf_y)
-		ld	(hl), c
-		inc	hl
-		ld	(hl), b
-		ld	hl, _enf_vy
-		add	hl, de
-		add	hl, de
-		ld	bc, (__enf_vy)
-		ld	(hl), c
-		inc	hl
-		ld	(hl), b
+		add	ix, de			; the enf_ arrays are ints: ix = &enf_x [gpit]
+		ld	bc, _enf_x - _en_t
+		add	ix, bc
+		ld	hl, (__enf_x)
+		ld	(ix + 0), l
+		ld	(ix + 0 + 1), h
+		ld	hl, (__enf_y)
+		ld	(ix + _enf_y - _enf_x), l
+		ld	(ix + _enf_y - _enf_x + 1), h
+		ld	hl, (__enf_vx)
+		ld	(ix + _enf_vx - _enf_x), l
+		ld	(ix + _enf_vx - _enf_x + 1), h
+		ld	hl, (__enf_vy)
+		ld	(ix + _enf_vy - _enf_x), l
+		ld	(ix + _enf_vy - _enf_x + 1), h
 	ENDIF
+		pop	ix
 #endasm
 }
 
 void enems_load_vars (void) {
 #asm
+		push	ix
 		ld	a, (_gpit)
 		ld	e, a
 		ld	d, 0
-		ld	hl, _en_t
-		add	hl, de
-		ld	a, (hl)
+		ld	ix, _en_t
+		add	ix, de
+		ld	a, (ix + 0)
 		ld	(__en_t), a
-		ld	hl, _en_s
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_s - _en_t)
 		ld	(__en_s), a
-		ld	hl, _en_x
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_x - _en_t)
 		ld	(__en_x), a
-		ld	hl, _en_y
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_y - _en_t)
 		ld	(__en_y), a
-		ld	hl, _en_x1
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_x1 - _en_t)
 		ld	(__en_x1), a
-		ld	hl, _en_x2
-		add	hl, de
-		ld	a, (hl)
-		ld	(__en_x2), a
-		ld	hl, _en_y1
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_y1 - _en_t)
 		ld	(__en_y1), a
-		ld	hl, _en_y2
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_x2 - _en_t)
+		ld	(__en_x2), a
+		ld	a, (ix + _en_y2 - _en_t)
 		ld	(__en_y2), a
-		ld	hl, _en_mx
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_mx - _en_t)
 		ld	(__en_mx), a
-		ld	hl, _en_my
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_my - _en_t)
 		ld	(__en_my), a
-		ld	hl, _en_ct
+		ld	hl, _en_ct			; en_ct is not next to the others
 		add	hl, de
 		ld	a, (hl)
 		ld	(__en_ct), a
-		ld	hl, _en_facing
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_facing - _en_t)
 		ld	(__en_facing), a
-		ld	hl, _en_state
-		add	hl, de
-		ld	a, (hl)
+		ld	a, (ix + _en_state - _en_t)
 		ld	(__en_state), a
 	IF ENEMS_NEED_FP_ASM
-		ld	hl, _enf_x
-		add	hl, de
-		add	hl, de
-		ld	c, (hl)
-		inc	hl
-		ld	b, (hl)
-		ld	(__enf_x), bc
-		ld	hl, _enf_vx
-		add	hl, de
-		add	hl, de
-		ld	c, (hl)
-		inc	hl
-		ld	b, (hl)
-		ld	(__enf_vx), bc
-		ld	hl, _enf_y
-		add	hl, de
-		add	hl, de
-		ld	c, (hl)
-		inc	hl
-		ld	b, (hl)
-		ld	(__enf_y), bc
-		ld	hl, _enf_vy
-		add	hl, de
-		add	hl, de
-		ld	c, (hl)
-		inc	hl
-		ld	b, (hl)
-		ld	(__enf_vy), bc
+		add	ix, de			; the enf_ arrays are ints: ix = &enf_x [gpit]
+		ld	bc, _enf_x - _en_t
+		add	ix, bc
+		ld	l, (ix + 0)
+		ld	h, (ix + 0 + 1)
+		ld	(__enf_x), hl
+		ld	l, (ix + _enf_y - _enf_x)
+		ld	h, (ix + _enf_y - _enf_x + 1)
+		ld	(__enf_y), hl
+		ld	l, (ix + _enf_vx - _enf_x)
+		ld	h, (ix + _enf_vx - _enf_x + 1)
+		ld	(__enf_vx), hl
+		ld	l, (ix + _enf_vy - _enf_x)
+		ld	h, (ix + _enf_vy - _enf_x + 1)
+		ld	(__enf_vy), hl
 	ENDIF
+		pop	ix
 #endasm
 }
 
@@ -667,6 +604,165 @@ void enems_load (void) {
 	}
 #endif
 
+// SMS: the rare paths of enems_move, as functions. Both versions of
+// enems_move (the C one below and the Z80 one in enems_move_asm.h) call
+// them, so their code is written once. They work on gpit and the _en_*
+// working copies, as the inline code did.
+
+// Every live enemy, before it moves: the game's hook.
+void enems_custom (void) {
+	#include "my/enems_custom.h"
+}
+
+#ifdef ENEMS_MAY_DIE
+	// The enemy was hit en_cttouched frames ago: explosion / flicker, recoil.
+	void enems_touched (void) {
+		-- en_cttouched [gpit];
+		#ifdef ENEMS_FLICKER
+			if (
+				half_life
+				#ifdef ENEMS_FLICKER_ONLY_ON_DYING
+				|| !en_flags [gpit]
+				#endif
+			) {
+				#ifdef ENEMS_ENABLE_DYING_FRAME
+					rda = _en_s + _en_facing + 3;
+					if (spr_enems [rda]) en_spr = rda; 
+					else
+				#endif
+				en_spr = en_spr_id [gpit];	
+			} 
+		#else
+			rda = frame_counter & 0xf;
+			rdy = scr_y (_en_y + jitter [15 - rda]);
+			if (scr_vis) oam_index = oam_meta_spr (
+				_en_x + jitter [rda],
+				rdy, 
+				oam_index, 
+				spr_enems [ENEMS_EXPLODING_CELL]
+			);
+			#ifndef ENEMS_EXPLODING_CELLS_HIDES
+				if (en_life [gpit]) en_spr = en_spr_id [gpit];
+			#endif
+		#endif
+
+		#ifdef ENEMS_TREMBLE
+			en_spr_x_mod = half_life;
+		#endif
+
+		#ifdef ENEMS_RECOIL_ON_HIT
+			#include "engine/enemmods/enems_recoiling.h"
+		#endif
+
+		#ifdef ENEMS_INVINCIBILITY
+			if (en_cttouched [gpit] == 0 && en_life [gpit])
+				en_invincible [gpit] = ENEMS_INVINCIBILITY;
+		#endif
+	}
+#endif
+
+// The player touches the current enemy (collide () was true).
+void enems_player_collision (void) {
+	// en_sg_1 => kill enemy
+	#ifdef ENEMIES_SUFFER_ON_PLAYER_COLLISION
+		en_sg_1 = 1;
+	#else
+		en_sg_1 = 0;
+	#endif
+
+	// en_sg_2 => kill player.
+	en_sg_2 = (pflickering == 0);
+
+	#ifdef ENABLE_RESONATORS
+		// If resonators are on and not a saw, don't kill player
+		if (
+			res_on == 1
+			#ifdef ENABLE_SAW
+			&& _en_t != 8
+			#endif
+		) en_sg_2 = 0;
+	#endif
+
+	#ifdef PLAYER_SPINS
+		// If spinning and not a saw or a steady shooter 
+		// kill enemy, don't kill player
+		if (pspin
+			#ifndef STEADY_SHOOTER_KILLABLE
+				&& _en_t != 5
+			#endif	
+			#ifdef ENABLE_SAW
+				&& _en_t != 8
+			#endif
+		) {
+			en_sg_1 = 1;
+			en_sg_2 = 0;
+			pvy = -pvy;
+			sfx_play (SFX_STEPON, 1);
+		}
+	#endif				
+
+	#ifdef ENEMS_INVINCIBILITY
+		if (en_invincible [gpit]) en_sg_1 = 0;
+	#endif
+
+	#include "my/on_player_hit.h"
+
+	#ifdef ENEMS_MAY_DIE
+		if (en_sg_1) enems_hit ();
+	#endif
+	if (en_sg_2) { 
+		pkill = 1; 
+		#if defined (PLAYER_BOUNCES) && !defined (DIE_AND_RESPAWN)
+			pvx = ADD_SIGN (_en_mx, PLAYER_V_REBOUND); 
+			pvy = ADD_SIGN (_en_my, PLAYER_V_REBOUND); 
+		
+			#ifdef ENABLE_COMPILED_ENEMS
+			if (_en_t != 20)
+			#endif
+			{
+				if (!_en_mx) _en_my = ADD_SIGN (_en_y - pry, ABS (_en_my));
+				_en_mx = ADD_SIGN (_en_x - prx, ABS (_en_mx));
+			}
+
+		#endif	
+	}
+	touched = 1; 
+}
+
+#ifdef PLAYER_CAN_FIRE
+	// Bullet bi hit the current enemy.
+	void enems_bullet_hit (void) {
+		sfx_play (SFX_ENHIT, 1);
+
+		#ifdef BULLETS_DONT_KILL
+			en_cttouched [gpit] = ENEMS_TOUCHED_FRAMES;
+		#else
+			#ifdef PLAYER_BULLETS_MIN_KILLABLE
+				if (_en_t >= PLAYER_BULLETS_MIN_KILLABLE)
+			#endif
+			enems_hit ();
+		#endif
+
+		#ifdef ENEMS_RECOIL_ON_HIT
+			if (_en_t != 5 && _en_t != 9 && _en_t != 11) {
+				#ifdef PLAYER_TOP_DOWN
+					if (bmx [bi]) {
+						en_rmy [gpit] = 0;
+				#endif
+					en_rmx [gpit] = ENEMS_RECOIL_X;
+				#ifdef PLAYER_TOP_DOWN
+					} else {
+						en_rmx [gpit] = 0;
+						en_rmy [gpit] = ENEMS_RECOIL_Y;
+					}
+				#endif
+			}
+		#endif
+
+		bullets_destroy ();
+	}
+#endif
+
 #ifdef MAP_SCROLL_VERTICAL
 	// Load room n_pant's enemies into slots base .. base + 2
 
@@ -677,6 +773,9 @@ void enems_load (void) {
 	}
 #endif
 
+#ifdef ENEMS_MOVE_ASM
+	#include "engine/enems_move_asm.h"
+#else
 void enems_move (void) {
 #ifndef PLAYER_TOP_DOWN	
 	pgotten = pgtmx = pgtmy = 0;
@@ -694,7 +793,9 @@ void enems_move (void) {
 		// right way and nothing touches.
 		scroll_en_player_ctx ();
 		if (en_t [gpit] == 0) continue;
-		rdb = en_bank_room [gpit >= 3];
+		// SMS: not en_bank_room [gpit >= 3]: sccz80 miscompiles a comparison
+		// used as an array index (it indexes with gpit). docs/FINDINGS.md
+		rdb = en_bank_room [gpit < 3 ? 0 : 1];
 		if (rdb >= MAP_H) continue;
 		if (rdb == cam_room) { map_attr = win_attr + 16; en_dy = win_dy0; }
 		else { map_attr = win_attr + 16 + 192; en_dy = win_dy0 + 192; }
@@ -727,47 +828,7 @@ void enems_move (void) {
 
 		#ifdef ENEMS_MAY_DIE
 			if (en_cttouched [gpit]) {
-				-- en_cttouched [gpit];
-				#ifdef ENEMS_FLICKER
-					if (
-						half_life
-						#ifdef ENEMS_FLICKER_ONLY_ON_DYING
-						|| !en_flags [gpit]
-						#endif
-					) {
-						#ifdef ENEMS_ENABLE_DYING_FRAME
-							rda = _en_s + _en_facing + 3;
-							if (spr_enems [rda]) en_spr = rda; 
-							else
-						#endif
-						en_spr = en_spr_id [gpit];	
-					} 
-				#else
-					rda = frame_counter & 0xf;
-					rdy = scr_y (_en_y + jitter [15 - rda]);
-					if (scr_vis) oam_index = oam_meta_spr (
-						_en_x + jitter [rda],
-						rdy, 
-						oam_index, 
-						spr_enems [ENEMS_EXPLODING_CELL]
-					);
-					#ifndef ENEMS_EXPLODING_CELLS_HIDES
-						if (en_life [gpit]) en_spr = en_spr_id [gpit];
-					#endif
-				#endif
-
-				#ifdef ENEMS_TREMBLE
-					en_spr_x_mod = half_life;
-				#endif
-
-				#ifdef ENEMS_RECOIL_ON_HIT
-					#include "engine/enemmods/enems_recoiling.h"
-				#endif
-
-				#ifdef ENEMS_INVINCIBILITY
-					if (en_cttouched [gpit] == 0 && en_life [gpit])
-						en_invincible [gpit] = ENEMS_INVINCIBILITY;
-				#endif
+					enems_touched ();
 			} else
 		#endif
 		
@@ -777,7 +838,7 @@ void enems_move (void) {
 
 			// SMS: custom hook for live enemies, before they move (my/enems_custom.h).
 			// The _en_* copies are written back after the loop body.
-			#include "my/enems_custom.h"
+			enems_custom ();
 
 			// Gotten preliminary:
 			pregotten = (prx + 7 >= _en_x && prx <= _en_x + 15);
@@ -1080,70 +1141,7 @@ void enems_move (void) {
 				#endif
 				collide ()
 			) {
-				// en_sg_1 => kill enemy
-				#ifdef ENEMIES_SUFFER_ON_PLAYER_COLLISION
-					en_sg_1 = 1;
-				#else
-					en_sg_1 = 0;
-				#endif
-				
-				// en_sg_2 => kill player.
-				en_sg_2 = (pflickering == 0);
-
-				#ifdef ENABLE_RESONATORS
-					// If resonators are on and not a saw, don't kill player
-					if (
-						res_on == 1
-						#ifdef ENABLE_SAW
-						&& _en_t != 8
-						#endif
-					) en_sg_2 = 0;
-				#endif
-
-				#ifdef PLAYER_SPINS
-					// If spinning and not a saw or a steady shooter 
-					// kill enemy, don't kill player
-					if (pspin
-						#ifndef STEADY_SHOOTER_KILLABLE
-							&& _en_t != 5
-						#endif	
-						#ifdef ENABLE_SAW
-							&& _en_t != 8
-						#endif
-					) {
-						en_sg_1 = 1;
-						en_sg_2 = 0;
-						pvy = -pvy;
-						sfx_play (SFX_STEPON, 1);
-					}
-				#endif				
-
-				#ifdef ENEMS_INVINCIBILITY
-					if (en_invincible [gpit]) en_sg_1 = 0;
-				#endif
-
-				#include "my/on_player_hit.h"
-
-				#ifdef ENEMS_MAY_DIE
-					if (en_sg_1) enems_hit ();
-				#endif
-				if (en_sg_2) { 
-					pkill = 1; 
-					#if defined (PLAYER_BOUNCES) && !defined (DIE_AND_RESPAWN)
-						pvx = ADD_SIGN (_en_mx, PLAYER_V_REBOUND); 
-						pvy = ADD_SIGN (_en_my, PLAYER_V_REBOUND); 
-						
-						#ifdef ENABLE_COMPILED_ENEMS
-						if (_en_t != 20)
-						#endif
-						{
-							if (!_en_mx) _en_my = ADD_SIGN (_en_y - pry, ABS (_en_my));
-							_en_mx = ADD_SIGN (_en_x - prx, ABS (_en_mx));
-						}
-
-					#endif	
-				}
-				touched = 1; 
+					enems_player_collision ();
 			}
 
 			// Is enemy killable? If not, exit
@@ -1207,34 +1205,7 @@ void enems_move (void) {
 					#endif
 					
 					if (collide_in (bx [bi] + 3, by [bi] + 3, _en_x, _en_y)) {
-						sfx_play (SFX_ENHIT, 1);
-						
-						#ifdef BULLETS_DONT_KILL
-							en_cttouched [gpit] = ENEMS_TOUCHED_FRAMES;
-						#else
-							#ifdef PLAYER_BULLETS_MIN_KILLABLE
-								if (_en_t >= PLAYER_BULLETS_MIN_KILLABLE)
-							#endif
-							enems_hit ();
-						#endif
-
-						#ifdef ENEMS_RECOIL_ON_HIT
-							if (_en_t != 5 && _en_t != 9 && _en_t != 11) {
-								#ifdef PLAYER_TOP_DOWN
-									if (bmx [bi]) {
-										en_rmy [gpit] = 0;
-								#endif
-									en_rmx [gpit] = ENEMS_RECOIL_X;
-								#ifdef PLAYER_TOP_DOWN
-									} else {
-										en_rmx [gpit] = 0;
-										en_rmy [gpit] = ENEMS_RECOIL_Y;
-									}
-								#endif
-							}
-						#endif
-
-						bullets_destroy ();
+						enems_bullet_hit ();
 						break;
 					}
 				}
@@ -1291,3 +1262,4 @@ skipdo:
 		scr_dy = pdy;
 	#endif
 }
+#endif

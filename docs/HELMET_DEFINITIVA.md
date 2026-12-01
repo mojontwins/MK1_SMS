@@ -139,7 +139,8 @@ CPU, profiled over the same 300 frames of play (NTSC), before → after:
 
 - **Shifts:** sccz80 calls a loop (`l_asr_hl_by_e`, ~35 cycles a bit + the call) for every `x >> n`, even `unsigned char >> 4`. `toolchain/sccz80_shifts.rules` (zcc `-custom-copt-rules`) unrolls them: `srl l` ×n when the value is a byte, `sra h / rr l` ×n otherwise, and na_th_an's `HLshr6_A` for `>> 6` into a byte (the fixed point → pixel conversions). Costs ~550 bytes of code, all builds of the game use it.
 - **HUD:** `hud_draw ()` (in `engine/frame.h`) writes the 4 sprites straight into the HAL's SAT shadow (`hal_sat_hi`, now PUBLIC in `neslib_sms`).
-- **Next, if needed:** `enems_move` (~25 % of a frame, mostly array ↔ `_en_*` copies and the type `switch`, `l_case`), `player_move` (~10 %).
+- **Enemies:** `enems_move` is Z80 (`engine/enems_move_asm.h`, on with `ENEMS_MOVE_ASM` in `config.h`; the C version in `enengine.h` stays as the reference). The original C is kept as comments next to the asm. Level 8 benchmark: flick screen 15 % → 11 % of a frame, scroller 50 % → 36 %. 1.2 KB smaller. Checked against the C with `test/emu/ab_test.py`: every game frame of 48 runs identical.
+- **Next, if needed:** `player_move` (~10 %), `oam_meta_spr` (~900 cycles per enemy), and the slot ↔ `_en_*` copies (docs/TODO.md).
 
 ## Vertical scroller
 

@@ -298,6 +298,9 @@
 #define ENEMS_EXPLODING_CELL 			48
 #define ENEMS_EXPLODING_CELLS_HIDES			// Define and the baddie will be substituted by the explosion
 
+#define ENEMS_MOVE_ASM					// SMS: enems_move () in Z80 (engine/enems_move_asm.h).
+										// Undefine to use the C version in engine/enengine.h.
+
 #define ENEMS_OCCLUDING_CELL			33	// If you use pezons or saws you need a flame for occlusion
 
 // Beware: only activate this if enemies are killable by any means:

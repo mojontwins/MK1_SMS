@@ -1,0 +1,15 @@
+# same as OBJECT_SIZES.txt but compiled with the char-promotion-patched sccz80 (patches/0003)
+# project | code_compiler | rodata | bss | errors
+dev | 6543 | 1283 | 791 | 0
+01_sgt_helmet_training_day | 12855 | 7131 | 1035 | 0
+02_jet_paco | 8837 | 14386 | 798 | 0
+03_cheril_of_the_bosque_v1 | 9717 | 5087 | 829 | 0
+04_d'veel'ng | 15487 | 6754 | 1038 | 0
+05_cheril_the_goddess_v1 | 14172 | 12451 | 909 | 0
+06_lala_prologue | 9474 | 4037 | 818 | 0
+07_cheril_perils_classic | 11893 | 9449 | 1254 | 0
+08_cheril_the_writer | 16585 | 9453 | 1357 | 0
+09_cadàveriön | 9329 | 5055 | 847 | 0
+10_che_man | 11028 | 8100 | 940 | 0
+11_bootèe | 10483 | 10472 | 1211 | 0
+12_espitene | 19432 | 7245 | 1269 | 0

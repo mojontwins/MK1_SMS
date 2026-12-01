@@ -1,0 +1,63 @@
+# HUD-related code and config (what a per-game SMS HUD must replace)
+
+== /hud_update|draw_game_frame|extra_hud_update|game_frame/
+./engine/frame.h:75:#include "my/extra_hud_update.h"
+./engine/frame.h:7:#include "my/game_frame.h"
+./engine/frame.h:9:void hud_update (void) {
+./mainloop.h:18:	draw_game_frame ();
+./mainloop.h:250:	hud_update ();
+./mainloop.h:294:			hud_update ();
+./mainloop/timer.h:21:				hud_update (); 
+./my/extra_hud_update.h:4:// game_frame.h
+./my/game_frame.h:4:// game_frame.h
+./my/game_frame.h:7:void draw_game_frame (void) {
+
+== /_X\s+[0-9]|_Y\s+[0-9]/
+./autodefs.h:41:#define SCROLL_Y				8
+./autodefs.h:46:#define SCROLL_Y				8
+./autodefs.h:51:#define SCROLL_Y				8
+./autodefs.h:56:#define SCROLL_Y				12
+./config.h:215:#define RESONATOR_COUNTER_OFFS_X		4
+./config.h:216:#define RESONATOR_COUNTER_OFFS_Y		7
+./config.h:239:#define NO_OFFS_X						0
+./config.h:36:	#define PLAYER_INI_X			2		//
+./config.h:377:#define SHOOTIES_SHOOT_OFFS_X			16
+./config.h:37:	#define PLAYER_INI_Y			2		// Initial position
+./config.h:385:#define PUNCHIES_PUNCH_OFFS_X			16
+./config.h:39:	#define PLAYER_END_X			99		//
+./config.h:40:	#define PLAYER_END_Y			99		// Ending position
+./config.h:456:#define PLAYER_PUNCH_OFFS_X				15
+./config.h:460:#define PLAYER_KICK_OFFS_X				12
+./config.h:541://#define LIFE_X				7		//
+./config.h:542://#define LIFE_Y				3		// Life gauge counter character coordinates
+./config.h:544://#define OBJECTS_X				18		//
+./config.h:545://#define OBJECTS_Y				3		// Objects counter character coordinates
+./config.h:548://#define KEYS_X				28		//
+./config.h:549://#define KEYS_Y				3		// Keys counter character coordinates
+./config.h:551://#define KILLED_X				16		//
+./config.h:552://#define KILLED_Y				2		// Kills counter character coordinates
+./config.h:554://#define AMMO_X				8		// 
+./config.h:555://#define AMMO_Y				2		// Ammo counter character coordinates
+./config.h:557://#define HS_INV_X				136		//
+./config.h:558://#define HS_INV_Y				11		// Object you are carrying
+./config.h:560://#define TIMER_X				0		//
+./config.h:561://#define TIMER_Y				5		// Current timer value
+./config.h:565://#define LINE_OF_TEXT_X		1		// X coordinate.
+./game.c:10:#define DEBUG_INI_X		14
+./game.c:11:#define DEBUG_INI_Y		5
+
+== /HS_INV_/
+./config.h:557://#define HS_INV_X				136		//
+./config.h:558://#define HS_INV_Y				11		// Object you are carrying
+./engine/frame.h:52:#if defined (HS_INV_X)
+./engine/frame.h:55:			HS_INV_X, HS_INV_Y,
+./engine/frame.h:61:			HS_INV_X, HS_INV_Y,
+
+== /p_t\s*\(/
+./engine/frame.h:14:		_x = KILLED_X; _y = KILLED_Y; _n = c_max_enems - pkilled; p_t ();
+./engine/frame.h:27:		p_t ();
+./engine/frame.h:34:		_x = KEYS_X; _y = KEYS_Y; _n = pkeys; p_t ();
+./engine/frame.h:41:		_x = LIFE_X; _y = LIFE_Y; _n = plife; p_t ();
+./engine/frame.h:48:		_x = AMMO_X; _y = AMMO_Y; _n = pammo; p_t ();
+./engine/frame.h:71:		_x = TIMER_X; _y = TIMER_Y; _n = timer; p_t ();
+./engine/printer.h:62:void p_t (void) {

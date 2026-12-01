@@ -1,0 +1,397 @@
+# Source lines whose generated code differs between stock sccz80 and the promotion-fixed sccz80
+# (= lines where stock sccz80 computes a char sum in 8 bits). Compiled with -Cc-gcline for per-statement markers.
+
+== src/dev
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/enengine.h:1140: spr_enems [en_spr]
+engine/hotspots.h:48: spr_hs [rda]
+engine/player.h:99: spr_player [psprid]
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/printer.h:264: else vram_put (gpit - 32);
+
+== examples/01_sgt_helmet_training_day/dev
+enengine.h:66: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, gpit << 4, spr_explosion);
+enengine.h:91: etx2 = (en_x [gpit] + 15) >> 4;
+enengine.h:93: ety1 = (en_y [gpit] - 1) >> 4;
+enengine.h:95: ety1 = (en_y [gpit] + 16) >> 4;
+enengine.h:105: ety2 = (en_y [gpit] + 15) >> 4;
+enengine.h:107: etx1 = (en_x [gpit] - 1) >> 4;
+enengine.h:109: etx1 = (en_x [gpit] + 16) >> 4;
+enengine.h:127: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, gpit << 4, spr_enems [(en_s [gpit] << 1) + en_fr]);
+enengine.h:145: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, gpit << 4, spr_explosion);
+enengine.h:166: etx1 = (en_x [gpit] + 4) >> 4;
+enengine.h:167: etx2 = (en_x [gpit] + 11) >> 4;
+enengine.h:174: ety1 = (en_y [gpit] + 8) >> 4;
+enengine.h:185: ety1 = (en_y [gpit] + 15) >> 4;
+enengine.h:194: ety1 = (en_y [gpit] + 8) >> 4;
+enengine.h:195: ety2 = (en_y [gpit] + 15) >> 4;
+enengine.h:202: etx1 = (en_x [gpit] + 4) >> 4;
+enengine.h:214: etx1 = (en_x [gpit] + 11) >> 4;
+enengine.h:228: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, gpit << 4, spr_enems [(en_s [gpit] << 1) + en_fr]);
+game.c:320: break;
+general.h:21: update_list_tile (x + x, 2 + y + y, n);
+player.h:147: btx = (bx [gpit] + 3) >> 4; bty = (by [gpit] + 3) >> 4;
+player.h:258: ptx1 = (prx + 4) >> 4;
+player.h:259: ptx2 = (prx + 11) >> 4;
+player.h:261: pty1 = (pry + 8) >> 4;
+player.h:268: pty1 = (pry + 15) >> 4;
+player.h:320: pty1 = (pry + 8) >> 4;
+player.h:321: pty2 = (pry + 15) >> 4;
+player.h:323: ptx1 = (prx + 4) >> 4;
+player.h:330: ptx1 = (prx + 11) >> 4;
+player.h:384: ptx1 = (prx + 8) >> 4;
+player.h:385: pty1 = (pry + 8) >> 4;
+player.h:390: pty1 = (pry + 7) >> 4;
+player.h:396: pty1 = (pry + 16) >> 4;
+player.h:404: ptx1 = (prx + 3) >> 4;
+player.h:410: ptx1 = (prx + 12) >> 4;
+player.h:447: oam_meta_spr (prx, pry + SPRITE_ADJUST, 128, spr_player [psprid]);
+printer.h:134: draw_tile (rdx << 1, (rdy << 1) + 2, 0);
+printer.h:152: if (gpit != '_') vram_put (gpit - 32);
+
+== examples/02_jet_paco/dev
+enengine.h:141: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, gpit << 4, spr_enems [(en_s [gpit] << 1) + en_fr]);
+enengine.h:159: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, gpit << 4, spr_explosion);
+enengine.h:242: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, gpit << 4, spr_enems [(en_s [gpit] << 1) + en_fr]);
+game.c:352: map_set (hrx >> 4, hry >> 4, tsmap [0]);
+general.h:21: update_list_tile (x + x, TOP_ADJUST + y + y, n);
+player.h:292: ptx1 = (prx + 4) >> 4;
+player.h:293: ptx2 = (prx + 11) >> 4;
+player.h:299: pty1 = (pry + 8) >> 4;
+player.h:309: } else if (pvy + pgtmy > 0 && ((pry - 1) & 15) < 8) {
+player.h:311: pty1 = (pry + 15) >> 4;
+player.h:321: pty1 = (pry + 16) >> 4;
+player.h:394: pty1 = (pry + 8) >> 4;
+player.h:395: pty2 = (pry + 15) >> 4;
+player.h:401: ptx1 = (prx + 4) >> 4;
+player.h:412: ptx1 = (prx + 11) >> 4;
+printer.h:163: if (gpit != '_') vram_put (gpit - 32);
+
+== examples/03_cheril_of_the_bosque_v1/dev
+engine/enengine.h:142: etx2 = (en_x [gpit] + 15) >> 4;
+engine/enengine.h:144: ety1 = (en_y [gpit] - 1) >> 4;
+engine/enengine.h:146: ety1 = (en_y [gpit] + 16) >> 4;
+engine/enengine.h:156: ety2 = (en_y [gpit] + 15) >> 4;
+engine/enengine.h:158: etx1 = (en_x [gpit] - 1) >> 4;
+engine/enengine.h:160: etx1 = (en_x [gpit] + 16) >> 4;
+engine/enengine.h:178: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, gpit << 4, spr_enems [(en_s [gpit] << 1) + en_fr]);
+engine/general.h:21: update_list_tile (x + x, TOP_ADJUST + y + y, n);
+engine/player.h:330: ptx1 = (prx + 4) >> 4;
+engine/player.h:331: ptx2 = (prx + 11) >> 4;
+engine/player.h:339: pty1 = (pry + 8) >> 4;
+engine/player.h:354: pty1 = (pry + 15) >> 4;
+engine/player.h:365: pty1 = (pry + 16) >> 4;
+engine/player.h:471: pty1 = (pry + 8) >> 4;
+engine/player.h:472: pty2 = (pry + 15) >> 4;
+engine/player.h:479: ptx1 = (prx + 4) >> 4;
+engine/player.h:492: ptx1 = (prx + 11) >> 4;
+engine/player.h:547: ptx1 = (prx + 8) >> 4;
+engine/player.h:548: pty1 = (pry + 8) >> 4;
+engine/player.h:553: pty1 = (pry + 7) >> 4;
+engine/player.h:559: pty1 = (pry + 16) >> 4;
+engine/player.h:567: ptx1 = (prx + 3) >> 4;
+engine/player.h:573: ptx1 = (prx + 12) >> 4;
+engine/player.h:648: oam_meta_spr (prx, pry + SPRITE_ADJUST, 128, spr_player [psprid]);
+engine/printer.h:149: draw_tile (rdx << 1, (rdy << 1) + TOP_ADJUST, 0);
+engine/printer.h:168: if (gpit != '_') vram_put (gpit - 32); else vram_put (0);
+
+== examples/04_d'veel'ng/dev
+./engine/enemmods/enem_fanty.h:17: pty1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_fanty.h:18: pty2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_fanty.h:20: ptx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_fanty.h:27: ptx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_fanty.h:45: ptx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_fanty.h:46: ptx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_fanty.h:48: pty2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_fanty.h:55: pty1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_fanty.h:72: spr_enems [FANTY_BASE_SPRID + en_fr + en_facing]);
+./engine/enemmods/enem_linear.h:13: etx2 = (en_x [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:15: ety1 = (en_y [gpit] - 1) >> 4;
+./engine/enemmods/enem_linear.h:17: ety1 = (en_y [gpit] + 16) >> 4;
+./engine/enemmods/enem_linear.h:28: ety2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:30: etx1 = (en_x [gpit] - 1) >> 4;
+./engine/enemmods/enem_linear.h:32: etx1 = (en_x [gpit] + 16) >> 4;
+./engine/enemmods/enem_linear.h:53: spr_enems [(en_s [gpit] << 1) + en_fr /*+ en_facing*/]);
+./engine/enemmods/enem_pursuers.h:16: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, ENEMS_OAM_BASE + (gpit << 4), spr_en_0A);
+./engine/enemmods/enem_pursuers.h:37: etx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_pursuers.h:38: etx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_pursuers.h:45: ety1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_pursuers.h:56: ety1 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_pursuers.h:65: ety1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_pursuers.h:66: ety2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_pursuers.h:73: etx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_pursuers.h:85: etx1 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_pursuers.h:99: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, ENEMS_OAM_BASE + (gpit << 4), spr_enems [(en_s [gpit] << 1) + en_fr]);
+./engine/enemmods/enem_pursuers.h:105: oam_meta_spr (en_x1 [gpit], en_y1 [gpit] + SPRITE_ADJUST, (gpit << 4), spr_enems [GENERATOR_BASE_SPRITE + (gen_was_hit [gpit] > 0)]);
+engine/enengine.h:197: oam_meta_spr (en_x [gpit], en_y [gpit] + SPRITE_ADJUST, ENEMS_OAM_BASE + (gpit << 4), spr_en_0A);
+engine/general.h:21: update_list_tile (x + x, TOP_ADJUST + y + y, n);
+engine/hotspots.h:35: if (hrt > 1) oam_meta_spr (hrx, hry + SPRITE_ADJUST, 176, spr_hs [hrt]);
+engine/player.h:192: btx = (bx [gpit] + 3) >> 4; bty = (by [gpit] + 3) >> 4;
+engine/player.h:384: ptx1 = (prx + 4) >> 4;
+engine/player.h:385: ptx2 = (prx + 11) >> 4;
+engine/player.h:392: pty1 = (pry + 8) >> 4;
+engine/player.h:406: pty1 = (pry + 15) >> 4;
+engine/player.h:417: pty1 = (pry + 16) >> 4;
+engine/player.h:555: pty1 = (pry + 8) >> 4;
+engine/player.h:556: pty2 = (pry + 15) >> 4;
+engine/player.h:562: ptx1 = (prx + 4) >> 4;
+engine/player.h:575: ptx1 = (prx + 11) >> 4;
+engine/player.h:631: ptx1 = (prx + 8) >> 4;
+engine/player.h:632: pty1 = (pry + 8) >> 4;
+engine/player.h:637: pty1 = (pry + 7) >> 4;
+engine/player.h:643: pty1 = (pry + 16) >> 4;
+engine/player.h:651: ptx1 = (prx + 3) >> 4;
+engine/player.h:657: ptx1 = (prx + 12) >> 4;
+engine/player.h:733: oam_meta_spr (prx, pry + SPRITE_ADJUST, 128, spr_player [psprid]);
+engine/printer.h:120: draw_tile (x + x, TOP_ADJUST + y + y, t);
+engine/printer.h:192: if (gpit != '_') vram_put (gpit - 32); else vram_put (0);
+mainloop/hotspots.h:8: oam_meta_spr (hrx, hry + SPRITE_ADJUST, 176, spr_hs [5 + hrf]);
+mainloop/hotspots.h:10: oam_meta_spr (hrx, hry + SPRITE_ADJUST, 176, spr_hs [(frame_counter >> 4) & 1]);
+
+== examples/05_cheril_the_goddess_v1/dev
+./engine/enemmods/enem_homing_fanty.h:101: spr_enems [FANTY_BASE_SPRID + en_fr]);
+./engine/enemmods/enem_linear.h:13: etx2 = (en_x [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:17: ety1 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:28: ety2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:32: etx1 = (en_x [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:53: spr_enems [(en_s [gpit] << 2) + en_fr + en_facing]);
+./engine/enemmods/enem_pezon.h:5: spr_enems [PEZONS_BASE_SPRID + 2]);
+./engine/enemmods/enem_pezon.h:35: spr_enems [PEZONS_BASE_SPRID + (enf_vy [gpit] >= -64)]);
+engine/enengine.h:21: map_set (en_x [gpit], en_y [gpit] + 1, a2);
+engine/enengine.h:22: map_set (en_x [gpit], en_y [gpit] + 2, a3);
+engine/hotspots.h:56: oam_meta_spr (hrx, hry + SPRITE_ADJUST, 176, spr_hs [hrt - 1]);
+engine/hotspots.h:59: oam_meta_spr (hrx, hry + SPRITE_ADJUST, 176, spr_hs [HS_INV_EMPTY - 1]);
+engine/player.h:68: oam_meta_spr (prx, pry + SPRITE_ADJUST, 128, spr_player [psprid]);
+engine/player.h:285: short_cutscene (hrt - 14);
+engine/player.h:415: ptx1 = (prx + 4) >> 4;
+engine/player.h:416: ptx2 = (prx + 11) >> 4;
+engine/player.h:423: pty1 = (pry + 8) >> 4;
+engine/player.h:437: pty1 = (pry + 15) >> 4;
+engine/player.h:439: if (((pry - 1) & 15) < 8)
+engine/player.h:451: pty1 = (pry + 16) >> 4;
+engine/player.h:585: pty1 = (pry + 8) >> 4;
+engine/player.h:586: pty2 = (pry + 15) >> 4;
+engine/player.h:592: ptx1 = (prx + 4) >> 4;
+engine/player.h:604: ptx1 = (prx + 11) >> 4;
+engine/pres.h:114: ul_putc (cutc - 32);
+engine/printer.h:60: ul_putc ((n/10)+16);
+engine/printer.h:61: ul_putc ((n%10)+16);
+engine/printer.h:130: update_list_tile (x + x, TOP_ADJUST + y + y, n);
+engine/printer.h:137: map_set (x, y, 29); map_set (x, y + 1, 30);
+engine/printer.h:140: map_set (x, y, 0); map_set (x, y + 1, 29);
+engine/printer.h:143: map_set (x, y, 0); map_set (x, y + 1, 0);
+engine/printer.h:163: draw_tile (rdx + rdx, rdy + rdy + TOP_ADJUST, t);
+engine/printer.h:270: if (gpit != '_') vram_put (gpit - 32); else vram_put (0);
+game.c:280: if (no_ct == 0) oam_meta_spr (0, 240, 112, spr_empty); else oam_meta_spr (prx + 8, pry - 16 + SPRITE_ADJUST, 112, spr_enems [19]);
+game.c:346: if (((prx + 8) >> 4) == PLAYER_END_X) {
+game.c:347: if (((pry + 8) >> 4) == PLAYER_END_Y) {
+mainloop/hotspots.h:14: oam_meta_spr (hrx, hry + SPRITE_ADJUST, 176, spr_hs [hrt - 1]);
+
+== examples/06_lala_prologue/dev
+./engine/enemmods/enem_fanty.h:22: pty1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_fanty.h:23: pty2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_fanty.h:25: ptx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_fanty.h:32: ptx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_fanty.h:49: ptx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_fanty.h:50: ptx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_fanty.h:52: pty2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_fanty.h:59: pty1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_fanty.h:83: spr_enems [FANTY_BASE_SPRID + en_fr /* + en_facing */ ]);
+./engine/enemmods/enem_linear.h:53: spr_enems [en_s [gpit] + en_fr + en_facing]);
+engine/enengine.h:287: en_fr = ((en_x [gpit] + 8) >> 4) & 1;
+engine/enengine.h:289: en_fr = ((en_y [gpit] + 8) >> 4) & 1;
+engine/hotspots.h:43: oam_meta_spr (hrx, hry + SPRITE_ADJUST, OAM_HOTSPOTS, spr_hs [hrt]);
+engine/player.h:74: oam_meta_spr (prx, pry + SPRITE_ADJUST, OAM_PLAYER, spr_player [psprid]);
+engine/player.h:239: ptx1 = (prx + 4) >> 4;
+engine/player.h:240: ptx2 = (prx + 11) >> 4;
+engine/player.h:247: pty1 = (pry + 8) >> 4;
+engine/player.h:261: pty1 = (pry + 15) >> 4;
+engine/player.h:263: if (((pry - 1) & 15) < 8)
+engine/player.h:275: pty1 = (pry + 16) >> 4;
+engine/player.h:433: pty1 = (pry + 8) >> 4;
+engine/player.h:434: pty2 = (pry + 15) >> 4;
+engine/player.h:440: ptx1 = (prx + 4) >> 4;
+engine/player.h:452: ptx1 = (prx + 11) >> 4;
+engine/player.h:501: ptx1 = (prx + 8) >> 4;
+engine/player.h:502: pty1 = (pry + 8) >> 4;
+engine/player.h:521: ptx1 = (prx + 3) >> 4;
+engine/player.h:527: ptx1 = (prx + 12) >> 4;
+engine/printer.h:141: update_list_tile (x + x, TOP_ADJUST + y + y, n);
+engine/printer.h:148: draw_tile (rdx + rdx, rdy + rdy + TOP_ADJUST, t);
+engine/printer.h:315: while (rda = *s ++) vram_put (rda - 32);
+game.c:561: if (((prx + 8) >> 4) == PLAYER_END_X) {
+game.c:562: if (((pry + 8) >> 4) == PLAYER_END_Y) {
+
+== examples/07_cheril_perils_classic/dev
+./engine/enemmods/enem_homing_fanty.h:51: cy1 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_homing_fanty.h:52: cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_homing_fanty.h:55: cx1 = cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_homing_fanty.h:58: cx1 = cx2 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_homing_fanty.h:81: cx1 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_homing_fanty.h:82: cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_homing_fanty.h:86: cy1 = cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_homing_fanty.h:90: cy1 = cy2 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_homing_fanty.h:105: cx1 = (_en_x + 8) >> 4;
+./engine/enemmods/enem_homing_fanty.h:106: cy1 = (_en_y + 8) >> 4;
+engine/enengine.h:624: spr_enems [ENEMS_EXPLODING_CELL]
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/enengine.h:1140: spr_enems [en_spr]
+engine/hotspots.h:48: spr_hs [rda]
+engine/player.h:99: spr_player [psprid]
+engine/player.h:216: cx1 = prx >> 4; cx2 = (prx + 7) >> 4;
+engine/player.h:217: cy1 = cy2 = (pry + 15) >> 4;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/player.h:794: cx1 = cx2 = (prx + 4) >> 4;
+engine/player.h:795: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4; cy2 = (pry + 15) >> 4;
+engine/printer.h:264: else vram_put (gpit - 32);
+mainloop/no.h:10: NO_METASPRITE
+mainloop/resonators.h:14: oam_index);
+
+== examples/08_cheril_the_writer/dev
+./engine/enemmods/enem_fanty.h:30: cy1 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_fanty.h:31: cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_fanty.h:34: cx1 = cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_fanty.h:37: cx1 = cx2 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_fanty.h:60: cx1 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_fanty.h:61: cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_fanty.h:65: cy1 = cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_fanty.h:69: cy1 = cy2 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_fanty.h:84: cx1 = (_en_x + 8) >> 4;
+./engine/enemmods/enem_fanty.h:85: cy1 = (_en_y + 8) >> 4;
+./engine/enemmods/enem_saw.h:82: spr_enems [ENEMS_OCCLUDING_CELL]
+./my/player_frame_selector.h:13: rdx = (prx + 4) >> 4;
+engine/cocos.h:144: oam_index
+engine/cocos.h:148: rdm = map_attr [((rdx + 4) >> 4) | ((rdy + 4 - 16) & 0xf0)];
+engine/enengine.h:624: spr_enems [ENEMS_EXPLODING_CELL]
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/enengine.h:1140: spr_enems [en_spr]
+engine/hotspots.h:48: spr_hs [rda]
+engine/interactives.h:12: spr_hs [rda & 0x80 ? flags [rda & 0x7f] : rda]
+engine/player.h:99: spr_player [psprid]
+engine/player.h:216: cx1 = prx >> 4; cx2 = (prx + 7) >> 4;
+engine/player.h:217: cy1 = cy2 = (pry + 15) >> 4;
+engine/player.h:291: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:306: cy1 = cy2 = (pry + 4) >> 4;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/printer.h:264: else vram_put (gpit - 32);
+engine/textbox.h:19: gp_ram = rdm ? ((unsigned char *) box_buff) : (map_buff + (((_y - TOP_ADJUST) >> 1) << 4));
+mainloop/no.h:10: NO_METASPRITE
+mainloop/resonators.h:14: oam_index);
+my/pres.h:55: _x = 12; _y = 15; pr_str ("LEVEL 0"); vram_put (level + 17);
+
+== examples/09_cadàveriön/dev
+./engine/enemmods/enem_linear.h:19: cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enem_linear.h:24: cx1 = cx2 = (_en_x + 15) >> 4;
+./engine/enemmods/enem_linear.h:36: cx2 = (_en_x + 15) >> 4;
+./engine/enemmods/enem_linear.h:41: cy1 = cy2 = (_en_y + 15) >> 4;
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/enengine.h:1140: spr_enems [en_spr]
+engine/general.h:56: run_script ((n_pant << 1) + 1);
+engine/hotspots.h:48: spr_hs [rda]
+engine/player.h:99: spr_player [psprid]
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/printer.h:264: else vram_put (gpit - 32);
+mainloop/hotspots.h:178: if (TIMER_INITIAL - timer > TIMER_REFILL)
+
+== examples/10_che_man/dev
+engine/enengine.h:624: spr_enems [ENEMS_EXPLODING_CELL]
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/enengine.h:1140: spr_enems [en_spr]
+engine/general.h:56: run_script ((n_pant << 1) + 1);
+engine/hotspots.h:48: spr_hs [rda]
+engine/player.h:99: spr_player [psprid]
+engine/player.h:216: cx1 = prx >> 4; cx2 = (prx + 7) >> 4;
+engine/player.h:217: cy1 = cy2 = (pry + 15) >> 4;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/player.h:819: cx1 = cx2 = (prx + 4) >> 4;
+engine/player.h:820: cy1 = cy2 = (pry + 8) >> 4;
+engine/printer.h:264: else vram_put (gpit - 32);
+engine/textbox.h:19: gp_ram = rdm ? ((unsigned char *) box_buff) : (map_buff + (((_y - TOP_ADJUST) >> 1) << 4));
+
+== examples/11_bootèe/dev
+./engine/enemmods/enem_linear.h:19: cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enem_linear.h:24: cx1 = cx2 = (_en_x + 15) >> 4;
+./engine/enemmods/enem_linear.h:36: cx2 = (_en_x + 15) >> 4;
+./engine/enemmods/enem_linear.h:41: cy1 = cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enems_recoiling.h:17: cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enems_recoiling.h:22: cx1 = cx2 = (_en_x + 15) >> 4;
+./engine/playermods/bullets.h:109: cx1 = ((bx [bi] + 4) >> 4);
+./engine/playermods/bullets.h:110: cy1 = ((by [bi] + 4 - 16) >> 4);
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/enengine.h:1140: spr_enems [en_spr]
+engine/hotspots.h:48: spr_hs [rda]
+engine/player.h:99: spr_player [psprid]
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/printer.h:264: else vram_put (gpit - 32);
+mainloop/no.h:10: NO_METASPRITE
+my/pres.h:81: _x = 12; _y = 15; pr_str ("LEVEL 0"); vram_put (level + 17);
+my/pres.h:95: _x = 12; _y = 4; pr_str ("LEVEL 0"); vram_put (level + 17);
+
+== examples/12_espitene/dev
+./engine/enemmods/enem_boioiong.h:20: cx1 = _en_x >> 4; cx2 = (_en_x + 15) >> 4; rda = 0;
+./engine/enemmods/enem_boioiong.h:23: cy1 = cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enem_boioiong.h:49: cy1 = _en_y >> 4; cy2 = (_en_y + 15) >> 4; rda = 0;
+./engine/enemmods/enem_boioiong.h:53: cx1 = cx2 = (_en_x + 15) >> 4; rds = -16;
+./engine/enemmods/enem_pezon.h:10: spr_enems [ENEMS_OCCLUDING_CELL]
+./engine/enemmods/enem_timed_fanty.h:32: cy1 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_timed_fanty.h:33: cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_timed_fanty.h:36: cx1 = cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_timed_fanty.h:39: cx1 = cx2 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_timed_fanty.h:62: cx1 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_timed_fanty.h:63: cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_timed_fanty.h:67: cy1 = cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_timed_fanty.h:71: cy1 = cy2 = (_en_y + 4) >> 4;
+./my/bridge.h:21: ssbrk_00
+./my/on_player_hit.h:28: if (!_en_mx) _en_my = ADD_SIGN (_en_y - pry, ABS (_en_my));
+./my/on_player_hit.h:29: _en_mx = ADD_SIGN (_en_x - prx, ABS (_en_mx));
+./my/ring.h:101: spr_ring [(frame_counter >> 1) & 3]
+engine/cocos.h:99: oam_index
+engine/enengine.h:622: spr_enems [ENEMS_EXPLODING_CELL]
+engine/enengine.h:652: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/enengine.h:1138: spr_enems [en_spr]
+engine/hotspots.h:48: spr_hs [rda]
+engine/player.h:99: spr_player [psprid]
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/player.h:819: cx1 = cx2 = (prx + 4) >> 4;
+engine/player.h:820: cy1 = cy2 = (pry + 8) >> 4;
+engine/printer.h:156: else vram_put (gpit - 32);
+mainloop/relocate_player.h:11: cx1 = prx >> 4; cx2 = (prx + 7) >> 4;
+mainloop/relocate_player.h:12: cy1 = cy2 = (pry + 15) >> 4;
+my/extra_routines.h:36: oam_index
+my/extra_routines.h:45: oam_index
+my/pres.h:61: vram_put (level_act + 17);

@@ -1,0 +1,1 @@
+# Declarations using plain 'char' (cc65: unsigned by default; sccz80: signed unless -unsigned)

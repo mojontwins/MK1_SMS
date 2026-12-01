@@ -1,0 +1,14 @@
+# How far each example's dev/ engine has diverged from the src/dev template
+# (files only in one side or with different content; assets/ and work/ ignored)
+01_sgt_helmet_training_day: 108 differing files
+02_jet_paco: 110 differing files
+03_cheril_of_the_bosque_v1: 94 differing files
+04_d'veel'ng: 94 differing files
+05_cheril_the_goddess_v1: 96 differing files
+06_lala_prologue: 96 differing files
+07_cheril_perils_classic: 11 differing files
+08_cheril_the_writer: 17 differing files
+09_cadàveriön: 10 differing files
+10_che_man: 15 differing files
+11_bootèe: 13 differing files
+12_espitene: 50 differing files

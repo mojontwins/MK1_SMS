@@ -1,0 +1,291 @@
+# Subset of PROMOTION_BUG_LINES.txt where the changed statement shifts, divides or compares
+# (the cases where the stock-sccz80 result can be WRONG; the rest only changed codegen)
+
+== src/dev: 7 risky of 11 changed lines
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+
+== examples/01_sgt_helmet_training_day/dev: 29 risky of 38 changed lines
+enengine.h:91: etx2 = (en_x [gpit] + 15) >> 4;
+enengine.h:93: ety1 = (en_y [gpit] - 1) >> 4;
+enengine.h:95: ety1 = (en_y [gpit] + 16) >> 4;
+enengine.h:105: ety2 = (en_y [gpit] + 15) >> 4;
+enengine.h:107: etx1 = (en_x [gpit] - 1) >> 4;
+enengine.h:109: etx1 = (en_x [gpit] + 16) >> 4;
+enengine.h:166: etx1 = (en_x [gpit] + 4) >> 4;
+enengine.h:167: etx2 = (en_x [gpit] + 11) >> 4;
+enengine.h:174: ety1 = (en_y [gpit] + 8) >> 4;
+enengine.h:185: ety1 = (en_y [gpit] + 15) >> 4;
+enengine.h:194: ety1 = (en_y [gpit] + 8) >> 4;
+enengine.h:195: ety2 = (en_y [gpit] + 15) >> 4;
+enengine.h:202: etx1 = (en_x [gpit] + 4) >> 4;
+enengine.h:214: etx1 = (en_x [gpit] + 11) >> 4;
+player.h:147: btx = (bx [gpit] + 3) >> 4; bty = (by [gpit] + 3) >> 4;
+player.h:258: ptx1 = (prx + 4) >> 4;
+player.h:259: ptx2 = (prx + 11) >> 4;
+player.h:261: pty1 = (pry + 8) >> 4;
+player.h:268: pty1 = (pry + 15) >> 4;
+player.h:320: pty1 = (pry + 8) >> 4;
+player.h:321: pty2 = (pry + 15) >> 4;
+player.h:323: ptx1 = (prx + 4) >> 4;
+player.h:330: ptx1 = (prx + 11) >> 4;
+player.h:384: ptx1 = (prx + 8) >> 4;
+player.h:385: pty1 = (pry + 8) >> 4;
+player.h:390: pty1 = (pry + 7) >> 4;
+player.h:396: pty1 = (pry + 16) >> 4;
+player.h:404: ptx1 = (prx + 3) >> 4;
+player.h:410: ptx1 = (prx + 12) >> 4;
+
+== examples/02_jet_paco/dev: 11 risky of 16 changed lines
+game.c:352: map_set (hrx >> 4, hry >> 4, tsmap [0]);
+player.h:292: ptx1 = (prx + 4) >> 4;
+player.h:293: ptx2 = (prx + 11) >> 4;
+player.h:299: pty1 = (pry + 8) >> 4;
+player.h:309: } else if (pvy + pgtmy > 0 && ((pry - 1) & 15) < 8) {
+player.h:311: pty1 = (pry + 15) >> 4;
+player.h:321: pty1 = (pry + 16) >> 4;
+player.h:394: pty1 = (pry + 8) >> 4;
+player.h:395: pty2 = (pry + 15) >> 4;
+player.h:401: ptx1 = (prx + 4) >> 4;
+player.h:412: ptx1 = (prx + 11) >> 4;
+
+== examples/03_cheril_of_the_bosque_v1/dev: 21 risky of 26 changed lines
+engine/enengine.h:142: etx2 = (en_x [gpit] + 15) >> 4;
+engine/enengine.h:144: ety1 = (en_y [gpit] - 1) >> 4;
+engine/enengine.h:146: ety1 = (en_y [gpit] + 16) >> 4;
+engine/enengine.h:156: ety2 = (en_y [gpit] + 15) >> 4;
+engine/enengine.h:158: etx1 = (en_x [gpit] - 1) >> 4;
+engine/enengine.h:160: etx1 = (en_x [gpit] + 16) >> 4;
+engine/player.h:330: ptx1 = (prx + 4) >> 4;
+engine/player.h:331: ptx2 = (prx + 11) >> 4;
+engine/player.h:339: pty1 = (pry + 8) >> 4;
+engine/player.h:354: pty1 = (pry + 15) >> 4;
+engine/player.h:365: pty1 = (pry + 16) >> 4;
+engine/player.h:471: pty1 = (pry + 8) >> 4;
+engine/player.h:472: pty2 = (pry + 15) >> 4;
+engine/player.h:479: ptx1 = (prx + 4) >> 4;
+engine/player.h:492: ptx1 = (prx + 11) >> 4;
+engine/player.h:547: ptx1 = (prx + 8) >> 4;
+engine/player.h:548: pty1 = (pry + 8) >> 4;
+engine/player.h:553: pty1 = (pry + 7) >> 4;
+engine/player.h:559: pty1 = (pry + 16) >> 4;
+engine/player.h:567: ptx1 = (prx + 3) >> 4;
+engine/player.h:573: ptx1 = (prx + 12) >> 4;
+
+== examples/04_d'veel'ng/dev: 42 risky of 51 changed lines
+./engine/enemmods/enem_fanty.h:17: pty1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_fanty.h:18: pty2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_fanty.h:20: ptx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_fanty.h:27: ptx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_fanty.h:45: ptx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_fanty.h:46: ptx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_fanty.h:48: pty2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_fanty.h:55: pty1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_linear.h:13: etx2 = (en_x [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:15: ety1 = (en_y [gpit] - 1) >> 4;
+./engine/enemmods/enem_linear.h:17: ety1 = (en_y [gpit] + 16) >> 4;
+./engine/enemmods/enem_linear.h:28: ety2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:30: etx1 = (en_x [gpit] - 1) >> 4;
+./engine/enemmods/enem_linear.h:32: etx1 = (en_x [gpit] + 16) >> 4;
+./engine/enemmods/enem_linear.h:53: spr_enems [(en_s [gpit] << 1) + en_fr /*+ en_facing*/]);
+./engine/enemmods/enem_pursuers.h:37: etx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_pursuers.h:38: etx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_pursuers.h:45: ety1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_pursuers.h:56: ety1 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_pursuers.h:65: ety1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_pursuers.h:66: ety2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_pursuers.h:73: etx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_pursuers.h:85: etx1 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_pursuers.h:105: oam_meta_spr (en_x1 [gpit], en_y1 [gpit] + SPRITE_ADJUST, (gpit << 4), spr_enems [GENERATOR_BASE_SPRITE + (gen_was_hit [gpit] > 0)]);
+engine/hotspots.h:35: if (hrt > 1) oam_meta_spr (hrx, hry + SPRITE_ADJUST, 176, spr_hs [hrt]);
+engine/player.h:192: btx = (bx [gpit] + 3) >> 4; bty = (by [gpit] + 3) >> 4;
+engine/player.h:384: ptx1 = (prx + 4) >> 4;
+engine/player.h:385: ptx2 = (prx + 11) >> 4;
+engine/player.h:392: pty1 = (pry + 8) >> 4;
+engine/player.h:406: pty1 = (pry + 15) >> 4;
+engine/player.h:417: pty1 = (pry + 16) >> 4;
+engine/player.h:555: pty1 = (pry + 8) >> 4;
+engine/player.h:556: pty2 = (pry + 15) >> 4;
+engine/player.h:562: ptx1 = (prx + 4) >> 4;
+engine/player.h:575: ptx1 = (prx + 11) >> 4;
+engine/player.h:631: ptx1 = (prx + 8) >> 4;
+engine/player.h:632: pty1 = (pry + 8) >> 4;
+engine/player.h:637: pty1 = (pry + 7) >> 4;
+engine/player.h:643: pty1 = (pry + 16) >> 4;
+engine/player.h:651: ptx1 = (prx + 3) >> 4;
+engine/player.h:657: ptx1 = (prx + 12) >> 4;
+mainloop/hotspots.h:10: oam_meta_spr (hrx, hry + SPRITE_ADJUST, 176, spr_hs [(frame_counter >> 4) & 1]);
+
+== examples/05_cheril_the_goddess_v1/dev: 18 risky of 37 changed lines
+./engine/enemmods/enem_linear.h:13: etx2 = (en_x [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:17: ety1 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:28: ety2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_linear.h:32: etx1 = (en_x [gpit] + 15) >> 4;
+./engine/enemmods/enem_pezon.h:35: spr_enems [PEZONS_BASE_SPRID + (enf_vy [gpit] >= -64)]);
+engine/player.h:415: ptx1 = (prx + 4) >> 4;
+engine/player.h:416: ptx2 = (prx + 11) >> 4;
+engine/player.h:423: pty1 = (pry + 8) >> 4;
+engine/player.h:437: pty1 = (pry + 15) >> 4;
+engine/player.h:439: if (((pry - 1) & 15) < 8)
+engine/player.h:451: pty1 = (pry + 16) >> 4;
+engine/player.h:585: pty1 = (pry + 8) >> 4;
+engine/player.h:586: pty2 = (pry + 15) >> 4;
+engine/player.h:592: ptx1 = (prx + 4) >> 4;
+engine/player.h:604: ptx1 = (prx + 11) >> 4;
+engine/printer.h:60: ul_putc ((n/10)+16);
+game.c:346: if (((prx + 8) >> 4) == PLAYER_END_X) {
+game.c:347: if (((pry + 8) >> 4) == PLAYER_END_Y) {
+
+== examples/06_lala_prologue/dev: 27 risky of 33 changed lines
+./engine/enemmods/enem_fanty.h:22: pty1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_fanty.h:23: pty2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_fanty.h:25: ptx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_fanty.h:32: ptx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_fanty.h:49: ptx1 = (en_x [gpit] + 4) >> 4;
+./engine/enemmods/enem_fanty.h:50: ptx2 = (en_x [gpit] + 11) >> 4;
+./engine/enemmods/enem_fanty.h:52: pty2 = (en_y [gpit] + 15) >> 4;
+./engine/enemmods/enem_fanty.h:59: pty1 = (en_y [gpit] + 8) >> 4;
+./engine/enemmods/enem_fanty.h:83: spr_enems [FANTY_BASE_SPRID + en_fr /* + en_facing */ ]);
+engine/enengine.h:287: en_fr = ((en_x [gpit] + 8) >> 4) & 1;
+engine/enengine.h:289: en_fr = ((en_y [gpit] + 8) >> 4) & 1;
+engine/player.h:239: ptx1 = (prx + 4) >> 4;
+engine/player.h:240: ptx2 = (prx + 11) >> 4;
+engine/player.h:247: pty1 = (pry + 8) >> 4;
+engine/player.h:261: pty1 = (pry + 15) >> 4;
+engine/player.h:263: if (((pry - 1) & 15) < 8)
+engine/player.h:275: pty1 = (pry + 16) >> 4;
+engine/player.h:433: pty1 = (pry + 8) >> 4;
+engine/player.h:434: pty2 = (pry + 15) >> 4;
+engine/player.h:440: ptx1 = (prx + 4) >> 4;
+engine/player.h:452: ptx1 = (prx + 11) >> 4;
+engine/player.h:501: ptx1 = (prx + 8) >> 4;
+engine/player.h:502: pty1 = (pry + 8) >> 4;
+engine/player.h:521: ptx1 = (prx + 3) >> 4;
+engine/player.h:527: ptx1 = (prx + 12) >> 4;
+game.c:561: if (((prx + 8) >> 4) == PLAYER_END_X) {
+game.c:562: if (((pry + 8) >> 4) == PLAYER_END_Y) {
+
+== examples/07_cheril_perils_classic/dev: 21 risky of 28 changed lines
+./engine/enemmods/enem_homing_fanty.h:51: cy1 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_homing_fanty.h:52: cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_homing_fanty.h:55: cx1 = cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_homing_fanty.h:58: cx1 = cx2 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_homing_fanty.h:81: cx1 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_homing_fanty.h:82: cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_homing_fanty.h:86: cy1 = cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_homing_fanty.h:90: cy1 = cy2 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_homing_fanty.h:105: cx1 = (_en_x + 8) >> 4;
+./engine/enemmods/enem_homing_fanty.h:106: cy1 = (_en_y + 8) >> 4;
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/player.h:216: cx1 = prx >> 4; cx2 = (prx + 7) >> 4;
+engine/player.h:217: cy1 = cy2 = (pry + 15) >> 4;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/player.h:794: cx1 = cx2 = (prx + 4) >> 4;
+engine/player.h:795: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4; cy2 = (pry + 15) >> 4;
+
+== examples/08_cheril_the_writer/dev: 24 risky of 35 changed lines
+./engine/enemmods/enem_fanty.h:30: cy1 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_fanty.h:31: cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_fanty.h:34: cx1 = cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_fanty.h:37: cx1 = cx2 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_fanty.h:60: cx1 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_fanty.h:61: cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_fanty.h:65: cy1 = cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_fanty.h:69: cy1 = cy2 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_fanty.h:84: cx1 = (_en_x + 8) >> 4;
+./engine/enemmods/enem_fanty.h:85: cy1 = (_en_y + 8) >> 4;
+./my/player_frame_selector.h:13: rdx = (prx + 4) >> 4;
+engine/cocos.h:148: rdm = map_attr [((rdx + 4) >> 4) | ((rdy + 4 - 16) & 0xf0)];
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/player.h:216: cx1 = prx >> 4; cx2 = (prx + 7) >> 4;
+engine/player.h:217: cy1 = cy2 = (pry + 15) >> 4;
+engine/player.h:291: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:306: cy1 = cy2 = (pry + 4) >> 4;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/textbox.h:19: gp_ram = rdm ? ((unsigned char *) box_buff) : (map_buff + (((_y - TOP_ADJUST) >> 1) << 4));
+
+== examples/09_cadàveriön/dev: 12 risky of 17 changed lines
+./engine/enemmods/enem_linear.h:19: cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enem_linear.h:24: cx1 = cx2 = (_en_x + 15) >> 4;
+./engine/enemmods/enem_linear.h:36: cx2 = (_en_x + 15) >> 4;
+./engine/enemmods/enem_linear.h:41: cy1 = cy2 = (_en_y + 15) >> 4;
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+mainloop/hotspots.h:178: if (TIMER_INITIAL - timer > TIMER_REFILL)
+
+== examples/10_che_man/dev: 12 risky of 18 changed lines
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/player.h:216: cx1 = prx >> 4; cx2 = (prx + 7) >> 4;
+engine/player.h:217: cy1 = cy2 = (pry + 15) >> 4;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/player.h:819: cx1 = cx2 = (prx + 4) >> 4;
+engine/player.h:820: cy1 = cy2 = (pry + 8) >> 4;
+engine/textbox.h:19: gp_ram = rdm ? ((unsigned char *) box_buff) : (map_buff + (((_y - TOP_ADJUST) >> 1) << 4));
+
+== examples/11_bootèe/dev: 15 risky of 22 changed lines
+./engine/enemmods/enem_linear.h:19: cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enem_linear.h:24: cx1 = cx2 = (_en_x + 15) >> 4;
+./engine/enemmods/enem_linear.h:36: cx2 = (_en_x + 15) >> 4;
+./engine/enemmods/enem_linear.h:41: cy1 = cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enems_recoiling.h:17: cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enems_recoiling.h:22: cx1 = cx2 = (_en_x + 15) >> 4;
+./engine/playermods/bullets.h:109: cx1 = ((bx [bi] + 4) >> 4);
+./engine/playermods/bullets.h:110: cy1 = ((by [bi] + 4 - 16) >> 4);
+engine/enengine.h:654: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+
+== examples/12_espitene/dev: 24 risky of 37 changed lines
+./engine/enemmods/enem_boioiong.h:20: cx1 = _en_x >> 4; cx2 = (_en_x + 15) >> 4; rda = 0;
+./engine/enemmods/enem_boioiong.h:23: cy1 = cy2 = (_en_y + 15) >> 4;
+./engine/enemmods/enem_boioiong.h:49: cy1 = _en_y >> 4; cy2 = (_en_y + 15) >> 4; rda = 0;
+./engine/enemmods/enem_boioiong.h:53: cx1 = cx2 = (_en_x + 15) >> 4; rds = -16;
+./engine/enemmods/enem_timed_fanty.h:32: cy1 = (_en_y + 4) >> 4;
+./engine/enemmods/enem_timed_fanty.h:33: cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_timed_fanty.h:36: cx1 = cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_timed_fanty.h:39: cx1 = cx2 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_timed_fanty.h:62: cx1 = (_en_x + 4) >> 4;
+./engine/enemmods/enem_timed_fanty.h:63: cx2 = (_en_x + 11) >> 4;
+./engine/enemmods/enem_timed_fanty.h:67: cy1 = cy2 = (_en_y + 11) >> 4;
+./engine/enemmods/enem_timed_fanty.h:71: cy1 = cy2 = (_en_y + 4) >> 4;
+./my/ring.h:101: spr_ring [(frame_counter >> 1) & 3]
+engine/enengine.h:652: en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
+engine/player.h:384: cx2 = (prx + 7) >> 4;
+engine/player.h:393: cy1 = cy2 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:420: cy1 = cy2 = (pry + 16) >> 4;
+engine/player.h:706: cy1 = (pry - PLAYER_COLLISION_VSTRETCH_BG) >> 4;
+engine/player.h:707: cy2 = (pry + 15) >> 4;
+engine/player.h:717: cx1 = cx2 = (prx + 8) >> 4;
+engine/player.h:819: cx1 = cx2 = (prx + 4) >> 4;
+engine/player.h:820: cy1 = cy2 = (pry + 8) >> 4;
+mainloop/relocate_player.h:11: cx1 = prx >> 4; cx2 = (prx + 7) >> 4;
+mainloop/relocate_player.h:12: cy1 = cy2 = (pry + 15) >> 4;

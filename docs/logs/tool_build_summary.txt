@@ -1,0 +1,17 @@
+OK    agnes_lib
+OK    binpaster
+OK    eneexp3
+OK    fillto
+OK    mapcnvnes2
+OK    mkts
+OK    mscmk1
+OK    namgen
+OK    pencompiler
+OK    rle44mapMK1
+OK    rle44mapchrrom
+OK    rle53mapMK1
+OK    rle53mapchrrom
+SKIP  chrview  (needs gui.bas - Lothar Schirm's 'Simple GUI' - not in the MK1_NES repo)
+SKIP  ponedor  (needs gui.bas - Lothar Schirm's 'Simple GUI' - not in the MK1_NES repo)
+Logs in /tmp/agt2/logs
+NES mode output identical with the patched tool

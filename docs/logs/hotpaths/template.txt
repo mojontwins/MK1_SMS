@@ -1,0 +1,29 @@
+function                           asm lines l_* calls  per-frame?  top helpers
+enems_move                               474        29  enemies (1x, loops 3)        l_gcharx10, l_ugex4, l_eqx4, l_negx2
+player_move                              745        19  player (1x)                  l_gtx10, l_negx4, l_asr_hl_by_ex2, l_lnegx2
+saturate                                  33        11  math helper (player)         l_gint4spx5, l_gintspspx2, l_negx2, l_gtx1
+add_sign                                  19         3  math helper                  l_gint4spx2, l_negx1
+flickscreen_do_vertical                   68         3  frame (1x)                   l_gtx2, l_ugex1
+cm_two_points                             64         2  collision (4-9x per actor)   l_orx2
+collide                                   47         2  collision (per enemy)        l_ugex2
+prepare_scr                               68         2  screen change only           l_asr_hl_by_ex2
+draw_scr                                 105         1  screen change only           l_gintx1
+pad_read                                  21         1  frame (1x)                   l_andx1
+hotspots_paint                            30         1  hotspots (1x)                l_gintx1
+player_render                             34         1  player (1x)                  l_gintx1
+flickscreen_do_horizontal                 25         1  frame (1x)                   l_gtx1
+game_loop                                283         1  main loop body (inlined mainloop/*.h) l_nex1
+update_cycle                              11         0  frame (1x)                   
+enems_update_unsigned_char_arrays          1         0  enemies (per enemy)          
+hud_update                                 1         0  hud (1x)                     
+collide_in                                32        12                               l_gintspspx4, l_gint6spx2, l_gex2, l_lex2
+enems_load                               242        10                               l_sxtx4, l_eqx2, l_negx2, l_gcharx2
+fade_out                                  26         4                               l_gcharx3, l_gtx1
+fade_in                                   26         3                               l_gcharx3
+pr_str                                    69         2                               l_orx2
+player_to_pixels                          12         2                               l_asr_hl_by_ex2
+enems_boioiong_init                       43         2                               l_eqx1, l_negx1
+pres                                      26         2                               l_gint4spx1, l_jphlx1
+clear_update_list                         14         0                               
+cls                                       12         0                               
+ul_putc                                    1         0                               

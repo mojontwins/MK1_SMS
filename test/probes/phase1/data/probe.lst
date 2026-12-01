@@ -1,0 +1,7 @@
+# phase-1 probe resources -> agnes_lib
+@rom 128
+font        font.bin
+bgtiles     bgtiles.bin       group=level0
+screen0     screen0.bin       group=level0
+sprites     sprites.bin       bank=5
+music       test_tune.psg    bank=7

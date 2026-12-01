@@ -1,0 +1,8 @@
+tileset.chr: IDENTICAL (after normalising CRLF and \ vs / in header comments)
+assets/palettes.h: DATA IDENTICAL (only the source-path comment differs: gfx/palss0.png vs ../gfx/palss0.png, because this script runs from src/ instead of src/dev/)
+assets/tiledata.h: IDENTICAL (after normalising CRLF and \ vs / in header comments)
+assets/spritedata.h: IDENTICAL (after normalising CRLF and \ vs / in header comments)
+assets/enems0.h: IDENTICAL (after normalising CRLF and \ vs / in header comments)
+assets/compiled_enems.h: IDENTICAL (after normalising CRLF and \ vs / in header comments)
+assets/map0.h: IDENTICAL (after normalising CRLF and \ vs / in header comments)
+assets/mscnes.h: IDENTICAL (after normalising CRLF and \ vs / in header comments)

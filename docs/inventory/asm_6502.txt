@@ -1,0 +1,171 @@
+# Every 6502 inline-asm line in the engine template (src/dev), file:line
+# Total: 161 lines in 4 files
+
+== ./definitions.h (1 lines)
+36:#define SET_FROM_PTR(v,p)		{__asm__("ldy #0");__asm__("lda (%v),y",p);__asm__("sta %v",v);}
+
+== ./engine/enengine.h (64 lines)
+76:				__asm__ ("ldx %v", gpit);
+77:				__asm__ ("ldy %v", gpjt);
+79:				__asm__ ("lda %v,x", en_x);
+80:				__asm__ ("sta %v,y", ep_x);
+82:				__asm__ ("lda %v,x", en_y);
+83:				__asm__ ("sta %v,y", ep_y);
+85:				__asm__ ("lda %v,x", en_mx);
+86:				__asm__ ("sta %v,y", ep_mx);
+88:				__asm__ ("lda %v,x", en_my);
+89:				__asm__ ("sta %v,y", ep_my);
+104:	__asm__ ("ldy %v", gpit);
+106:	__asm__ ("lda %v", _en_t);
+107:	__asm__ ("sta %v, y", en_t);
+109:	__asm__ ("lda %v", _en_s);
+110:	__asm__ ("sta %v, y", en_s);
+112:	__asm__ ("lda %v", _en_x);
+113:	__asm__ ("sta %v, y", en_x);
+115:	__asm__ ("lda %v", _en_y);
+116:	__asm__ ("sta %v, y", en_y);
+118:	__asm__ ("lda %v", _en_x1);
+119:	__asm__ ("sta %v, y", en_x1);
+121:	__asm__ ("lda %v", _en_x2);
+122:	__asm__ ("sta %v, y", en_x2);
+124:	__asm__ ("lda %v", _en_y1);
+125:	__asm__ ("sta %v, y", en_y1);
+127:	__asm__ ("lda %v", _en_y2);
+128:	__asm__ ("sta %v, y", en_y2);
+130:	__asm__ ("lda %v", _en_mx);
+131:	__asm__ ("sta %v, y", en_mx);
+133:	__asm__ ("lda %v", _en_my);
+134:	__asm__ ("sta %v, y", en_my);
+136:	__asm__ ("lda %v", _en_ct);
+137:	__asm__ ("sta %v, y", en_ct);
+139:	__asm__ ("lda %v", _en_facing);
+140:	__asm__ ("sta %v, y", en_facing);
+142:	__asm__ ("lda %v", _en_state);
+143:	__asm__ ("sta %v, y", en_state);
+545:		__asm__ ("ldy %v", gpit);
+547:		__asm__ ("lda %v, y", en_t);
+548:		__asm__ ("sta %v", _en_t);
+550:		__asm__ ("lda %v, y", en_s);
+551:		__asm__ ("sta %v", _en_s);
+553:		__asm__ ("lda %v, y", en_x);
+554:		__asm__ ("sta %v", _en_x);
+556:		__asm__ ("lda %v, y", en_y);
+557:		__asm__ ("sta %v", _en_y);
+559:		__asm__ ("lda %v, y", en_x1);
+560:		__asm__ ("sta %v", _en_x1);
+562:		__asm__ ("lda %v, y", en_x2);
+563:		__asm__ ("sta %v", _en_x2);
+565:		__asm__ ("lda %v, y", en_y1);
+566:		__asm__ ("sta %v", _en_y1);
+568:		__asm__ ("lda %v, y", en_y2);
+569:		__asm__ ("sta %v", _en_y2);
+571:		__asm__ ("lda %v, y", en_mx);
+572:		__asm__ ("sta %v", _en_mx);
+574:		__asm__ ("lda %v, y", en_my);
+575:		__asm__ ("sta %v", _en_my);
+577:		__asm__ ("lda %v, y", en_ct);
+578:		__asm__ ("sta %v", _en_ct);
+580:		__asm__ ("lda %v, y", en_facing);
+581:		__asm__ ("sta %v", _en_facing);
+583:		__asm__ ("lda %v, y", en_state);
+584:		__asm__ ("sta %v", _en_state);
+
+== ./engine/printer.h (87 lines)
+43:		__asm__ ("ldx %v", update_index);
+44:		__asm__ ("lda %v + 1", gp_addr);
+45:		__asm__ ("sta %v, x", update_list);
+46:		__asm__ ("inx");
+47:		__asm__ ("lda %v", gp_addr);
+48:		__asm__ ("sta %v, x", update_list);
+49:		__asm__ ("inx");
+50:		__asm__ ("lda %v", _n);
+51:		__asm__ ("sta %v, x", update_list);
+52:		__asm__ ("inc %v", gp_addr);
+53:		__asm__ ("bne %g", ul_putc_inc16_0);
+54:		__asm__ ("inc %v + 1", gp_addr);
+56:		__asm__ ("inc %v", update_index);
+57:		__asm__ ("inc %v", update_index);
+58:		__asm__ ("inc %v", update_index);
+68:		__asm__ ("lda %v", _n);
+70:	    __asm__ ("ldx #$ff");
+71:	    __asm__ ("sec");
+73:		__asm__ ("inx");
+74:	    __asm__ ("sbc #10");
+75:	    __asm__ ("bcs %g", p_t_loop);
+76:	    __asm__ ("adc #10");
+79:		__asm__ ("sta %v", rda);
+80:		__asm__ ("stx %v", _n);
+91:		__asm__ ("lda %v", _x);
+92:		__asm__ ("lsr a");
+93:		__asm__ ("lsr a");
+94:		__asm__ ("sta %v", rdc);	// rdc = (_x >> 2)
+96:		__asm__ ("lda %v", _y);
+97:		__asm__ ("asl a");
+98:		__asm__ ("and #$f8");		// A = (_y << 1) & 0xf8
+100:		__asm__ ("clc");
+101:		__asm__ ("adc %v", rdc);
+102:		__asm__ ("sta %v", rdc);	// Result
+106:		__asm__ ("tax");
+107:		__asm__ ("lda %v, x", attr_table);
+108:		__asm__ ("sta %v", rda);
+112:		__asm__ ("lda %v", _x);
+113:		__asm__ ("lsr a");
+114:		__asm__ ("and #1");
+115:		__asm__ ("sta %v", rdb);	// rdb = ((_x >> 1) & 1)
+117:		__asm__ ("lda %v", _y);
+118:		__asm__ ("lsr a");
+119:		__asm__ ("and #1");
+120:		__asm__ ("asl a");			// A = (((_y >> 1) & 1) << 1)
+122:		__asm__ ("clc");
+123:		__asm__ ("adc %v", rdb);
+124:		__asm__ ("sta %v", rdb);	// Result
+128:		__asm__ ("lda %v", c_ts_pals);
+129:		__asm__ ("ldx %v + 1", c_ts_pals);
+130:		__asm__ ("ldy %v", _t);
+131:		__asm__ ("sta ptr1");
+132:		__asm__ ("stx ptr1+1");
+133:		__asm__ ("lda (ptr1), y");
+138:		__asm__ ("ldx %v", rdb);	
+139:		__asm__ ("beq %g", upd_attr_table_loop_0_skip);
+142:		__asm__ ("asl a");
+143:		__asm__ ("asl a");
+144:		__asm__ ("dex");
+145:		__asm__ ("bne %g", upd_attr_table_loop_0);
+148:		__asm__ ("sta %v", ast1);	// ast1 = (c_ts_pals [_t] << (rdb << 1));
+150:		__asm__ ("lda %v", rda);
+151:		__asm__ ("ldx %v", rdb);
+152:		__asm__ ("and %v, x", bitmasks);
+155:		__asm__ ("ora %v", ast1);
+156:		__asm__ ("sta %v", rda);	// Result
+160:		__asm__ ("ldx %v", rdc);
+161:		__asm__ ("sta %v, x", attr_table);
+219:	__asm__ ("lda %v", _y);
+220:	__asm__ ("asl a");
+221:	__asm__ ("asl a");
+222:	__asm__ ("asl a");
+223:	__asm__ ("asl a");
+224:	__asm__ ("sta %v", ast1);
+225:	__asm__ ("lda %v", _x);
+226:	__asm__ ("ora %v", ast1);
+227:	__asm__ ("tax");				// X = COORDS (_x, _y)
+229:	__asm__ ("lda %v", _t);
+230:	__asm__ ("sta %v, x", map_buff);
+232:	__asm__ ("lda %v", c_behs);
+233:	__asm__ ("sta ptr1");
+234:	__asm__ ("lda %v + 1", c_behs);
+235:	__asm__ ("sta ptr1 + 1");
+236:	__asm__ ("ldy %v", _t);
+237:	__asm__ ("lda (ptr1), y");		// A = c_behs [_t]
+238:	__asm__ ("sta %v, x", map_attr);
+242:	__asm__ ("asl %v", _x);
+
+== ./engine/tile_chac_chac.h (9 lines)
+11:	__asm__ ("ldy %v", max_chac_chacs);
+13:	__asm__ ("lda %v", rdm);
+14:	__asm__ ("sta %v,y", chac_chacs_yx);
+16:	__asm__ ("lda #0");
+17:	__asm__ ("sta %v,y", chac_chacs_state);
+19:	__asm__ ("lda %v", rdc);
+20:	__asm__ ("sta %v,y", chac_chacs_idlewait);
+22:	__asm__ ("lda %v", rdc);
+23:	__asm__ ("sta %v,y", chac_chacs_ct);

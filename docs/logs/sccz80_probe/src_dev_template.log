@@ -1,0 +1,4 @@
+my/pres.h:35:23: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:36:15: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:40:13: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:44:10: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]

@@ -1,0 +1,6 @@
+# Functions whose generated code changes when sccz80's char+char promotion is fixed (= places where the
+# unpatched compiler computed a char sum in 8 bits before a shift / division / comparison)
+src/dev: 5 functions affected: pr_str, hotspots_paint, player_render, player_move, enems_move
+examples/07_cheril_perils_classic/dev: 6 functions affected: pr_str, hotspots_paint, player_render, player_move, enems_move, game_loop
+examples/08_cheril_the_writer/dev: 10 functions affected: pr_str, textbox_frame, hotspots_paint, interactives_paint, cocos_do, player_render, player_move, enems_move, scr_level, game_loop
+examples/12_espitene/dev: 10 functions affected: pr_str, ring_do, bridge_do, hotspots_paint, cocos_do, player_render, player_move, enems_move, scr_level, game_loop

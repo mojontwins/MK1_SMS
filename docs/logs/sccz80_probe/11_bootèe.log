@@ -1,0 +1,13 @@
+assets/cuts0_rle.h:16: warning: identifier not followed by whitespace in #define
+	included from game.c:52
+assets/ending_rle.h:13: warning: identifier not followed by whitespace in #define
+	included from game.c:53
+engine/enengine.h:913:26: warning: Due to limited range of data type, expression is always false [-Wlimited-range]
+my/pres.h:45:15: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:46:25: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:72:13: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:76:11: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:81:10: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:95:10: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:103:222: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+my/pres.h:127:155: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]

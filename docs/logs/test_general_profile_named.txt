@@ -1,0 +1,13 @@
+function                           calls   inclusive   exclusive frames(incl)
+_ref_cm_three_points                3000     3928815     2760849        65.77
+_cm_three_points                    3000     2214288     1011036        37.07
+_ref_collide_in                     3000     1768047      271899        29.60
+_ref_saturate                       3000     1541265      417481        25.80
+_ref_cm_two_points                  3000     1487986     1334374        24.91
+_ref_collide                        3000      972243      705933        16.28
+_cm_two_points                      3000      953346      478593        15.96
+_ref_add_sign                       3000      791766      386471        13.25
+_saturate                           3000      408841      408841         6.84
+_collide                            3000      369636      369636         6.19
+_add_sign                           3000      307931      307931         5.15
+_collide_in                         3000      282000      282000         4.72

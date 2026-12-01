@@ -1,0 +1,187 @@
+# neslib API usage in src/dev (excluding neslib.h itself)
+## Counts
+     38 sfx_play
+     13 rand8
+     11 oam_meta_spr
+     11 vram_adr
+      9 ppu_waitnmi
+      9 vram_put
+      5 pal_bright
+      5 ppu_off
+      4 oam_spr
+      4 pad_read
+      4 delay
+      4 pal_bg
+      4 music_stop
+      3 memfill
+      3 oam_hide_rest
+      3 vram_write
+      3 music_pause
+      3 scroll
+      3 pal_spr
+      3 ppu_on_all
+      2 pad_poll
+      2 vram_fill
+      2 bank_bg
+      2 music_play
+      2 set_vram_update
+      2 oam_clear
+      1 bank_spr
+      1 ppu_system
+      1 vram_read
+
+## Call sites
+./config.h:327:#define DEATH_COUNT_EXPRESSION			50+(rand8()&63)
+./config.h:379:#define SHOOT_FREQ						(pry+23>=en_y[gpit]&&pry<=en_y[gpit]+23&&((en_facing[gpit]&&en_x[gpit]>prx)||(en_facing[gpit]==0&&en_x[gpit]<prx))&&(rand8()&0x1f)==0)
+./engine/breakable.h:35:		sfx_play (SFX_BREAKH, 1);
+./engine/breakable.h:46:				sfx_play (SFX_BREAKB, 1);
+./engine/cocos.h:57:				sfx_play (SFX_COCO, 2);
+./engine/cocos.h:81:				sfx_play (SFX_COCO, 2);
+./engine/cocos.h:103:		sfx_play (SFX_COCO, 2);
+./engine/cocos.h:110:	sfx_play (SFX_DUMMY1, 2);
+./engine/cocos.h:140:			oam_index = oam_spr (
+./engine/enemmods/enem_chac_chac.h:30:			sfx_play (SFX_STEPON, 1);
+./engine/enemmods/enem_monococo.h:8:	_en_state = (_en_state + 1) & 3; _en_ct = monococo_state_times [_en_state] - (rand8 () & 0x15);
+./engine/enemmods/enem_pezon.h:7:oam_index = oam_meta_spr (
+./engine/enemmods/enem_pezon.h:21:			sfx_play (SFX_FLOAT, 1);
+./engine/enemmods/enem_punchy.h:23:			sfx_play (SFX_HITTER, 1);
+./engine/enemmods/enem_pursuers.h:16:			en_rawv [gpit] = 1 << (rand8 () % 5);
+./engine/enemmods/enem_pursuers.h:19:			_en_ct = 50 + (rand8 () & 31);
+./engine/enemmods/enem_pursuers.h:89:				if ((rand8() & _en_y2) == 1) {
+./engine/enemmods/enem_saw.h:79:oam_index = oam_meta_spr (
+./engine/enengine.h:19:			vram_adr (c_enems);
+./engine/enengine.h:99:		memfill (ep_dead, 0, MAP_SIZE * 3);
+./engine/enengine.h:175:		vram_adr (c_enems + (n_pant << 2) + (n_pant << 3));	
+./engine/enengine.h:409:						_en_state = 0; _en_ct = MONOCOCO_BASE_TIME_HIDDEN - (rand8 () & 0x15);
+./engine/enengine.h:620:					oam_index = oam_meta_spr (
+./engine/enengine.h:929:					sfx_play (SFX_STEPON, 1);
+./engine/enengine.h:982:						sfx_play (SFX_STEPON, 1);
+./engine/enengine.h:1040:						sfx_play (SFX_STEPON, 1);
+./engine/enengine.h:1071:						sfx_play (SFX_ENHIT, 1);
+./engine/enengine.h:1137:			oam_index = oam_meta_spr (
+./engine/frame.h:54:		oam_index = oam_meta_spr (
+./engine/frame.h:60:		oam_index = oam_meta_spr (
+./engine/general.h:70:void pad_read (void) {
+./engine/general.h:74:	pad0 = pad_poll (0);			// Read pads here.
+./engine/general.h:94:			sfx_play (SFX_TRAMPOLINE, 0);
+./engine/general.h:103:			sfx_play (SFX_JUMP, 0);
+./engine/general.h:114:	oam_hide_rest (oam_index);
+./engine/general.h:115:	ppu_waitnmi ();
+./engine/hotspots.h:11:	vram_adr (c_hotspots);
+./engine/hotspots.h:45:	oam_index = oam_meta_spr (
+./engine/interactives.h:9:		oam_index = oam_meta_spr (
+./engine/mapmods/map_renderer_complex.h:104:		vram_adr (c_map [n_pant]);
+./engine/mapmods/map_renderer_complex.h:121:		vram_adr (c_map [n_pant]);
+./engine/mapmods/map_renderer_complex.h:241:	vram_write (attr_table, 0x23c0, 64);
+./engine/mapmods/map_renderer_fast.h:148:	vram_write (attr_table, 0x23c0, 64);
+./engine/player.h:96:		oam_index = oam_meta_spr (
+./engine/player.h:112:		ppu_waitnmi ();
+./engine/player.h:115:		sfx_play (SFX_PHIT, 0);
+./engine/player.h:132:			music_pause (1);
+./engine/player.h:133:			delay (60);
+./engine/player.h:143:				music_pause (0);
+./engine/player.h:229:		if (rda != pfloating) sfx_play (SFX_FLOAT, 0);
+./engine/player.h:240:				if (QTILE (cx1, cy1 + 1) == SPRING_TILE && QTILE (cx1, cy1) != SPRING_SPIKE_TILE) { _x = cx1; _y = cy1; map_set (); sfx_play (SFX_SPRING, 1);}
+./engine/player.h:241:				if (QTILE (cx2, cy1 + 1) == SPRING_TILE && QTILE (cx2, cy1) != SPRING_SPIKE_TILE) { _x = cx2; _y = cy1; map_set (); sfx_play (SFX_SPRING, 1);}
+./engine/player.h:618:				if (!pspin) sfx_play (SFX_DUMMY2, 0);
+./engine/player.h:831:			sfx_play (SFX_RING, 2);
+./engine/player.h:883:				if (ppossee && ppunching == 0) { ppunching = 16; phitteract = 1; sfx_play (SFX_HITTER, 0); }
+./engine/player.h:887:				if (!ppossee && pkicking == 0) { pkicking = 16; phitteract = 1; sfx_play (SFX_HITTER, 0); }
+./engine/playermods/bullets.h:85:	sfx_play (SFX_BULLET, 2);
+./engine/playermods/bullets.h:91:	sfx_play (SFX_DUMMY1, 2);
+./engine/playermods/bullets.h:103:			oam_index = oam_spr (
+./engine/playermods/process_tile.h:28:				sfx_play (SFX_TILE, 1);
+./engine/playermods/process_tile.h:61:			sfx_play (SFX_TILE, 1);
+./engine/printer.h:10:		pal_bright (fader);
+./engine/printer.h:11:		delay (fade_delay);
+./engine/printer.h:18:		pal_bright (fader);
+./engine/printer.h:19:		delay (fade_delay);
+./engine/printer.h:25:	memfill (update_list, 0, UPDATE_LIST_SIZE*3);
+./engine/printer.h:30:	vram_adr(0x2000); vram_fill(0x00,0x400);
+./engine/printer.h:171:	vram_adr (gp_addr++);
+./engine/printer.h:173:	vram_put (*gp_tmap++);
+./engine/printer.h:174:	vram_put (*gp_tmap++);
+./engine/printer.h:176:	SET_FROM_PTR (_z, gp_tmap); ++ gp_tmap; vram_put (_z);
+./engine/printer.h:177:	SET_FROM_PTR (_z, gp_tmap); ++ gp_tmap; vram_put (_z);
+./engine/printer.h:179:	vram_adr (gp_addr++);
+./engine/printer.h:181:	vram_put (*gp_tmap++);
+./engine/printer.h:182:	vram_put (*gp_tmap);	
+./engine/printer.h:184:	SET_FROM_PTR (_z, gp_tmap); ++ gp_tmap; vram_put (_z);
+./engine/printer.h:185:	SET_FROM_PTR (_z, gp_tmap);             vram_put (_z);
+./engine/printer.h:259:	vram_adr (((_y << 5) | _x) + 0x2000);
+./engine/printer.h:262:			++ _y; vram_adr (((_y << 5) | _x) + 0x2000);
+./engine/printer.h:264:		else vram_put (gpit - 32); 
+./engine/printer.h:271:		ppu_waitnmi (); clear_update_list ();
+./engine/printer.h:274:		ppu_waitnmi (); clear_update_list ();
+./engine/printer.h:293:	ppu_waitnmi ();
+./engine/shines.h:15:			oam_index = oam_spr (
+./engine/shines.h:18:				SHINES_BASE_PATTERN + (rand8() & 1), 
+./engine/shines.h:24:		gpit = rand8 () & (SHINES_MAX - 1);
+./engine/shines.h:28:			shine_active_y = (rda & 0xf0) + (rand8 () & 7) + SPRITE_ADJUST + 16;
+./engine/shines.h:29:			shine_active_x = ((rda & 0x0f) << 4) + (rand8 () & 7);
+./engine/textbox.h:28:		++ rdct; if (rdct == 4) { ppu_waitnmi (); rdct = 0; }
+./engine/textbox.h:48:		if (rda) { ppu_waitnmi (); ++ rdy; }
+./engine/textbox.h:60:		oam_meta_spr (
+./engine/textbox.h:69:		ppu_waitnmi ();
+./engine/textbox.h:70:		pad_read (); if (pad_this_frame & (PAD_A|PAD_B)) break;
+./engine/textbox.h:73:	if (rdd) oam_hide_rest (256-32);
+./engine/tile_chac_chac.h:47:		if (rdm == CHAC_CHAC_BOUM_STATE) { shaker_ct = 8; sfx_play (SFX_STEPON, 1); }
+./game.c:108:	bank_spr (1);
+./game.c:109:	bank_bg (0);
+./game.c:111:	ppu_off ();
+./game.c:113:	ntsc = ppu_system ();
+./game.c:128:			scroll (0, SCROLL_Y);
+./mainloop.h:13:	pal_bg (c_pal_bg);
+./mainloop.h:14:	pal_spr (c_pal_fg);
+./mainloop.h:24:		memfill (lkact, 1, c_max_bolts);
+./mainloop.h:100:		vram_adr (MAP_CLEAR_LIST_ADDRESS);
+./mainloop.h:101:		vram_fill (0, MAP_SIZE*24);
+./mainloop.h:117:		ppu_off ();
+./mainloop.h:121:			vram_write (tile_got, MAP_CLEAR_LIST_ADDRESS + (rda << 1) + rda, 24);
+./mainloop.h:125:		ppu_off ();
+./mainloop.h:165:		vram_read (tile_got, MAP_CLEAR_LIST_ADDRESS + (rda << 1) + rda, 24);
+./mainloop.h:206:	ppu_on_all ();
+./mainloop.h:249:	oam_hide_rest (oam_index);
+./mainloop.h:251:	ppu_waitnmi ();
+./mainloop.h:259:		music_play (l_music [level]);
+./mainloop.h:261:		music_play (MUSIC_INGAME);
+./mainloop.h:265:	set_vram_update (UPDATE_LIST_SIZE, update_list);
+./mainloop.h:271:	pal_bright (0);
+./mainloop.h:272:	ppu_on_all ();
+./mainloop.h:349:		pad_read ();
+./mainloop.h:431:				update_cycle (); music_stop (); break;
+./mainloop.h:487:	music_stop ();
+./mainloop.h:489:	set_vram_update (0, 0);
+./mainloop.h:490:	ppu_off ();
+./mainloop.h:491:	oam_clear ();
+./mainloop/hotspots.h:16:							pal_bg (RESONATOR_CHANGE_BG_PAL);
+./mainloop/hotspots.h:20:							pal_spr (RESONATOR_CHANGE_SPR_PAL);
+./mainloop/hotspots.h:23:						sfx_play (SFX_BREAKH, 1);
+./mainloop/hotspots.h:58:							sfx_play (SFX_TILE, 1);
+./mainloop/hotspots.h:74:							sfx_play (SFX_OBJECT, 1);
+./mainloop/hotspots.h:103:								sfx_play (SFX_USE, 1);
+./mainloop/hotspots.h:193:						sfx_play (rda, 1);
+./mainloop/interactives.h:56:					sfx_play (SFX_OBJECT, 1);
+./mainloop/no.h:7:	oam_index = oam_meta_spr (
+./mainloop/pause.h:7:	pal_bright (4 - paused);
+./mainloop/pause.h:8:	music_pause (paused);
+./mainloop/resonators.h:9:		oam_index = oam_spr (
+./mainloop/resonators.h:22:			if (res_ct <= 5) sfx_play (SFX_COUNT, 2);
+./mainloop/resonators.h:25:			sfx_play (SFX_SPRING ,2); 
+./mainloop/resonators.h:28:				pal_bg (c_pal_bg);
+./mainloop/resonators.h:32:				pal_spr (c_pal_fg);
+./mainloop/scripting.h:12:		sfx_play (fire_script_success ? SFX_OBJECT : SFX_SPRING, 1);
+./mainloop/shaker.h:8:	scroll (254 + (rand8 () & 3), SCROLL_Y - 2 + (rand8 () & 3));
+./mainloop/shaker.h:9:	if (shaker_ct == 0) scroll (0, SCROLL_Y);
+./mainloop/timer.h:12:			if (timer < TIMER_SOUND) sfx_play (SFX_COUNT, 2);
+./mainloop/win_level_condition.h:23:		music_stop ();
+./mainloop/win_level_condition.h:24:		delay (50);
+./my/pres.h:7:	pal_bright (0);
+./my/pres.h:8:	ppu_on_all ();
+./my/pres.h:9:	while (pad_poll (0));
+./my/pres.h:15:	music_stop ();
+./my/pres.h:17:	oam_clear ();
+./my/pres.h:18:	ppu_off ();
+./my/pres.h:23:	pal_bg (p);
+./my/pres.h:27:		pad_read ();
+./my/pres.h:31:	bank_bg (0);

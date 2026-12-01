@@ -1,0 +1,29 @@
+function                           asm lines l_* calls  per-frame?  top helpers
+player_move                              914        21  player (1x)                  l_gtx8, l_asr_hl_by_ex6, l_lnegx4, l_negx2
+enems_move                              1441        20  enemies (1x, loops 3)        l_gcharx8, l_gtx4, l_eqx4, l_gintx2
+add_sign                                  19         3  math helper                  l_gint4spx2, l_negx1
+draw_scr                                 257         2  screen change only           l_multx1, l_eqx1
+collide                                   62         2  collision (per enemy)        l_ugex2
+prepare_scr                               76         1  screen change only           l_gintx1
+bullets_move                             429         0  bullets (1x, loops MAX_BULLETS) 
+process_tile                             149        26                               l_gint8spx12, l_sxtx6, l_gint4spx4, l_gtx2
+collide_in                                32        12                               l_gintspspx4, l_gint6spx2, l_gex2, l_lex2
+run_script                               895        11                               l_asr_hl_by_ex4, l_nex2, l_ugex2, l_lnegx2
+main                                     551         7                               l_nex5, l_ugex2
+attr                                      44         6                               l_gcharx3, l_gtx2, l_gcharspspx1
+fade_out                                  27         4                               l_gcharx3, l_gtx1
+enems_load                               242         4                               l_gcharx2, l_multx1, l_sxtx1
+fade_in                                   26         3                               l_gcharx3
+draw_tile                                182         3                               l_andx1, l_aslx1, l_orx1
+update_list_tile                         368         3                               l_andx1, l_aslx1, l_orx1
+p_t                                      123         2                               l_div_ux2
+qtile                                     18         2                               l_gcharspspx1, l_gcharx1
+clear_cerrojo                             42         2                               l_eqx2
+run_fire_script                           12         1                               l_gintx1
+clear_update_list                         19         0                               
+cls                                       28         0                               
+pr_str                                    51         0                               
+un_rle_screen                            150         0                               
+map_set                                   87         0                               
+bolts_load                                42         0                               
+process_breakable                         59         0                               

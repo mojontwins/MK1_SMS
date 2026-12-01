@@ -1,0 +1,29 @@
+function                           asm lines l_* calls  per-frame?  top helpers
+enems_move                              2284       104  enemies (1x, loops 3)        l_gcharx30, l_gtx17, l_negx13, l_asr_hl_by_ex9
+player_move                             1107        30  player (1x)                  l_gtx11, l_negx6, l_sxtx4, l_lnegx3
+saturate                                  33        11  math helper (player)         l_gint4spx5, l_gintspspx2, l_negx2, l_gtx1
+cocos_do                                 183        10  cocos (loops MAX_COCOS)      l_gintx4, l_pintx2, l_asr_hl_by_ex2, l_ugex2
+game_loop                               1062        10  main loop body (inlined mainloop/*.h) l_gtx4, l_nex1, l_lnegx1, l_lex1
+draw_scr                                 644         6  screen change only           l_nex3, l_gintx1, l_orx1, l_andx1
+enems_update_unsigned_char_arrays         33         4  enemies (per enemy)          l_pintx4
+prepare_scr                              265         4  screen change only           l_asr_hl_by_ex2, l_andx1, l_nex1
+add_sign                                  19         3  math helper                  l_gint4spx2, l_negx1
+flickscreen_do_horizontal                 33         3  frame (1x)                   l_gcharx2, l_gtx1
+flickscreen_do_vertical                   68         3  frame (1x)                   l_gtx2, l_ugex1
+cm_two_points                             64         2  collision (4-9x per actor)   l_orx2
+collide                                   47         2  collision (per enemy)        l_ugex2
+hud_update                                37         2  hud (1x)                     l_nex2
+pad_read                                  21         1  frame (1x)                   l_andx1
+hotspots_paint                            30         1  hotspots (1x)                l_gintx1
+player_render                             34         1  player (1x)                  l_gintx1
+update_cycle                              11         0  frame (1x)                   
+breakable_do_anim                         55         0  breakables                   
+cocos_shoot_aimed                        149        18                               l_pintx4, l_gintx4, l_multx2, l_div_ux2
+enems_load                               434        16                               l_sxtx6, l_gcharx4, l_eqx2, l_negx2
+ring_do                                  300        14                               l_asr_hl_by_ex6, l_gtx4, l_negx2, l_orx1
+collide_in                                32        12                               l_gintspspx4, l_gint6spx2, l_gex2, l_lex2
+game_init                                243         9                               l_gintx9
+do_extern_action                         180         7                               l_pintx3, l_gcharx2, l_eqx1, l_negx1
+cocos_shoot_linear                        87         6                               l_pintx4, l_gintx2
+fade_out                                  26         4                               l_gcharx3, l_gtx1
+fade_in                                   26         3                               l_gcharx3

@@ -1,0 +1,18 @@
+--- a/src/sccz80/plunge.c	2026-10-31 14:13:47.189180596 +0100
++++ b/src/sccz80/plunge.c	2026-10-31 14:13:47.204111577 +0100
+@@ -1157,5 +1157,15 @@
+         errorfmt("%s", 1, utstring_body(str));
+         utstring_free(str);
+     }
++    /* C integer promotion: char +/- char (or char +/- a constant that fits a
++       char) is an int, not a char. Keeping it KIND_CHAR made later >>, / and
++       comparisons with constants work on the low byte only, e.g.
++       (unsigned char) 251 + 15 >> 4 gave 0 instead of 16. zadd/zsub already
++       produce a 16-bit result in HL, so only the type needs fixing. */
++    if ( (oper == zadd || oper == zsub) && lval->ptr_type == KIND_NONE && lval2->ptr_type == KIND_NONE
++         && lval->val_type == KIND_CHAR && lval->is_const == 0 ) {
++        lval->val_type = KIND_INT;
++        lval->ltype = type_int;
++    }
+     result(lval, lval2);
+ }

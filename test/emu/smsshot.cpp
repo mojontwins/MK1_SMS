@@ -1,0 +1,50 @@
+// smsshot: headless Gearsystem harness. Runs a ROM for N frames, optionally
+// pressing keys on given frames, and writes PPM screenshots + a RAM dump.
+// usage: smsshot rom.sms frames out_prefix [shot_frame ...] [--hold key@from-to ...]
+#include "gearsystem.h"
+#include "Profiler.h"
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <vector>
+#include <string>
+struct Hold { GS_Keys k; int a, b; bool pause; };
+static GS_Keys keyOf(const char* s){
+  if(!strcmp(s,"up"))return Key_Up; if(!strcmp(s,"down"))return Key_Down; if(!strcmp(s,"left"))return Key_Left;
+  if(!strcmp(s,"right"))return Key_Right; if(!strcmp(s,"1"))return Key_1; if(!strcmp(s,"2"))return Key_2; return Key_Start; }
+int main(int argc,char**argv){
+  if(argc<4){fprintf(stderr,"usage\n");return 1;}
+  GearsystemCore* core=new GearsystemCore(); core->Init(GS_PIXEL_RGBA8888);
+  if(!core->LoadROM(argv[1])){fprintf(stderr,"load failed\n");return 1;}
+  int frames=atoi(argv[2]); std::string pre=argv[3];
+  std::vector<int> shots; std::vector<Hold> holds; int profFrom=-1, profTo=-1; std::string profOut;
+  for(int i=4;i<argc;i++){ if(!strcmp(argv[i],"--profile")&&i+2<argc){ sscanf(argv[++i],"%d-%d",&profFrom,&profTo); profOut=argv[++i]; continue; }
+    if(!strcmp(argv[i],"--hold")&&i+1<argc){ char k[16]; int a,b; sscanf(argv[++i],"%15[^@]@%d-%d",k,&a,&b);
+      holds.push_back({keyOf(k),a,b,!strcmp(k,"pause")}); } else shots.push_back(atoi(argv[i])); }
+  std::vector<u8> fb(GS_RESOLUTION_MAX_WIDTH_WITH_OVERSCAN*GS_RESOLUTION_MAX_HEIGHT_WITH_OVERSCAN*4);
+  static s16 snd[GS_AUDIO_BUFFER_SIZE]; int sc=0; long long audioEnergy=0;
+  for(int f=1;f<=frames;f++){
+    for(auto&h:holds){ if(f==h.a){ if(h.pause) core->KeyPressed(Joypad_1,Key_Start); else core->KeyPressed(Joypad_1,h.k);} 
+                       if(f==h.b+1){ if(h.pause) core->KeyReleased(Joypad_1,Key_Start); else core->KeyReleased(Joypad_1,h.k);} }
+    if(f==profFrom){ core->GetProfiler()->Reset(); core->GetProfiler()->Enable(true); }
+    core->RunToVBlank(fb.data(),snd,&sc);
+    if(f==profTo){ Profiler* pr=core->GetProfiler(); pr->Sync(); FILE*o=fopen(profOut.c_str(),"w");
+      std::vector<const GS_Profiler_Function*> v; for(u32 i=0;i<pr->GetFunctionCount();i++) v.push_back(&pr->GetFunctions()[i]);
+      std::sort(v.begin(),v.end(),[](auto a,auto b){return a->inclusive_cycles>b->inclusive_cycles;});
+      fprintf(o,"# frames %d-%d, total cycles %llu (%.1f frames @ 59736 cycles/frame NTSC)\n# addr bank calls inclusive exclusive min max\n",
+        profFrom,profTo,(unsigned long long)pr->GetTotalCycles(),pr->GetTotalCycles()/59736.0);
+      for(auto fn:v) fprintf(o,"%04X %u %u %llu %llu %u %u\n",fn->address,fn->bank,fn->calls,(unsigned long long)fn->inclusive_cycles,(unsigned long long)fn->exclusive_cycles,fn->min_cycles,fn->max_cycles);
+      fclose(o); pr->Enable(false); printf("profile %s\n",profOut.c_str()); }
+    for(int i=0;i<sc;i++) audioEnergy+= (long long)snd[i]*snd[i]/1024;
+    for(int s:shots) if(s==f){ GS_RuntimeInfo ri; core->GetRuntimeInfo(ri);
+      char fn[512]; snprintf(fn,sizeof fn,"%s_f%04d.ppm",pre.c_str(),f); FILE*o=fopen(fn,"wb");
+      fprintf(o,"P6\n%d %d\n255\n",ri.screen_width,ri.screen_height); for(int p=0;p<ri.screen_width*ri.screen_height;p++) fwrite(&fb[p*4],1,3,o); fclose(o);
+      printf("shot %s (%dx%d)\n",fn,ri.screen_width,ri.screen_height); }
+  }
+  // dump work RAM C000-DFFF
+  std::string rf=pre+"_ram.bin"; FILE*r=fopen(rf.c_str(),"wb");
+  for(int a=0xC000;a<0xE000;a++){ u8 v=core->GetMemory()->Retrieve(a); fwrite(&v,1,1,r);} fclose(r);
+  printf("audio_energy %lld\n",audioEnergy);
+  return 0; }
+bool g_mcp_stdio_mode = false;

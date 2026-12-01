@@ -1,0 +1,16 @@
+ram/zp.h:75: warning: trailing garbage in #ifdef
+	included from game.c:67
+engine/printer.h:305:9: warning: Converting type: unsigned char * c_pal_bg to const char * data [-Wincompatible-pointer-types]
+engine/printer.h:306:9: warning: Converting type: unsigned char * c_pal_fg to const char * data [-Wincompatible-pointer-types]
+engine/printer.h:384:9: warning: Converting type: unsigned char * c_pal_bg to const char * data [-Wincompatible-pointer-types]
+engine/pres.h:15:13: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+engine/pres.h:33:26: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+engine/pres.h:34:27: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+engine/pres.h:35:15: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+engine/pres.h:36:27: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+engine/pres.h:166:21: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+engine/pres.h:167:35: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+engine/pres.h:168:35: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+engine/pres.h:169:29: warning: Converting type: char *  to unsigned char * s [-Wincompatible-pointer-types]
+game.c:218:9: warning: Converting type: unsigned char * c_pal_bg to const char * data [-Wincompatible-pointer-types]
+game.c:219:9: warning: Converting type: unsigned char * c_pal_fg to const char * data [-Wincompatible-pointer-types]

@@ -1,0 +1,12 @@
+01_sgt_helmet_training_day: rc=0 errors=0 warnings=21 asm_lines=15202
+02_jet_paco: rc=0 errors=0 warnings=20 asm_lines=20078
+03_cheril_of_the_bosque_v1: rc=0 errors=0 warnings=10 asm_lines=11425
+04_d'veel'ng: rc=0 errors=0 warnings=16 asm_lines=16637
+05_cheril_the_goddess_v1: rc=0 errors=0 warnings=15 asm_lines=22143
+06_lala_prologue: rc=0 errors=0 warnings=11 asm_lines=10459
+07_cheril_perils_classic: rc=0 errors=0 warnings=8 asm_lines=17574
+08_cheril_the_writer: rc=0 errors=0 warnings=5 asm_lines=17670
+09_cadàveriön: rc=0 errors=0 warnings=8 asm_lines=11524
+10_che_man: rc=0 errors=0 warnings=17 asm_lines=14131
+11_bootèe: rc=0 errors=0 warnings=11 asm_lines=16754
+12_espitene: rc=0 errors=0 warnings=10 asm_lines=18572

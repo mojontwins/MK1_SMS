@@ -1,0 +1,13 @@
+general_sms.asm vs AGNES C (engine/general.h), compiled with PATCHED sccz80, random inputs on the emulated SMS
+test_done=AA cases per function = 3000
+cm_two_points    mismatches: 0
+cm_three_points  mismatches: 0
+collide          mismatches: 0
+collide_in       mismatches: 0
+saturate         mismatches: 0
+add_sign         mismatches: 0
+
+With the UNPATCHED sccz80 (z88dk 4f6eec2) the same test reported:
+cm_two_points 0, cm_three_points 202, collide 0, collide_in 0, saturate 0, add_sign 0
+-> all 202 were the C reference being wrong: sccz80 computed cy3 = (pry + 15) >> 4
+   in 8 bits (pry >= 241 gave 0..0 instead of 16). See FINDINGS, sccz80 promotion bug.

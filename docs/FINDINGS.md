@@ -1,0 +1,645 @@
+# AGNES → Sega Master System: detailed findings
+
+Study date: 2026-10-31 (two rounds; Part 2 at the end covers the 128 KB cartridge, librarian, crt0 and Z80 hot paths).
+
+**Sources examined:**
+
+| Source | Revision |
+|---|---|
+| MK1_NES (AGNES) | `mojontwins/MK1_NES` @ `ec3fbcc` (2019-02-20) |
+| z88dk | `z88dk/z88dk` @ `4f6eec2` (2026-10-31, nightly source) |
+| FreeBASIC | 1.10.1 linux-x86_64 (the archive you attached) |
+| Gearsystem | `drhelius/Gearsystem` (emulator core, used headless for testing) |
+
+The plan document (claude.ai doc "AGNES → Sega Master System port plan") has the strategy. This file gives the evidence behind it. Section 7 lists what the hands-on tests changed in that plan.
+
+Every number below was measured or grepped, not estimated, unless it says otherwise. The raw outputs are in `inventory/`, `logs/` and `phase0_probe/shots/`.
+
+---
+
+## 0. Headline results
+
+1. **The native z88dk toolchain works for SMS today, and it was verified end to end.**
+   - z88dk was built from source: sccz80, z80asm, appmake and the `+sms` libraries, with no SDCC anywhere.
+   - A 48 KB test ROM (`phase0_probe/`) was built with `zcc +sms` using only `z88dk-sccz80`, `z88dk-z80asm`, `z88dk-copt`, `z88dk-ucpp`, `z88dk-zpragma` and `z88dk-appmake`. The build log is checked automatically.
+   - The ROM was run in an emulator and exercises:
+     - an AGNES-style update list
+     - a 2-digit printer
+     - a metatile renderer with H/V-flipped tiles
+     - runtime `map_set`
+     - metasprites from a separate sprite pattern bank
+     - **assets in ROM bank 2 via sccz80's `#pragma bank 2`**
+     - PSGlib music from the vblank ISR
+     - the console Pause button (NMI)
+2. **All of AGNES's C compiles under sccz80, with 4 mechanical edits.** That covers the `src/dev` template and all 12 examples (0 errors each). Only harmless pointer-sign warnings remain.
+   - The edits: remove the cc65 ZEROPAGE pragmas, remove `#pragma zpsym`, drop `__fastcall__`, and neutralise the 6502 inline asm.
+   - The resulting objects leave exactly **32 functions** unresolved. That list *is* the HAL the port has to write (§3.4).
+3. **The FreeBASIC tool chain runs natively on Linux and produces output identical to the Windows build.**
+   - 12 of 14 tools build. The other 2 need a GUI library that isn't in the repo.
+   - Running the template's asset pipeline on Linux reproduces the committed `tileset.chr`, `tiledata.h`, `spritedata.h`, `enems0.h`, `compiled_enems.h`, `map0.h`, `mscnes.h` and `palettes.h` **byte for byte**, apart from path strings in comments.
+4. **sccz80 code size fits.** The largest example (12 Espitene) compiles to 19.5 KB code + 7.2 KB const data, which fits the fixed 32 KB area. Engine RAM is 0.8–1.4 KB out of the SMS's 8 KB.
+5. **sccz80 speed: workable, but hot paths must be assembly.**
+   - Measured in C, the metasprite writer costs ~720 cycles per hardware sprite, and the 2-digit printer ~2,400 cycles per call (`/10` division alone is ~890).
+   - neslib does these in 6502 asm today, so the HAL will too (§5.4).
+6. **A z88dk library inefficiency was found and worked around.** The classic `clear_vram` writes VRAM 4× over: 65,344 bytes instead of 16,384, about 45 frames at boot. Overriding it in the HAL cut the probe's time-to-first-picture from ~62 frames to ~20 (§5.3). This is worth reporting upstream.
+
+---
+
+## 1. The AGNES codebase (MK1_NES)
+
+### 1.1 Layout and size
+
+- `src/dev` is the engine *template*. Every `examples/NN/dev` is a full copy of the engine, tuned per game. How far each has diverged from the template (`inventory/examples_divergence.txt`, counted per file) runs from 10 files (09 Cadàveriön) to 110 files (02 Jet Paco): 01–06 are older engine generations (94–110 files differ), 07–12 are close to the template (10–50).
+  - So "port the engine" really means: port the template, then re-apply each game's changes. 07, 09, 10 and 11 are the cheapest to re-sync.
+- The template is **8,221 lines of C** across 88 files, including `engine/enemmods`, `engine/mapmods` and `engine/playermods` (1,786 lines). See `inventory/source_sizes.txt`.
+- **The 6502 runtime to replace** is `neslib.s` (998 lines, Shiru's neslib + AGNES additions) plus `crt0.s` (265 lines), plus FamiTone2 (`famitone2.s`) and the music/SFX data in `.s` files.
+
+### 1.2 6502 inline assembly: 161 lines, 4 files, 9 sites
+
+Full list in `inventory/asm_6502.txt`.
+
+| File | Function | Lines | What it does | C equivalent available? |
+|---|---|---|---|---|
+| `definitions.h` | `SET_FROM_PTR(v,p)` macro | 1 | `v = *p` (cc65 generated worse code) | trivial: `v = *p;` |
+| `engine/printer.h` | `ul_putc` | 15 | append (MSB, LSB, value) to update list, `gp_addr++` | yes, in comment |
+| `engine/printer.h` | `p_t` | 9 | 0–99 → two digits (Bregalad's subtract-10 loop) | write it; on Z80 use the same subtract loop in asm, **not** `/10` (§5.4) |
+| `engine/printer.h` | `upd_attr_table` | 44 | NES attribute-table maintenance | **deleted on SMS**: palette bits live in each name-table word |
+| `engine/printer.h` | `map_set` | 19 | `map_buff`/`map_attr` update + `update_list_tile` | yes, in comment |
+| `engine/enengine.h` | persistence copy (top of file) | 10 | `ep_* [gpjt] = en_* [gpit]` | trivial loops |
+| `engine/enengine.h` | `enems_update_unsigned_char_arrays` | 27 | write back `_en_*` temporaries into arrays | trivial |
+| `engine/enengine.h` | `enems_move` (load part) | 27 | load arrays into `_en_*` temporaries | trivial |
+| `engine/tile_chac_chac.h` | `chac_chacs_add` | 9 | 4 array stores | trivial |
+
+The "temporaries" pattern (`_en_x = en_x [gpit]`, then work on scalars, then write back) was designed for cc65. It is also the right pattern for sccz80, because scalar globals are `ld a,(nn)` while indexed arrays cost an index computation. Keep it.
+
+### 1.3 neslib API surface
+
+Full call sites in `inventory/neslib_calls.txt`.
+
+**Counts in the template** (call sites, excluding the prototypes in `neslib.h`; the round-1 figures counted those too, so each was 1 higher):
+
+- `sfx_play` 38, `rand8` 13, `oam_meta_spr` 11, `vram_adr` 11, `ppu_waitnmi` 9, `vram_put` 9
+- `pal_bright` 5, `ppu_off` 5, `oam_spr` 4, `pad_read` 4, `delay` 4, `pal_bg` 4, `music_stop` 4
+- `memfill`, `oam_hide_rest`, `vram_write`, `music_pause`, `scroll`, `pal_spr`, `ppu_on_all`: 3 each
+- `pad_poll`, `vram_fill`, `bank_bg`, `music_play`, `set_vram_update`, `oam_clear`: 2 each
+- `bank_spr`, `ppu_system`: 1 each
+
+**Unresolved after compiling *all* projects with sccz80** (`logs/sccz80_probe/HAL_API_UNION.txt`; the number is how many of the 13 projects need it):
+
+- **Needed by all 13:** `vram_write vram_put vram_fill vram_adr sfx_play set_vram_update scroll ppu_waitnmi ppu_on_all ppu_off pal_spr pal_bright pal_bg pad_poll oam_meta_spr oam_clear music_stop music_play music_pause delay bank_spr bank_bg`
+- **Needed by some:** `rand8`(11) `oam_spr`(9) `oam_hide_rest`(9) `unrle_vram`(7) `ppu_system`(7) `memfill`(7) `set_rand`(6) `bankswitch`(5) `pal_col`(3) `vram_read`(2) `split`(1) `ppu_mask`(1)
+- **Data symbols:** songs (`m_title`, `m_ingame`, `m_gover`, `m_cuts`, …) and, in 01 Sgt. Helmet, `e_scripts`/`f_scripts` from asm files.
+
+### 1.4 NES-only constructs
+
+Grep counts in the template; full list in `inventory/nes_isms.txt`.
+
+| Construct | Hits | SMS decision |
+|---|---|---|
+| `SCROLL_Y` / `SPRITE_ADJUST` / `TOP_ADJUST` | 30 | SMS branch in `autodefs.h`: TOP_ADJUST 0, SCROLL_Y 0, sprite Y −1 |
+| `VRAM_READ` (`*(0x2007)`) | 25 | Used by "data in CHR-ROM" modes (below) and persistence. On SMS, read data from a mapped ROM bank instead |
+| `attr_table` / `upd_attr_table` | 14 / 7 | Deleted |
+| literal `0x2000` (name table) | 11 | `NT_ADR(x,y)` macro = `0x3800 + ((y<<5)+x)*2` (proven in the probe) |
+| `GAME_AREA_*` | 8 | Single layout on SMS |
+| `ptr1` (cc65 zero-page pointer, inside asm) | 6 | Disappears with the asm |
+| `ppu_system` / `ntsc` | 5 | VDP line count, or region from the TV-type check |
+| `MAP_CLEAR_LIST_ADDRESS` (+`0x2c40`) | 4 (+1) | RAM array (SMS has 8 KB) |
+| `0x23c0` (attribute table address) | 3 | Deleted |
+| `bank_bg` / `bank_spr` | 3 | No-op, or VRAM tileset upload |
+| `ZEROPAGE` / `zpsym` | 3 | Removed (the probe proves sccz80 needs nothing in their place) |
+| `PAD_SELECT` / `PAD_START` | 3 | Start = Pause NMI latch, Select = configurable combo |
+| `split` | 1 | Line interrupt or drop |
+| plain `char` declarations | **0** | Good news: the engine always writes `unsigned char`/`signed char`. The probe shows sccz80's plain `char` **is signed** ("C S" on screen), so this matters for any new code |
+
+**Data in CHR-ROM.** `ENEMS_IN_CHRROM`, `MAP_FORMAT_RLE53_CHRROM` and `MAP_FORMAT_RLE44_CHRROM` are enabled in 08 Cheril the Writer and 12 Espitene. They store maps and enemies *in CHR-ROM* and read them through the PPU (`bankswitch` + `vram_adr` + `VRAM_READ` with a dummy read).
+
+On SMS the same data simply goes into a 16 KB ROM bank. The readers become pointer reads after `MAPPER_SLOT2 = bank` (the probe does exactly this), and the `rle*mapchrrom` tools emit a banked C/asm array instead of a CHR blob. The `#ifdef`s are already there, so this is a clean substitution.
+
+### 1.5 HUD
+
+The full grep is in `inventory/hud.txt`.
+
+- `hud_update()` in `engine/frame.h` redraws a counter only when it changes (`o* != p*`). It prints with `p_t()` at `*_X/*_Y` char coordinates through the update list.
+- The only sprite in the HUD is the inventory metasprite (`HS_INV_X/Y`).
+- Game-specific additions go through `my/extra_hud_update.h` and `my/game_frame.h`.
+
+This is already the isolation you described. On SMS the `p_t()` calls can either:
+
+- target BG cells (224-line mode or a HUD inside the play area), or
+- be redirected to a sprite printer that writes reserved SAT slots: same change-detection logic, different sink.
+
+### 1.6 RAM
+
+Measured from the sccz80 objects (`logs/sccz80_probe/OBJECT_SIZES.txt`, `bss_compiler`):
+
+- the template uses 791 bytes
+- examples range from 798 (02 Jet Paco) to 1,357 bytes (08 Cheril the Writer)
+
+The SMS has 8,177 bytes free after the crt (appmake's notice). Room is ample for the SAT shadow (192 B), a 4-byte-record update list, map persistence in RAM, and the stack.
+
+---
+
+## 2. FreeBASIC conversion tools on Linux
+
+### 2.1 What happened, step by step
+
+1. **`fbc` does not start on a current distro.** The error is `error while loading shared libraries: libtinfo.so.5`.
+   - The prebuilt 1.10.1 Linux binary was linked against ncurses 5. It needs only `tgetflag`, `tgetent`, `tputs`, `tgoto`, `tgetstr` and the globals `UP`, `BC`, `PC`, `ospeed`, versioned `NCURSES_TINFO_5.0.19991023`.
+   - Symlinking `libtinfo.so.6` fails the version check.
+   - **Fix:** a 20-line shim (`shim/`) that exports those symbols under the old version tag and forwards to `libtinfo.so.6`. Alternatively, install `libtinfo5` if your distro still has it.
+2. **fbgfx programs fail to link** (`-lXpm -lXrandr -lgpm` not found) when the `-dev` packages are absent. The runtime `.so.N` files exist, so `shim/build_shim.sh` symlinks unversioned names into the shim directory, which is passed with `fbc -p`.
+3. **Some tools need extra modules on the command line.**
+   - `pencompiler`, `mscmk1`, `binpaster`, `rle53mapchrrom` and `rle44mapchrrom` fail with `undefined reference to PARSETOKENIZESTRING`. They need `mtparser.bas` too. The Windows `.bat` files presumably passed it.
+   - The module list per tool is encoded in `scripts/build_fb_tools_linux.sh`.
+4. **`mkts` builds but every PNG load fails at runtime** with `png_create_read_struct() failed`.
+   - Cause: `pnginterface.bas` starts with `#define __LIBPNG_VERSION 12`, so FB's `png.bi` selects `png12.bi`. That passes the version string `"1.2.53"` to `png_create_read_struct`. libpng 1.6 rejects mismatched major/minor versions and prints `Application built with libpng-1.2.53 but running with 1.6.43`.
+   - **Fix** (`patches/0001-pnginterface-libpng16-on-linux.patch`): choose `__LIBPNG_VERSION 16` when `__FB_LINUX__`, keep 12 elsewhere, and allow `-d __LIBPNG_VERSION=…` to override. FB 1.10.1 ships `png16.bi`, and `pnginterface.bas` compiles unchanged against it.
+   - A first quick hack (passing `"1.6.43"` literally) also worked, but the header switch is the correct fix.
+5. **`namgen`, `chrview` and `ponedor` include `fbpng.bi`,** which links the bundled `libfbpng.a`. That file is a Windows COFF archive (`file` reports "Intel 80386 COFF").
+   - **Fix:** `tools_linux/fbpng_compat.bi/.bas`. It implements the subset those tools call (`png_load`, `png_save`, `png_destroy`, `png_dimensions`) on top of `pnginterface.bas`, plus a libpng writer for `png_save`. With it, `namgen` builds.
+6. **`chrview` and `ponedor` also need `gui.bas`:** Lothar Schirm's "Simple GUI", whose header `gui.bi` is in the repo but whose implementation isn't (`OpenWindow`, `Button_New`, `Label_New`, `Window_Event_Close` are undefined). The build script reports them as SKIP. Add `gui.bas` from its author to build them.
+7. **Paths.** `.spt` scripts and `compile.bat` use `..\dev\...`. `scripts/agnes_assets_linux.sh` converts `\` to `/` in a *copy* of the project (forward slashes also work on Windows, so this could be changed upstream).
+8. **Stray message.** `mkts mode=pals` prints `could not open image file` with an empty name before doing its job correctly. It is harmless: an attempt to open the unset `in=` file.
+
+**Build result** (`logs/tool_build_summary.txt`):
+
+- **OK:** binpaster, eneexp3, fillto, mapcnvnes2, mkts, mscmk1, namgen, pencompiler, rle44mapMK1, rle44mapchrrom, rle53mapMK1, rle53mapchrrom
+- **SKIP** (needs `gui.bas`): chrview, ponedor
+- **Not FreeBASIC:** `text2data.cpp` and `nsf2data.cpp` are GPL C++ from clbr/nes. They aren't needed for SMS.
+
+### 2.2 Equivalence check
+
+`scripts/agnes_assets_linux.sh` re-implements the asset half of `compile.bat`: palettes, CHR, enemies, enemy behaviours, map and script. It was run on a copy of `src/` and every output compared with the committed file (`logs/asset_pipeline_compare.txt`). All are identical after normalising CRLF and the `\`/`/` in header comments.
+
+`palettes.h` initially differed only in order. `copy /b work\*.h` concatenates alphabetically (`palss0` before `palts0`); the script now does the same.
+
+### 2.3 What `mkts` already has for SMS
+
+`mkts.bas` (4,283 lines) has a `platform=` switch (`nes`, `gb`, `sms`, `sg1000`).
+
+- For `sms`, only `vFlip` (64-hex-char 4bpp patterns) is implemented. The other paths are NES or SG-1000.
+- `doScripted` explicitly refuses SG-1000.
+
+So the SMS back end is new work: 4bpp planar tiles, 6-bit colours, 16-bit name-table words with flip-dedupe, pre-flipped sprite tiles and the palette remap. It sits behind an existing switch.
+
+---
+
+## 3. z88dk for SMS: what is really there (from source)
+
+### 3.1 Target configuration (`reference/z88dk/sms.cfg`)
+
+- Default: `CRT0 = lib/target/sms/classic/sms_crt0`, `OPTIONS -O2 -SO2 ... -clib=default -subtype=default`, `CLIB default -lsms_clib -lndos`. This is the **classic library with sccz80**.
+- Other CLIB flavours exist (`new`, `sdcc_ix`, `sdcc_iy`), and `-compiler=sdcc` is what the SDCC flavours add. **The port uses none of them.**
+- Aliases: `--smslib` (= `-pragma-define:CLIB_SMSLIB=1`) and `--smslib-md`.
+- Subtypes: `default` (appmake `-Cz+sms`) and `gamegear` (`.gg`, `__GAMEGEAR__`).
+
+### 3.2 crt0 (`reference/z88dk/sms_crt0_*.asm`)
+
+- **Vblank/line IRQ at `0x38`.**
+  1. It reads the VDP status and saves it in `__tms9918_status_register`.
+  2. If CLIB_SMSLIB is set, it calls SMSlib's handler.
+  3. It increments `_timer`.
+  4. It walks `raster_procs`, the hook list that `add_raster_int(fn)` appends to.
+  5. Non-vblank interrupts go to `__SMSlib_theLineInterruptHandler`.
+  6. The dispatcher saves AF, HL, BC and DE only. **A hook that uses IX/IY must save them** (the probe's `hal_isr` does).
+- **NMI at `0x66`** (Pause) toggles `_pause_flag` and calls `pause_procs` (`add_pause_int`). Enabled by default (`TAR__crt_enable_nmi = 1`).
+- **`RST 08h` / `RST 18h`** are fast "set VDP address" / "write word with VRAM-safe timing" helpers used by SMSlib.
+- **Default VDP init:**
+  - name table `0x3800`, SAT `0x3F00`
+  - sprite patterns at `0x0000` (classic) or `0x2000` (SMSlib)
+  - display off
+- **Banking.**
+  - `banked_call` with its own bank stack and `__current_bank`, writing `0xFFFF`.
+  - Sections `BANK_02 … BANK_1F`, each `org $nn0000 + 0x8000`, containing `CODE_n` and `RODATA_n`.
+  - So up to 512 KB of ROM, mapped one 16 KB bank at a time into slot 2.
+
+### 3.3 sccz80 features that matter
+
+- `#pragma bank N` sets the code section to `CODE_N` and the rodata section to `RODATA_N` for the rest of the file (`reference/z88dk/sccz80_stmt_c_dopragma_excerpt.c`). **Proven in the probe:** appmake reports "Adding bank 0x02", and the data reads back correctly after `*(0xFFFF)=2`.
+- `#pragma codeseg / constseg / dataseg / bssseg / initseg NAME` (and `--constseg=` etc. on the command line) give finer control. These names match cc65's pragma *names*, but not the cc65 `(push,"…")` syntax.
+- `-unsigned` makes every type unsigned by default. It is not needed (the engine has no plain `char`), but it is available.
+- `__z88dk_fastcall` (1 argument in HL) and `__z88dk_callee` (callee pops) both work. Used in the probe's HAL.
+- Inline asm: `__asm__("…")` with one string, or `#asm … #endasm` blocks. cc65's `__asm__("lda %v", var)` form, with an operand list, is a syntax error. That is why the probe swallows it.
+- C globals are visible to asm as `_name`, and asm `PUBLIC _name` is visible to C as `name`.
+
+### 3.4 Libraries usable from sccz80 (`reference/z88dk/SMSlib.h`, `PSGlib.h`, `arch_sms.h`)
+
+- **SMSlib** (devkitSMS port, synced 2017-10-12 per its README). Available:
+  - VDP features, scroll, sprite mode, palettes (incl. half-brightness)
+  - `SMS_loadTiles`, tile maps, PSGaiden/STM decompression
+  - sprite list (`SMS_initSprites`/`addSprite`/`finalizeSprites`/`copySpritestoSAT`)
+  - clipping, keys, `SMS_mapROMBank`, SRAM
+  - the line-interrupt handler, `SMS_VRAMmemcpy*`
+  - The README lists the missing pieces: the 1bpp text renderer and `putchar`.
+- **PSGlib:**
+  - music: `PSGPlay`, `PSGPlayNoRepeat`, `PSGStop`, `PSGCancelLoop`, `PSGGetStatus`, `PSGSetMusicVolumeAttenuation`
+  - SFX: `PSGSFXPlay(sfx, channels)`, `PSGSFXPlayLoop`, `PSGSFXCancelLoop`, `PSGSFXStop`, `PSGSFXGetStatus`
+  - other: `PSGSilenceChannels`, `PSGRestoreVolumes`, `PSGFrame`, `PSGSFXFrame`
+  - **There is no `PSGPause`/`PSGResume`** (the plan doc has been corrected). `music_pause(1/0)` maps to `PSGSilenceChannels()`/`PSGRestoreVolumes()` plus not calling `PSGFrame` while paused.
+- **Classic `sms.h`:**
+  - `load_tiles(data, index, count, bpp)` (1bpp→4bpp expansion, used for the font in the probe)
+  - `load_palette`, `set_bkg_map`, `scroll_bkg`, `set_sprite`, `read_joypad1/2`
+  - `add_raster_int`, `add_pause_int`, `pause_flag`, `vdp_set_reg`, `set_sound_freq/volume`
+  - `standard_font` (FONT8.BIN, 256 × 8 bytes)
+
+---
+
+## 4. Phase-0 probe ROM (`phase0_probe/`)
+
+### 4.1 What it is
+
+| File | Role |
+|---|---|
+| `probe.c` | Written in AGNES style: parameters in globals `_x _y _n _t gp_addr gp_tmap rda rdb`, `void f(void)` functions, NES-named API (`ppu_waitnmi`, `ul_putc`, `p_t`, `pr_ul_str`, `draw_tile`, `map_set`, `oam_meta_spr`, `oam_hide_rest`) |
+| `hal.asm` | z80asm. The vblank ISR in HAL order: update queue → SAT → CRAM-if-dirty → scroll regs → frame counter → `PSGFrame`. Also `vdp_set_addr`/`vdp_put`/`vdp_reg` and the `clear_vram` override |
+| `bank2.c` | `#pragma bank 2`: a 16×12 metatile screen + a 4-byte signature |
+| `music.asm` | z88dk's sample PSG tune (Shiru's "My Mission", as shipped in `z88dk/examples/sms`) |
+| `build.sh` | `zcc +sms -v -O3 -m probe.c bank2.c hal.asm music.asm -o probe -create-app`. Refuses to run if an SDCC option appears, and prints which tools ran |
+
+### 4.2 Build evidence (`phase0_probe/build.log`)
+
+```
+tools invoked: z88dk-appmake(1) z88dk-copt(8) z88dk-sccz80(2) z88dk-ucpp(2) z88dk-z80asm(6) z88dk-zpragma(2)
+OK: no SDCC in the build log
+Notice: Available RAM space is 8177 bytes ignoring the stack
+Adding main banks 0x00,0x01 (21342 bytes free)
+Adding bank 0x02 (16188 bytes free)
+→ probe.sms, 49,152 bytes, valid "TMR SEGA" header (Gearsystem: "ROM is Valid. Header found at: 7FF0")
+```
+
+### 4.3 Runtime evidence
+
+`phase0_probe/shots/probe_sheet.png` shows frames 20, 64, 100 and 200. Input: right held 30–80, down held 40–60, Pause pressed 150–152.
+
+- **`B OK`.** Bank 2 was mapped and its signature matched, and the screen layout came from the banked array.
+- **`C S`.** sccz80 plain `char` is signed: `(char)200 < 0`.
+- **`T nn` / `X nn`.** `p_t()` → update list → ISR flush works every frame.
+- **Ball sprites.** Metasprites in `(dx,dy,tile)…0x80` format, with tiles taken from `0x2000` (VDP reg 6 = `0xFF`), so BG and sprites each get a 256-tile bank. The sprite moved with the pad.
+- **Centre block.** It is metatile 3, drawn with per-tile H/V flips (an SMS-only capability). Every 32 frames `map_set` swaps it to metatile 2 and back, through the update list. This was verified frame by frame.
+- **`P`.** After the Pause press, `pause_flag` (set by the crt's NMI handler) is shown.
+- **Sound.** `audio_energy 1.4e10` (non-zero) from the emulator's audio buffer: PSGlib was playing.
+
+### 4.4 Emulator harness
+
+`emu_harness/smsshot.cpp` builds against Gearsystem's core (`build_smsshot.sh <Gearsystem dir>`). It:
+
+- runs a ROM headless for N frames
+- presses keys on given frames
+- writes PPM screenshots and a C000–DFFF RAM dump
+- with `--profile a-b out.txt`, uses Gearsystem's built-in **function-level cycle profiler**
+
+`symprof.py` resolves the profile against the z88dk `.map` file. This is the measuring tool for Phase 4.
+
+---
+
+## 5. Performance measurements (Gearsystem profiler, NTSC, 59,736 cycles/frame)
+
+### 5.1 Steady state (`shots/profile_steady_60frames_named.txt`, frames 101–160)
+
+Per frame, averaged over 60 frames:
+
+| Item | Cycles/frame | % of frame | Notes |
+|---|---|---|---|
+| vblank ISR total (`int_RASTER`) | 7,822 | 13 % | HAL flush + 192-byte SAT `outi` + scroll + PSG |
+| └ HAL body (`hal_isr` exclusive) | 6,347 | 10.6 % | of which the SAT upload is ~3,100 |
+| └ `PSGFrame` | 1,125 | 1.9 % | |
+| `oam_meta_spr` (C), 2 calls × 4 sprites | 5,788 | 9.7 % | **≈ 723 cycles per hardware sprite** |
+| `p_t` (C), 2 calls | 4,767 | 8 % | **≈ 2,384 per call**, of which `l_div_u` (`/10`) ≈ 885 |
+| `ul_putc` (C), ~5 calls | 2,510 | 4.2 % | **≈ 489 per call** |
+| main-loop work total | ≈ 21,100 | ≈ 35 % | everything except halt and ISR |
+| idle (halt) | ≈ 30,800 | ≈ 52 % | |
+
+### 5.2 Boot (`shots/profile_boot_fixed_named.txt`, frames 1–61)
+
+| Item | Cycles | Frames |
+|---|---|---|
+| `clear_vram` (HAL override) | 210,052 | 3.5 |
+| `load_tiles` (96 font chars, 1bpp→4bpp, classic lib) | 208,079 | 3.5 |
+| `draw_tile` × 192 (full screen render, C) | 314,688 | 5.3 → **1,639 cycles per metatile** |
+| 6 × `l_gint*` per metatile | ~61,000 total | sccz80 helper calls for `unsigned int` array reads |
+
+### 5.3 The `clear_vram` finding
+
+`reference/z88dk/clear_vram.asm`:
+
+```
+ld hl,$4000      ; "Counter for 16KB"
+...
+dec h / jp nz    ; inner: 64 iterations (H=$40)
+dec l / jp nz    ; L starts at 0 → wraps to $FF → 255 more outer passes of 256
+```
+
+The loop writes 64 + 255 × 256 = **65,344 bytes**. The result is correct (VRAM is cleared 4×) but slow. Measured cost: **2,683,002 cycles ≈ 44.9 frames** (`shots/profile_boot_with_library_clear_vram_NOTE.txt`).
+
+The crt calls it before `main`, so every classic-lib SMS program pays ~0.75 s at boot. The probe overrides the symbol: the linker takes the user's `clear_vram` and never pulls the library one. The override uses 16 × `OUT (C),A` per `DJNZ` with the display off, for 210 K cycles. The first visible frame moved from ~62 to ~20.
+
+**Upstream fix:** `ld hl,$4000` → `ld hl,$0040` (L=$40 outer, H=$00 → 256 inner). Worth a PR to z88dk.
+
+### 5.4 What the numbers mean for the port
+
+**Hot paths must be asm in the HAL,** as they are in neslib:
+
+- **`oam_meta_spr`.** An asm loop is ~60–80 cycles per sprite versus 723 in C. With 3 enemies, the player, bullets and a sprite HUD (~25–35 hardware sprites), C would cost about 25 K cycles per frame. That is too much.
+- **`p_t`.** Use the subtract-10 loop in asm (≤ ~150 cycles), never `/10` in C.
+- **`ul_putc`, `draw_tile`, the update-list writers.** Asm, with byte-sized metatile tables. sccz80's `unsigned int` array element reads go through `l_gint*` helpers, ~40–55 cycles each. Have `mkts` emit metatiles as byte pairs, or as two parallel byte arrays (lo/hi).
+
+**The engine logic itself stays in C.** The probe's whole C main loop (input, 2 HUD numbers, 1 string, 2 metasprites, `map_set`) used ~35 % of a frame *with* the slow C helpers.
+
+The real engine does much more: player physics, collision and 3 enemies. Phase 4 must profile the template game; that is exactly what `smsshot --profile` + `symprof.py` provide. The Z80's 2× clock over the NES does not offset sccz80 being a simpler compiler than cc65's optimiser on every pattern. Expect to move collision (`cm_two_points`-style code) and the enemy update loop to asm if the template exceeds ~70 % of the frame.
+
+**VRAM write timing.** In active display, Mode-4 VRAM writes need ≥ 26 cycles between `OUT`s. The probe's `vdp_put` is a function call (≥ 27 cycles round trip), so it is always safe. Inside the ISR (vblank), `outi` back to back (16 cycles) is fine, and so is `OUT (C),A` × 16 with the display off. The HAL must keep those three regimes separate.
+
+---
+
+## 6. sccz80 compile probe of the real engine
+
+### 6.1 Method
+
+`scripts/sccz80_compile_probe.sh` copies a `dev/` folder, applies the 4 mechanical edits and runs `zcc +sms -D__fastcall__= -S game.c`. A second pass (`-c`) produces objects so `z88dk-z80nm` can list section sizes and unresolved symbols. The edits:
+
+1. Comment out `#pragma bssseg/dataseg (push,…)`.
+2. Comment out `#pragma zpsym`.
+3. Inject `#define __asm__(...)` at the top of `game.c`.
+4. Pass `-D__fastcall__=`.
+
+The 6502 asm is swallowed, so the code isn't functionally correct. The point is to prove the *C* is acceptable to sccz80 and to size it.
+
+### 6.2 Results (`logs/sccz80_probe/SUMMARY.txt`, `OBJECT_SIZES.txt`)
+
+| Project | Errors | Warnings | code B | rodata B | bss B |
+|---|---|---|---|---|---|
+| src/dev template | 0 | 4 | 6,558 | 1,283 | 791 |
+| 01 Sgt Helmet | 0 | 21 | 12,914 | 7,131 | 1,035 |
+| 02 Jet Paco | 0 | 20 | 8,855 | 14,386 | 798 |
+| 03 Cheril of the Bosque | 0 | 10 | 9,759 | 5,087 | 829 |
+| 04 D'Veel'Ng | 0 | 16 | 15,574 | 6,754 | 1,038 |
+| 05 Cheril the Goddess | 0 | 15 | 14,187 | 12,451 | 909 |
+| 06 Lala Prologue | 0 | 11 | 9,504 | 4,037 | 818 |
+| 07 Cheril Perils Classic | 0 | 8 | 11,950 | 9,449 | 1,254 |
+| 08 Cheril the Writer | 0 | 5 | 16,647 | 9,453 | 1,357 |
+| 09 Cadàveriön | 0 | 8 | 9,356 | 5,055 | 847 |
+| 10 Che-Man | 0 | 17 | 11,057 | 8,100 | 940 |
+| 11 Bootèe | 0 | 11 | 10,531 | 10,472 | 1,211 |
+| 12 Espitene | 0 | 10 | 19,483 | 7,245 | 1,269 |
+
+The rodata sizes include maps and other in-code assets. Those move to banks on SMS.
+
+**Warning classes** (all benign, but worth cleaning):
+
+- 132 × `Converting type: char * to unsigned char *`. String literals passed to `pr_str(unsigned char *)`. Fix the prototype to `const char *`, or cast.
+- 14 × `unsigned char * c_pal_bg/fg to const char *`. The neslib `pal_bg(const char*)` prototype. Gone once the HAL prototypes use `const unsigned char *`.
+- 6 × "Value is out of range for assignment" in 06 Lala Prologue (`plife = COMM_POOL [5]` etc.). Check what `COMM_POOL` is defined as for the SMS memory map.
+- 1 × "expression is always false" (`_en_t >= PLAYER_STEPS_MIN_KILLABLE` in some configs: a constant-range comparison).
+- 2 × preprocessor "identifier not followed by whitespace in #define" (generated `cuts0_rle.h`/`ending_rle.h`), and 1 × "trailing garbage in #ifdef" (`ram/zp.h:75` in one example).
+
+**Code size.** Even the largest game (Espitene) compiles to under 20 KB of code. With the HAL (estimated 2–3 KB), the crt and the classic/PSGlib library code (a few KB), and data moved to banks, everything fits in the fixed 32 KB of banks 0–1. The rodata column shows which games need their level data banked.
+
+---
+
+## 7. What the hands-on tests changed in the plan
+
+| Plan said | Now known |
+|---|---|
+| Phase 0: "build z88dk and prove the toolchain" | **Done** (`scripts/build_z88dk_minimal.sh`, `phase0_probe/`). Still to do: hardware/flash-cart test and a second emulator (Emulicious/MEKA) |
+| Verify the sccz80 banking pragma | `#pragma bank N` → `CODE_N`/`RODATA_N` → `BANK_0N` @ 0x8000. Verified |
+| `music_pause` → `PSGPause/PSGResume` | Those don't exist in z88dk's PSGlib. Use `PSGSilenceChannels`/`PSGRestoreVolumes` (doc corrected) |
+| "Audit plain `char`" | Engine has none. sccz80's plain `char` is signed (measured). Keep the rule for new code |
+| `pnginterface` fix: pass runtime version | Better fix: select `png16.bi` on Linux (patch included, outputs verified identical) |
+| "Move namgen/chrview/ponedor to pnginterface" | Done for namgen via `fbpng_compat`. chrview/ponedor are also blocked by the missing `gui.bas` |
+| HAL hot paths in asm "later" | Measured: C metasprite writer ≈ 723 cycles/sprite, C `p_t` ≈ 2.4 K. Make `oam_meta_spr`, `p_t`, `ul_putc` and `draw_tile` asm **from the start** |
+| Metatile data as `unsigned int` words | Avoid: sccz80 `l_gint` helper cost. Emit byte arrays |
+| Boot time not considered | Override `clear_vram` (and report the bug upstream) |
+| Data in CHR-ROM modes not mentioned | `ENEMS_IN_CHRROM` / `*_CHRROM` maps (08, 12) become banked ROM arrays; `rle*mapchrrom` gets an SMS output mode |
+| Engine size "~4,900 lines" | 8,221 lines incl. module folders (doc corrected) |
+
+---
+
+## 8. Reproducing everything
+
+All the steps are scripted (see README.md for the folder map):
+
+```sh
+# 1. FreeBASIC tools on Linux
+scripts/build_fb_tools_linux.sh <FreeBASIC-1.10.1-linux-x86_64> <MK1_NES>/src/utils ~/agnes-tools
+cp -r <MK1_NES>/src /tmp/proj && scripts/agnes_assets_linux.sh /tmp/proj ~/agnes-tools
+
+# 2. Inventories
+scripts/inventory.sh <MK1_NES> inventory/
+
+# 3. z88dk (native toolchain only)
+scripts/build_z88dk_minimal.sh ~/z88dk
+export PATH=~/z88dk/bin:$PATH ZCCCFG=~/z88dk/lib/config
+
+# 4. sccz80 compile probe of the engine
+scripts/sccz80_compile_probe.sh <MK1_NES>/src/dev /tmp/probe.log
+
+# 5. Phase-0 ROM + headless run + profile
+phase0_probe/build.sh
+emu_harness/build_smsshot.sh <Gearsystem checkout> .
+./smsshot phase0_probe/probe.sms 200 shots/p 20 64 100 200 --hold right@30-80 --hold pause@150-152
+./smsshot phase0_probe/probe.sms 170 /tmp/x --profile 101-160 prof.txt
+python3 emu_harness/symprof.py prof.txt phase0_probe/probe.map
+```
+
+---
+
+# Part 2 (second round): 128 KB mapper cartridge, librarian, minimal crt0, Z80 hot paths
+
+This round adds four things: the target cartridge (a standard Sega mapper, 1 Mbit / 128 KB), a bank librarian, a crt0 rewritten from scratch, and the hot paths in pure Z80. All of it was built and run, and the results are in `phase1_probe/` and `phase1_probe/tests/`.
+
+## 9. Cartridge layout and the AGNES librarian (`tools_linux/agnes_lib.bas`)
+
+**Layout.**
+
+| Bank | Slot | Contents |
+|---|---|---|
+| 0 | 0 (`0000–3FFF`) | crt0, HAL, engine (fixed) |
+| 1 | 1 (`4000–7FFF`) | engine (fixed) |
+| 2–7 | 2 (`8000–BFFF`), one at a time | data: graphics, maps, enemies, text, music, SFX |
+
+zcc/appmake builds only the fixed 32 KB. The librarian owns banks 2–7 completely: the linker never places anything there, so the two can't collide.
+
+**`agnes_lib pack <list> <prefix>`.** The list file holds one resource per line, `name path [bank=N] [group=G] [align=A]`, plus settings: `@rom 128`, `@firstbank 2`, `@fill 255`, `@include other.lst [group=G]`.
+
+- **Packing:** pinned resources first, then groups and single resources, largest first, each into the first bank where it fits (first-fit decreasing). A group always lands in a single bank, e.g. one level's map + enemies + tileset, or all the SFX.
+- **Errors:** a resource over 16 KB, or a full ROM, is an error with a clear message. Empty files are allowed as 0-byte resources (some AGNES maps export to 0 bytes).
+- **Outputs:**
+  - `<prefix>_BANK_NN.bin`: the bank images themselves, 16 KB each (also appmake's naming).
+  - `<prefix>.h`: `LIB_<NAME>` id plus compile-time `_BANK`, `_ADDR`, `_SIZE`.
+  - `<prefix>_index.asm`: runtime index, 4 bytes per resource, in the fixed banks.
+  - `<prefix>_report.txt`: bank usage map.
+
+**`agnes_lib rom <main.sms> <prefix> <out.sms> [kb=128] [hdr=full|32k] [region=4]`** builds the final cartridge image: fixed part + banks, padded, with a correct header. Size code $F for 128 KB, and the checksum covers $0000–$7FEF + $8000–$1FFFF, the range the BIOS uses for $F (confirmed against Sega Retro's header table and the crater emulator's checksum code).
+
+**Retrieval** (`sms_runtime/lib_sms.asm` + `lib_sms.h`):
+
+| Call | What it does | Cost |
+|---|---|---|
+| `lib_map (id)` | maps the bank, returns the pointer | ~95 cycles to locate |
+| `lib_bank (id)`, `lib_addr (id)`, `lib_size (id)` | lookups | |
+| `lib_vram (id, vram_adr)` | whole resource → VRAM | |
+| `lib_copy (id, dst)` | whole resource → RAM | |
+| `LIB_MAP_CONST (NAME)` | maps a compile-time-known resource and yields its pointer | zero lookup cost |
+
+All bank switching goes through the HAL's shadow `hal_slot2`, so the IRQ can play music and SFX from *other* banks and then restore what the main code had mapped.
+
+**Tested on real data.** Espitene's 18 enemy sets, its maps and its main tileset (37 resources) were packed into a 128 KB layout. Every resource was then checked byte for byte inside the bank images: 37/37 identical.
+
+The probe ROM (`phase1_probe/`) loads its font, tiles, sprites and room from banks 2 and 5 and plays music from bank 7 while bank 2 stays mapped for the main code. The HUD's "B 01" shows the main code still sees its own bank after every IRQ.
+
+**Speed note.** The librarian's index lookup is a few dozen cycles, so it is fine at level/screen start. For per-frame access, keep the pointer, or use `LIB_MAP_CONST`.
+
+## 10. sccz80 bug found: `char + char` is not promoted to int (correctness!)
+
+**How it was found.** The randomized A/B test of `cm_three_points` (asm vs the original C) found 202 mismatches out of 3,000. They were all the **C reference being wrong**: sccz80 compiles
+
+```c
+cy3 = (pry + 15) >> 4;
+```
+
+as a correct 16-bit add followed by a shift of **only the low byte**. With `pry = 251` the result is 0 instead of 16.
+
+**Reduced repro** (`upstream/z88dk_issue_sccz80_char_promotion.md`). The same happens for:
+
+- `/` (`(p + 15) / 2`)
+- comparisons with constants (`(p + 15) > 200` compares L only)
+- `char + char`
+- `char - const` (no sign: `(p - 4) >> 4` gives 15 instead of 255)
+- results stored into an `int`
+- every optimisation level (it is in the compiler, not the peephole optimiser)
+
+**Root cause.** `plnge2b()` (`src/sccz80/plunge.c`) keeps `KIND_CHAR` as the type of a char ± char/const result.
+
+**Impact on AGNES.** 74 source sites in the template match the pattern. Recompiling with and without the fix changes the code of 5 functions (template) to 10 functions (Cheril the Writer, Espitene): `player_move`, `enems_move`, `player_render`, `hotspots_paint`, `cocos_do`, … (`logs/sccz80_probe/PROMOTION_BUG_IMPACT.txt`). In-game symptom: collision probes near the bottom and right edges read row/column 0, which is exactly where flick-screen transitions happen.
+
+**Fix (`patches/0003-sccz80-char-arith-integer-promotion.patch`).** A 10-line change that retags the zadd/zsub result as `int`. With it:
+
+- the repro is correct
+- all 13 projects compile with 0 errors, and are 15–87 bytes **smaller**
+- the A/B test shows 0 mismatches
+
+`scripts/build_z88dk_minimal.sh` applies it with `PATCH_SCCZ80=1`. The issue text is ready to file upstream; it should go to z88dk, since the project depends on sccz80 being right.
+
+The asm rewrites follow C semantics regardless.
+
+## 11. Minimal crt0 (`sms_runtime/crt0_agnes.asm`)
+
+**What it is.** Used with `zcc +sms -crt0=crt0_agnes.asm`. Its first 257 bytes hold ~170 bytes of actual code and data:
+
+- **Vectors:**
+  - `$0000`: `di / im 1 / ld sp,$DFF0 / jp init`
+  - `$0038`: `jp _hal_irq`. The HAL owns the status read and register saving; there is no dispatcher table.
+  - `$0066`: Pause NMI latches `_pause_req` (no toggling).
+- **init:**
+  1. Mapper registers: control 0, banks 0/1/2.
+  2. VDP registers via one `OTIR` (display off; name table $3800, SAT $3F00, sprite patterns $2000).
+  3. Clear all RAM with one `LDIR`.
+  4. Copy the DATA section, guarded against BC = 0. The stock `crt_copy_data_section.inc` would `LDIR` 64 KB when DATA is empty.
+  5. Clear VRAM in 3.5 frames (16 × `OUT (C),A` per `DJNZ`).
+  6. Silence the PSG.
+  7. `call _main`, with interrupts still disabled until the HAL starts them.
+- **Layout:** it still includes z88dk's standard section map (`crt_section.inc`), so sccz80 output, PSGlib and the `l_*` runtime link unchanged. C variables start at $C100; $C000–$C0FF is the page-aligned SAT shadow.
+- **Removed** compared with the classic `sms_crt0`:
+  - the raster/pause dispatcher chains and `_timer`
+  - SMSlib hooks and the RST 08/18 helpers
+  - stdio/atexit/exit, Game Gear paths
+  - banked-call trampolines (the engine stays in the fixed banks; data banks don't need them)
+  - console defaults
+
+**Stock library methods** that were rewritten or avoided:
+
+- `clear_vram`: §5.3
+- `add_raster_int`/dispatcher: a direct `jp`
+- classic `read_joypad`: the HAL pad code with a NES-bits lookup table
+- classic `load_tiles`: `lib_vram`
+- `set_sprite`/SMSlib sprites: the HAL SAT shadow
+
+What still comes from z88dk: PSGlib (devkitSMS's, already asm), `memcpy`/`memset`, and the sccz80 runtime helpers. The compiler emits those itself; the way to avoid them is to keep hot code out of C.
+
+## 12. The HAL (`sms_runtime/hal_sms.asm`, `neslib_sms.h`)
+
+This is the complete neslib API the engine uses: the 32 functions found by the compile probe, all in pure Z80.
+
+**IRQ, in order:**
+
+1. SAT upload (192 bytes, `OUTI` × 8 unrolled)
+2. CRAM upload, if dirty
+3. update-list flush
+4. scroll registers
+5. Pause latch → one-frame `PAD_START`
+6. music with its bank mapped, then SFX with its bank mapped
+7. restore the main code's slot-2 bank
+
+**Main pieces:**
+
+- **Sprites:** NES-style `sprid` byte offsets are kept, so `oam_index = oam_meta_spr (...)` and `oam_index = 4` work unchanged.
+- **Palettes:** fades through generated per-level tables for the 64 SMS colours (`fade_tables.inc`).
+- **Pads:** a 64-entry lookup table (`pad_tables.inc`). PAD_A = button 2, PAD_B = button 1; `-Ca-DHAL_SWAP_AB` swaps them.
+- **Random numbers:** xorshift16.
+- **VRAM:** the block ops are safe against the IRQ (DI around the address set-up).
+- **`ppu_system`:** NTSC/PAL detection by timing a frame.
+- **Sound:** `music_play`, `music_pause`, `sfx_play` take librarian ids.
+
+**Engine-side changes this implies** (documented in `neslib_sms.h`):
+
+- name table addressing goes through `NT_ADR`
+- `set_vram_update (&update_index, update_list)` with 4-byte records
+- metasprites in `{dx,dy,tile}` format
+
+**Bug found in testing and fixed.** The first version consumed the Pause latch inside `pad_poll`. The IRQ now converts it into a one-frame `PAD_START`, so AGNES' `pad_read` edge detection (`(old ^ new) & new`) sees it, and multiple reads in the same frame agree.
+
+## 13. CHR-ROM data features → data banks
+
+AGNES' CNROM features are `MAP_FORMAT_RLE53_CHRROM`, `MAP_FORMAT_RLE44_CHRROM` and `ENEMS_IN_CHRROM`; 08 and 12 use them. They all read data with the same pattern: `bankswitch (b); vram_adr (a); dummy VRAM_READ; VRAM_READ...`.
+
+On SMS:
+
+- `bankswitch` maps a data bank in slot 2 (the HAL already does that).
+- The reads become pointer reads through three macros (`sms_runtime/chrrom_sms.h`: `CHR_SEEK`, `CHR_SKIP_DUMMY`, `CHR_READ`).
+- `patches/0004-engine-chrrom-macros.py` rewrites the 29 read lines in `map_renderer_complex.h`, `enengine.h` and `hotspots.h`. The NES build expands the macros back to the original code.
+- 08 and 12 compile cleanly after the rewrite, with no `0x2007` reads left.
+
+**On the tools side:**
+
+- `rle44mapchrrom` / `rle53mapchrrom` gain `platform=sms` (`patches/0002-*`). They write one `.bin` per map plus a librarian list fragment, and the header maps `MAP_xx_CHRROM`/`MAP_xx_BASE` to `LIB_MAP_xx_BANK`/`LIB_MAP_xx_ADDR`. Engine code that reads those defines is unchanged. NES-mode output is byte-identical to the original tool (verified).
+- The librarian replaces Espitene's `binpaster` + `fillto` + `copy /b` CHR assembly step.
+
+## 14. Things I'd like in the GitHub repo
+
+1. **`gui.bas`** (Simple GUI), when you add it, for `chrview` and `ponedor`.
+2. ~~The music sources~~ (correction: they are in MK1_NES already — `ogt/music.ftm` + `ogt/sounds.ftm` for 07–12, `sfx/music.ftm` for 01–05; only 06 has none, and the 01–06 SFX exist only as FamiTone `.s`). Still needed: a decision on the SMS music path, see `MUSIC.md`.
+3. **A real-hardware test result** of `phase1_probe/probe1_128k.sms` on an SMS1 and an SMS2 (or a flash cart), and on Emulicious with its VRAM-timing warnings on.
+4. **Which games to port first**, so the per-type enemy modules get converted in that order.
+5. ~~Whether to carry `patches/0003`~~ Decided: the sccz80 fix stays in the repo's toolchain (`scripts/build_z88dk_windows.bat` / `build_z88dk_minimal.sh`).
+
+## 15. Project direction (decided after round 2)
+
+- **A separate project.** The SMS engine will grow apart from AGNES for NES, so there is no coexistence requirement. The `#ifdef`-style compatibility in the patches (the `CHR_*` macros with NES fallbacks, `platform=sms` modes alongside NES output) becomes optional: in the new repository the SMS code paths can simply replace the NES ones.
+- **Windows first.** The group develops on Windows. Every `.sh` has a `.bat` counterpart, and the analysis scripts are single Python implementations with `.sh`/`.bat` wrappers. The `.bat` files were written to mirror the tested `.sh` scripts but could not be run here (no Windows in this environment). The one-command sccz80 Windows build recipe in `build_z88dk_windows.bat` *was* validated (same gcc invocation on Linux).
+- **The sccz80 fix (patch 0003) is part of the project toolchain.**
+- **Music:** options in `MUSIC.md`; decision pending.
+
+## 16. neslib_sms is now a standalone library
+
+The HAL was refactored so it can be reused outside this engine (`neslib_sms/`, with its own README).
+
+**What it used to depend on, and what replaced each dependency:**
+
+| Dependency | Replaced by |
+|---|---|
+| crt0_agnes's Pause latch | The library owns `_pause_req`. It offers `hal_nmi` (a full NMI handler) and `hal_pause_hook` (for the stock crt0's `add_pause_int`). |
+| The IRQ vector | `_hal_irq` (full handler) plus `hal_vblank` (subroutine for the stock crt0's `add_raster_int`). |
+| VDP registers set by crt0 | `hal_init()` sets them. |
+| PSGlib, hard-wired | A five-symbol sound-adapter interface, with the PSGlib adapter and a no-sound adapter as separate `.lib` files. Banjo or our own driver become further adapters. |
+| The librarian | Resource access is a module that needs only a `lib_index` table: generated by agnes_lib, or hand-written. |
+| The fixed `$C000` page | `HAL_SAT_PAGE`, settable at assembly time. On the stock crt0, `-pragma-define:CRT_ORG_BSS=0xC100` reserves the default page. |
+
+**Tested three ways:**
+
+1. The 128 KB probe re-linked against the libraries, with the custom crt0: same screens and sound as before.
+2. The asm-vs-C test linked against the core + no-sound adapter: 3,000 cases × 6 functions, 0 mismatches.
+3. `neslib_sms/examples/stock_crt`, built with z88dk's **stock** sms crt0 and the classic library: sprites, text, pad and music all work.
+
+On the stock crt0, the linker picks the library's fast `clear_vram` over the classic one: 210,040 cycles at boot, instead of 2.68 M.
+
+The engine-specific asm (printer, collision helpers) stays outside the library, in `sms_runtime/`, because it works on the engine's own globals.

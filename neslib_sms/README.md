@@ -1,0 +1,82 @@
+# neslib_sms
+
+A neslib-style hardware library for the **Sega Master System**, in pure Z80, for **z88dk**: sccz80 C plus the z88dk-z80asm assembler/linker, with no SDCC involved.
+
+It is standalone. It doesn't depend on AGNES, on a particular crt0, or on a particular sound driver.
+
+## What's in it
+
+| Library | Modules | What |
+|---|---|---|
+| `lib/neslib_sms.lib` | `hal_core.asm`, `res_lib.asm`, `fast_clear_vram.asm` | Core: interrupt work, display, sprites, palettes/fades, pads, scroll, ROM banks, random, VRAM, RLE, memfill/delay; resource access by id; a fixed `clear_vram` for the stock crt0 |
+| `lib/neslib_sms_psglib.lib` | `snd_psglib.asm`, `snd_psglib_ids.asm` | Sound adapter: PSGlib (sverx, shipped with z88dk), with PAL/NTSC rate compensation |
+| `lib/neslib_sms_nosound.lib` | `snd_null.asm` | Sound adapter: none. Also the template for other drivers |
+
+Link **one** sound adapter **before** the core: `-lneslib_sms_psglib -lneslib_sms`.
+
+Build with `build_lib.sh` / `build_lib.bat`. Assembly-time options are passed through:
+
+- `-DHAL_SWAP_AB`: PAD_A = button 1 instead of button 2.
+- `-DHAL_SAT_PAGE=0xNN`: RAM page used for the sprite-table shadow.
+
+The C API is in `include/neslib_sms.h`.
+
+## Requirements (the whole list)
+
+1. **One RAM page** (256 bytes, page-aligned) for the sprite-table shadow. The default is `$C000–$C0FF`.
+2. **The VDP layout** set by `hal_init()`: name table `$3800`, SAT `$3F00`, sprite tiles at `$2000` (tiles 256–511), 192 lines.
+3. **Interrupts routed to the library**: the frame IRQ and the Pause NMI.
+4. **A `lib_index` / `lib_sizes` table**, only if you use the resource calls or the PSGlib adapter (song/SFX ids). `agnes_lib pack` generates it; it can also be written by hand (below).
+
+## Using it with z88dk's stock sms crt0
+
+```
+zcc +sms -pragma-define:CRT_ORG_BSS=0xC100 -I<neslib_sms>/include game.c res.asm \
+    -L<neslib_sms>/lib -lneslib_sms_psglib -lneslib_sms -o game -create-app
+```
+
+```c
+hal_init ();
+add_raster_int (hal_vblank);      // frame work as a hook of the stock dispatcher
+add_pause_int (hal_pause_hook);   // Pause button -> PAD_START
+ppu_off (); ... ppu_on_all ();
+```
+
+The stock crt0's `clear_vram` resolves to this library's fast version: 3.5 frames instead of ~45 (see `upstream/`). There is a tested example in `examples/stock_crt/`.
+
+## Using it with a minimal crt0 (recommended for games)
+
+`crt0_agnes.asm` (in `sms_runtime/`):
+
+- points `$0038` at `_hal_irq` and `$0066` at `hal_nmi`
+- reserves `$C000–$C0FF` by starting C variables at `$C100`
+- sets the same VDP registers itself
+
+It is built with `zcc +sms -crt0=crt0_agnes.asm`.
+
+## Writing a resource table by hand
+
+```
+        SECTION rodata_user
+        PUBLIC  lib_index, lib_sizes
+lib_index:              ; 4 bytes per id: bank, address (LE), 0
+        defb 2
+        defw _music
+        defb 0
+lib_sizes:
+        defw 5975
+```
+
+## Music and SFX data (PSGlib adapter)
+
+Each song or SFX is a PSGlib stream with a **1-byte rate header** (50 or 60) in front, as written by `tools/vgm2psg` (see `docs/MUSIC_TOOLS.md`). The adapter plays each stream at its authored rate on both NTSC and PAL consoles. It measures the display rate the first time music or SFX starts; call `snd_init()` at boot to do it up front.
+
+Stock PSGlib data without the header will not play correctly: convert it again with `vgm2psg`. Extra calls for data addressed by bank + pointer instead of id are in `include/snd_psglib.h`.
+
+## Writing another sound adapter (Banjo, own driver, ...)
+
+Implement these five symbols (see `src/snd_null.asm`):
+
+- `hal_snd_frame`: called every vblank; BC/DE/HL are saved by the core. Map your own banks; the core restores slot 2 afterwards.
+- `_music_play` (fastcall `L` = id), `_music_stop`, `_music_pause` (fastcall `L` = 1/0).
+- `_sfx_play` (callee: id, channel).

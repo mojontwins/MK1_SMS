@@ -1,0 +1,29 @@
+function                           asm lines l_* calls  per-frame?  top helpers
+enems_move                              1229        58  enemies (1x, loops 3)        l_gcharx14, l_gtx8, l_negx7, l_gintx6
+player_move                             1064        29  player (1x)                  l_gtx10, l_orx4, l_sxtx4, l_negx4
+saturate                                  33        11  math helper (player)         l_gint4spx5, l_gintspspx2, l_negx2, l_gtx1
+player_process_tile                      100        10  collision (per touched tile) l_gint6spx2, l_gint8spx2, l_eqx2, l_gint4spx1
+enems_update_unsigned_char_arrays         33         4  enemies (per enemy)          l_pintx4
+add_sign                                  19         3  math helper                  l_gint4spx2, l_negx1
+hud_update                                62         3  hud (1x)                     l_nex3
+flickscreen_do_horizontal                 33         3  frame (1x)                   l_gcharx2, l_gtx1
+flickscreen_do_vertical                   68         3  frame (1x)                   l_gtx2, l_ugex1
+game_loop                                480         3  main loop body (inlined mainloop/*.h) l_nex1, l_gtx1, l_eqx1
+draw_scr                                 296         2  screen change only           l_gintx1, l_eqx1
+cm_two_points                             64         2  collision (4-9x per actor)   l_orx2
+collide                                   49         2  collision (per enemy)        l_ugex2
+prepare_scr                               87         2  screen change only           l_asr_hl_by_ex2
+pad_read                                  21         1  frame (1x)                   l_andx1
+hotspots_paint                            38         1  hotspots (1x)                l_gintx1
+chac_chacs_do                            199         1  chac-chac                    l_nex1
+player_render                             34         1  player (1x)                  l_gintx1
+update_cycle                              11         0  frame (1x)                   
+collide_in                                32        12                               l_gintspspx4, l_gint6spx2, l_gex2, l_lex2
+game_init                                214        10                               l_gintx10
+fade_out                                  26         4                               l_gcharx3, l_gtx1
+enems_persistent_load                    166         4                               l_eqx2, l_negx2
+fade_in                                   26         3                               l_gcharx3
+pr_str                                    69         2                               l_orx2
+player_to_pixels                          12         2                               l_asr_hl_by_ex2
+enems_boioiong_init                       43         2                               l_eqx1, l_negx1
+enems_load                               230         2                               l_gcharx2

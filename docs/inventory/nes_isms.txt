@@ -1,0 +1,164 @@
+# NES-specific constructs that need an SMS decision, file:line
+
+== /0x2000/
+./engine/printer.h:30:	vram_adr(0x2000); vram_fill(0x00,0x400);
+./engine/printer.h:63:	gp_addr = (_y << 5) + _x + 0x2000;
+./engine/printer.h:170:	gp_addr = ((_y << 5) + _x + 0x2000);
+./engine/printer.h:201:	gp_addr = ((_y << 5) + _x + 0x2000);
+./engine/printer.h:259:	vram_adr (((_y << 5) | _x) + 0x2000);
+./engine/printer.h:262:			++ _y; vram_adr (((_y << 5) | _x) + 0x2000);
+./engine/printer.h:272:		gp_addr = 0x2000 + ((_y << 5) | _x);
+./engine/printer.h:287:	gp_addr = (y << 5) + x + 0x2000;
+./engine/propellers.h:15:		gp_addr = 0x2000 + (
+./engine/textbox.h:43:			if (rda) { clear_update_list (); rda = 0; gp_addr = 0x2000 + rdm + (rdy << 5); }
+./engine/textbox.h:45:			if (rda) { clear_update_list (); rda = 0; gp_addr = 0x2000 + 6 + (rdy << 5); }
+
+== /0x23c0/
+./engine/mapmods/map_renderer_complex.h:241:	vram_write (attr_table, 0x23c0, 64);
+./engine/mapmods/map_renderer_fast.h:148:	vram_write (attr_table, 0x23c0, 64);
+./engine/printer.h:195:	gp_addr = 0x23c0 + rdc;
+
+== /0x2007/
+./definitions.h:35:#define VRAM_READ				(*((unsigned char *) (0x2007)))
+
+== /0x2c40/
+./config.h:9:#define MAP_CLEAR_LIST_ADDRESS	0x2c40	// To store map persistence in VRAM.
+
+== /attr_table/
+./engine/mapmods/map_renderer_complex.h:241:	vram_write (attr_table, 0x23c0, 64);
+./engine/mapmods/map_renderer_fast.h:148:	vram_write (attr_table, 0x23c0, 64);
+./engine/printer.h:87:void upd_attr_table (void) {
+./engine/printer.h:104:		// rda = attr_table [rdc];
+./engine/printer.h:107:		__asm__ ("lda %v, x", attr_table);
+./engine/printer.h:139:		__asm__ ("beq %g", upd_attr_table_loop_0_skip);
+./engine/printer.h:141:	upd_attr_table_loop_0:
+./engine/printer.h:145:		__asm__ ("bne %g", upd_attr_table_loop_0);
+./engine/printer.h:147:	upd_attr_table_loop_0_skip:
+./engine/printer.h:158:		// attr_table [rdc] = rda;
+./engine/printer.h:161:		__asm__ ("sta %v, x", attr_table);
+./engine/printer.h:167:	upd_attr_table ();
+./engine/printer.h:191:	upd_attr_table ();
+./ram/bss.h:17:unsigned char attr_table [64];
+
+== /upd_attr_table/
+./engine/printer.h:87:void upd_attr_table (void) {
+./engine/printer.h:139:		__asm__ ("beq %g", upd_attr_table_loop_0_skip);
+./engine/printer.h:141:	upd_attr_table_loop_0:
+./engine/printer.h:145:		__asm__ ("bne %g", upd_attr_table_loop_0);
+./engine/printer.h:147:	upd_attr_table_loop_0_skip:
+./engine/printer.h:167:	upd_attr_table ();
+./engine/printer.h:191:	upd_attr_table ();
+
+== /VRAM_READ/
+./definitions.h:35:#define VRAM_READ				(*((unsigned char *) (0x2007)))
+./engine/enengine.h:20:			rda = VRAM_READ; 	// Dummy read.			
+./engine/enengine.h:24:				rdt = VRAM_READ;
+./engine/enengine.h:27:				rda = VRAM_READ;
+./engine/enengine.h:32:				rda = VRAM_READ;
+./engine/enengine.h:37:				rda = VRAM_READ;
+./engine/enengine.h:176:		rda = VRAM_READ; 	// Dummy read.
+./engine/enengine.h:192:					rda = VRAM_READ;
+./engine/enengine.h:193:					rda = VRAM_READ;
+./engine/enengine.h:194:					rda = VRAM_READ;
+./engine/enengine.h:195:					rda = VRAM_READ;
+./engine/enengine.h:204:				_en_t = VRAM_READ;
+./engine/enengine.h:210:				rda = VRAM_READ;
+./engine/enengine.h:215:				rda = VRAM_READ;
+./engine/enengine.h:220:				rda = VRAM_READ;
+./engine/hotspots.h:12:	rda = VRAM_READ; 	// Dummy read.
+./engine/hotspots.h:19:		ht [gpit] = VRAM_READ;
+./engine/hotspots.h:20:		hyx [gpit] = VRAM_READ;
+./engine/mapmods/map_renderer_complex.h:105:		rda = VRAM_READ; 	// Dummy read.
+./engine/mapmods/map_renderer_complex.h:109:			rdt = VRAM_READ;
+./engine/mapmods/map_renderer_complex.h:122:		rdt = VRAM_READ; 	// Dummy read.
+./engine/mapmods/map_renderer_complex.h:126:			rdt = VRAM_READ;
+./engine/mapmods/map_renderer_complex.h:152:					while (rda = VRAM_READ) {
+./engine/mapmods/map_renderer_complex.h:157:							rdct = VRAM_READ;
+./engine/mapmods/map_renderer_complex.h:160:							rdm = VRAM_READ;
+
+== /MAP_CLEAR_LIST_ADDRESS/
+./config.h:9:#define MAP_CLEAR_LIST_ADDRESS	0x2c40	// To store map persistence in VRAM.
+./mainloop.h:100:		vram_adr (MAP_CLEAR_LIST_ADDRESS);
+./mainloop.h:121:			vram_write (tile_got, MAP_CLEAR_LIST_ADDRESS + (rda << 1) + rda, 24);
+./mainloop.h:165:		vram_read (tile_got, MAP_CLEAR_LIST_ADDRESS + (rda << 1) + rda, 24);
+
+== /bank_bg|bank_spr/
+./game.c:108:	bank_spr (1);
+./game.c:109:	bank_bg (0);
+./my/pres.h:31:	bank_bg (0);
+
+== /ppu_system|ntsc/
+./game.c:113:	ntsc = ppu_system ();
+./mainloop.h:284:	ntsc_frame = level_reset = warp_to_level = 0; 
+./mainloop.h:356:		++ ntsc_frame; if (ntsc_frame == 6) ntsc_frame = 0;
+./mainloop.h:358:		if (paused == 0 && (ntsc == 0 || ntsc_frame)) {
+./ram/bss.h:8:unsigned char ntsc, ntsc_frame;
+
+== /split/
+./my/effects.h:5:// Add here palette cycles/etc, splits...
+
+== /ZEROPAGE|zpsym/
+./definitions.h:8:#pragma zpsym ("PALUPDATE");
+./game.c:49:#pragma bssseg (push,"ZEROPAGE")
+./game.c:50:#pragma dataseg(push,"ZEROPAGE")
+
+== /__fastcall__/
+
+
+== /ptr1/
+./engine/printer.h:131:		__asm__ ("sta ptr1");
+./engine/printer.h:132:		__asm__ ("stx ptr1+1");
+./engine/printer.h:133:		__asm__ ("lda (ptr1), y");
+./engine/printer.h:233:	__asm__ ("sta ptr1");
+./engine/printer.h:235:	__asm__ ("sta ptr1 + 1");
+./engine/printer.h:237:	__asm__ ("lda (ptr1), y");		// A = c_behs [_t]
+
+== /SCROLL_Y|SPRITE_ADJUST|TOP_ADJUST/
+./autodefs.h:40:#define TOP_ADJUST				2
+./autodefs.h:41:#define SCROLL_Y				8
+./autodefs.h:45:#define TOP_ADJUST				4
+./autodefs.h:46:#define SCROLL_Y				8
+./autodefs.h:50:#define TOP_ADJUST				6
+./autodefs.h:51:#define SCROLL_Y				8
+./autodefs.h:55:#define TOP_ADJUST				6
+./autodefs.h:56:#define SCROLL_Y				12
+./autodefs.h:59:#define SPRITE_ADJUST			8*TOP_ADJUST - SCROLL_Y - 16 - 1
+./engine/cocos.h:141:				rdx, rdy + SPRITE_ADJUST, 
+./engine/enemmods/enem_pezon.h:8:	_en_x1, _en_y1 + SPRITE_ADJUST, 
+./engine/enemmods/enem_saw.h:80:	rdx, rdy + SPRITE_ADJUST,
+./engine/enengine.h:622:						_en_y + jitter [15 - rda] + SPRITE_ADJUST, 
+./engine/enengine.h:1138:				_en_x + en_spr_x_mod, _en_y + SPRITE_ADJUST, 
+./engine/hotspots.h:46:		hrx, hry + SPRITE_ADJUST, 
+./engine/interactives.h:10:			interactives_yx [gpit] << 4, (interactives_yx [gpit] & 0xf0) + SPRITE_ADJUST,
+./engine/mapmods/map_renderer_complex.h:207:	_x = 0; _y = TOP_ADJUST; gp_ram = map_buff;
+./engine/mapmods/map_renderer_complex.h:232:			_y = ((chac_chacs_yx [gpit] & 0xf0) >> 3) + TOP_ADJUST;
+./engine/mapmods/map_renderer_fast.h:16:	_x = rdx << 1; _y = (rdy << 1) + TOP_ADJUST; _t = rdt;
+./engine/player.h:97:			prx, pry + SPRITE_ADJUST, 
+./engine/playermods/bullets.h:104:				bx [bi], SPRITE_ADJUST + by [bi], 
+./engine/printer.h:243:	_y = TOP_ADJUST + (_y << 1);
+./engine/propellers.h:17:			((((rda >> 3) & 0xfe) + TOP_ADJUST) << 5)
+./engine/shines.h:28:			shine_active_y = (rda & 0xf0) + (rand8 () & 7) + SPRITE_ADJUST + 16;
+./engine/textbox.h:19:	gp_ram = rdm ? ((unsigned char *) box_buff) : (map_buff + (((_y - TOP_ADJUST) >> 1) << 4));
+./game.c:128:			scroll (0, SCROLL_Y);
+./mainloop/no.h:8:		prx + NO_OFFS_X, pry + NO_OFFS_Y + SPRITE_ADJUST,
+./mainloop/resonators.h:11:			hry + RESONATOR_COUNTER_OFFS_Y + SPRITE_ADJUST, 
+./mainloop/shaker.h:8:	scroll (254 + (rand8 () & 3), SCROLL_Y - 2 + (rand8 () & 3));
+./mainloop/shaker.h:9:	if (shaker_ct == 0) scroll (0, SCROLL_Y);
+
+== /GAME_AREA_/
+./autodefs.h:39:#ifdef GAME_AREA_TOP
+./autodefs.h:44:#ifdef GAME_AREA_MIDDLE
+./autodefs.h:49:#ifdef GAME_AREA_BOTTOM
+./autodefs.h:54:#ifdef GAME_AREA_CUSTOM
+./config.h:4://#define GAME_AREA_TOP
+./config.h:5:#define GAME_AREA_MIDDLE
+./config.h:6://#define GAME_AREA_BOTTOM
+./config.h:7://#define GAME_AREA_CUSTOM
+
+== /PAD_SELECT|PAD_START/
+./mainloop/cheat.h:5:if ((pad0 & (PAD_B|PAD_SELECT|PAD_UP)) == (PAD_B|PAD_SELECT|PAD_UP)) break;
+./mainloop/pause.h:5:if (pad_this_frame & PAD_START) {
+./my/pres.h:28:		if (pad_this_frame & (PAD_A|PAD_B|PAD_START)) break;
+
+== /oam_size/
+

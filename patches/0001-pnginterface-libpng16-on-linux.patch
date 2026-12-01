@@ -1,0 +1,17 @@
+--- a/pnginterface.bas	2026-10-31 12:40:30.407460055 +0100
++++ b/pnginterface.bas	2026-10-31 12:40:30.409072045 +0100
+@@ -1,4 +1,13 @@
+-#define __LIBPNG_VERSION 12
++' Select the libpng header that matches the libpng actually linked.
++' Windows builds of AGNES ship libpng 1.2 DLLs; modern Linux distros ship 1.6.
++' Override from the command line with: fbc -d __LIBPNG_VERSION=16 ...
++#ifndef __LIBPNG_VERSION
++	#ifdef __FB_LINUX__
++		#define __LIBPNG_VERSION 16
++	#else
++		#define __LIBPNG_VERSION 12
++	#endif
++#endif
+ 
+ #include once "png.bi"
+ #include once "crt.bi"

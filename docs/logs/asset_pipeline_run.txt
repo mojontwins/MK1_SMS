@@ -1,0 +1,25 @@
+Generating pals
+could not open image file 
+mkts [], pals mode. Palettes from gfx/palts0.png extracted to dev/work/palts0.h, label = palts0
+could not open image file 
+mkts [], pals mode. Palettes from gfx/palss0.png extracted to dev/work/palss0.h, label = palss0
+Exporting chr
+Processing script import_patterns.spt, platform = 0
+mkts [], chars mode. 64 patterns extracted
+mkts [], tilemap mode. 56 patterns extracted from 16 2x2 tiles. Next = 120
+Filling with zeroes until bc=4096
+Resetting patterns pool!
+mkts [], sprites mode. 28 patterns extracted from 6 2x3 metasprites. Next = 28
+mkts [], sprites mode. 34 patterns extracted from 6 2x3 metasprites. Next = 62
+mkts [], sprites mode. 3 patterns extracted from 2 2x2 metasprites. Next = 65
+mkts [], sprites mode. 8 patterns extracted from 3 2x2 metasprites. Next = 73
+Filling with zeroes until bc=8192
+Exporting enems
+MK1 v2.0 eneexp3 ~ yadjust: 1 ~  Enems: 27 (108 bytes) ~  Hotspots: 9 (18 bytes) ~ DONE!
+Compiling enembehs
+MK1 v2.0 pencompiler v0.3 ~  Compiling ~ Writing index ~ 2 enbehs written (25 bytes) ~ DONE!
+Making map
+MK1 v2.0 rle53mapMK1 ~ Offset 1 ~ Reading MAP (1728 bytes) ~ Compressing ~ Writing ~ Wrote decos (9 bytes) ~ Wrote MAP (143 bytes) ~ Wrote locks (0 bytes) ~  DONE!
+Building script
+MK1 v2.0 mscmk1 1.1 ~ Parsing ../dev/assets/mscnes.h ~ Finished. ~ DONE!
+DONE

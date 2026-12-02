@@ -30,7 +30,7 @@ int main(int argc,char**argv){
   fc.region=Cartridge::CartridgePAL; fc.system=Cartridge::CartridgeSMS;
   if(!core->LoadROM(argv[1], pal ? &fc : NULL)){fprintf(stderr,"load failed\n");return 1;}
   int frames=atoi(argv[2]); std::string pre=argv[3];
-  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; struct Fill{unsigned a,b,v; int f0,f1;}; std::vector<Fill> fills; int profFrom=-1, profTo=-1; std::string profOut; unsigned trA=0,trB=0; std::string trOut; FILE*trF=0; int syncPC=-1; int watchPC=-1; unsigned vwA=0,vwB=0; FILE*vwF=0; std::vector<u8> vwLast; unsigned wA=0,wB=0; FILE*wF=0; FILE*pcF=0; FILE*satF=0;
+  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; struct Fill{unsigned a,b,v; int f0,f1;}; std::vector<Fill> fills; int profFrom=-1, profTo=-1; std::string profOut; unsigned trA=0,trB=0; std::string trOut; FILE*trF=0; int syncPC=-1; int watchPC=-1; u16 prevPC=0; unsigned vwA=0,vwB=0; FILE*vwF=0; std::vector<u8> vwLast; unsigned wA=0,wB=0; FILE*wF=0; FILE*pcF=0; FILE*satF=0;
   for(int i=4;i<argc;i++){ if(!strcmp(argv[i],"--profile")&&i+2<argc){ sscanf(argv[++i],"%d-%d",&profFrom,&profTo); profOut=argv[++i]; continue; }
     if(!strcmp(argv[i],"--vwatch")&&i+2<argc){ sscanf(argv[++i],"%x-%x",&vwA,&vwB); vwF=fopen(argv[++i],"w"); continue; }
     if(!strcmp(argv[i],"--watch")&&i+3<argc){ sscanf(argv[++i],"%x",&watchPC); sscanf(argv[++i],"%x-%x",&wA,&wB); wF=fopen(argv[++i],"w"); continue; }
@@ -61,7 +61,8 @@ int main(int argc,char**argv){
           fprintf(o,"P6\n%d %d\n255\n",ri.screen_width,ri.screen_height); for(int q=0;q<ri.screen_width*ri.screen_height;q++) fwrite(&fb[q*4],1,3,o); fclose(o); shotPending=0; } }
       if(vwF){ u8*vr=core->GetVideo()->GetVRAM(); if(vwLast.empty()) vwLast.assign(vr+vwA,vr+vwB+1);
         else if(memcmp(vwLast.data(),vr+vwA,vwB-vwA+1)){ fprintf(vwF,"%d %04X ",f,cpu->GetState()->PC->GetValue()); for(unsigned a=vwA;a<=vwB;a++) fprintf(vwF,"%02x",vr[a]); fputc(10,vwF); vwLast.assign(vr+vwA,vr+vwB+1);} }
-      if(wF && cpu->GetState()->PC->GetValue()==(u16)watchPC){ fprintf(wF,"%d ",f); for(unsigned a=wA;a<=wB;a++) fprintf(wF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,wF); }
+      if(wF && cpu->GetState()->PC->GetValue()==(u16)watchPC){ u16 sp=cpu->GetState()->SP->GetValue(); fprintf(wF,"%d prev=%04X sp=%04X ret=%02X%02X ",f,prevPC,sp,core->GetMemory()->Retrieve(sp+1),core->GetMemory()->Retrieve(sp)); for(unsigned a=wA;a<=wB;a++) fprintf(wF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,wF); }
+      prevPC=cpu->GetState()->PC->GetValue();
       if(cpu->GetState()->PC->GetValue()!=(u16)syncPC) continue;
       ++f;
       for(auto&h:holds){ if(f==h.a){ if(h.pause) core->KeyPressed(Joypad_1,Key_Start); else core->KeyPressed(Joypad_1,h.k);}

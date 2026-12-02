@@ -97,6 +97,9 @@ void player_render (void) {
 		#ifdef MAP_SCROLL_VERTICAL
 			scr_dy = pdy;
 		#endif
+		#ifdef SPR_STREAM_RES
+			spr_stream (spr_player [psprid]);
+		#endif
 		oam_index = oam_meta_spr (
 			prx, scr_y (pry), 
 			oam_index, 

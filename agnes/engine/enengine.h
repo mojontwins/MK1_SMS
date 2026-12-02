@@ -1190,6 +1190,9 @@ skipdo:
 
 		if (en_spr != 0xff) {
 			rdy = scr_y (_en_y);
+			#ifdef SPR_STREAM_ENEMS
+				if (scr_vis) spr_stream (spr_enems [en_spr]);
+			#endif
 			if (scr_vis) oam_index = oam_meta_spr (
 				_en_x + en_spr_x_mod, rdy, 
 				oam_index, 

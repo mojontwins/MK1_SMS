@@ -416,4 +416,8 @@ unsigned char en_spr_id [EN_SLOTS];
     #endif
 #endif
 
+#ifdef LEVEL_TMAPS_RAM
+	unsigned char tmaps_ram [LEVEL_TMAPS_RAM];	// SMS: this level's metatiles
+#endif
+
 #include "my/extra_vars.h"              // Custom extra variables

@@ -63,7 +63,7 @@
         PUBLIC  _oam_clear, _oam_size, _oam_spr, _oam_meta_spr, _oam_hide_rest
         PUBLIC  _pal_all, _pal_bg, _pal_spr, _pal_col, _pal_clear, _pal_bright
         PUBLIC  _pad_poll, _pad_trigger, _pad_state
-        PUBLIC  _scroll, _split, _nt_row_upload
+        PUBLIC  _scroll, _split, _nt_row_upload, _vram_job, _hal_job_n, _spr_tiles_at
         PUBLIC  _bank_bg, _bank_spr, _bankswitch
         PUBLIC  _rand8, _rand16, _set_rand
         PUBLIC  _set_vram_update, _vram_adr, _vram_put, _vram_fill, _vram_inc
@@ -249,6 +249,49 @@ irq_row:
         outi                            ; 16 cycles + jp: 26 per byte (safe pace)
         jp      nz, irq_row
 irq_norow:
+
+        ; --- 3c. VRAM jobs: blocks queued with vram_job () (the engine's
+        ;     streamed sprite cells), records {vram, src, tiles}. Copied at the
+        ;     safe pace like the row above, so a long one may go on past the
+        ;     end of vblank (the screen top is drawn meanwhile).
+        ld      a, (_hal_job_n)
+        or      a
+        jr      z, irq_nojob
+        ld      e, a                    ; E = jobs
+        ld      hl, hal_jobs
+irq_job:
+        ld      c, (hl)
+        inc     hl
+        ld      b, (hl)
+        inc     hl
+        ld      a, c
+        out     (VDP_CTRL), a
+        ld      a, b
+        or      $40
+        out     (VDP_CTRL), a
+        ld      c, (hl)
+        inc     hl
+        ld      b, (hl)
+        inc     hl
+        ld      d, (hl)                 ; D = tiles
+        inc     hl
+        push    hl
+        ld      h, b
+        ld      l, c                    ; HL = src
+        ld      c, VDP_DATA
+irq_job_t:
+        ld      b, 32
+irq_job_b:
+        outi                            ; 16 + 10: 26 cycles a byte
+        jp      nz, irq_job_b
+        dec     d
+        jr      nz, irq_job_t
+        pop     hl
+        dec     e
+        jr      nz, irq_job
+        xor     a
+        ld      (_hal_job_n), a
+irq_nojob:
 
         ; --- 4. scroll ---------------------------------------------------------
         ld      a, (hal_scroll_x)
@@ -514,6 +557,8 @@ oms_loop:
         ld      a, (de)                 ; dx
         cp      $80
         jr      z, oms_done
+        cp      $81                     ; streamed cell (smsgfx STREAM): ends too
+        jr      z, oms_done
         inc     de
         add     a, c
         ex      af, af'                 ; A' = screen x
@@ -761,6 +806,71 @@ _nt_row_upload:
         ld      (hal_row_src), de
         ld      a, c
         ld      (hal_row_len), a
+        ret
+
+; void vram_job (unsigned int vram, const unsigned char *src, unsigned char tiles)
+; __z88dk_callee: queue tiles * 32 bytes from src (RAM, or ROM in a fixed
+; bank) to VRAM for the next vblank. Up to HAL_JOBS per frame; more are
+; dropped (hal_job_n == HAL_JOBS). src must stay as it is until the vblank:
+; hal_job_n goes back to 0 when the jobs are done.
+        defc    HAL_JOBS = 4
+_vram_job:
+        pop     hl                      ; return
+        pop     bc                      ; C = tiles
+        pop     de                      ; src
+        ex      (sp), hl                ; HL = vram, return back on the stack
+        di
+        ld      a, (_hal_job_n)
+        cp      HAL_JOBS
+        jr      nc, vj_out
+        push    de
+        push    hl
+        ld      l, a
+        add     a, a
+        add     a, a
+        add     a, l                    ; 5 bytes a record
+        ld      l, a
+        ld      h, 0
+        ld      de, hal_jobs
+        add     hl, de
+        pop     de                      ; vram
+        ld      (hl), e
+        inc     hl
+        ld      (hl), d
+        inc     hl
+        pop     de                      ; src
+        ld      (hl), e
+        inc     hl
+        ld      (hl), d
+        inc     hl
+        ld      (hl), c
+        ld      hl, _hal_job_n
+        inc     (hl)
+vj_out:
+        ld      a, (hal_irq_ok)
+        or      a
+        ret     z
+        ei
+        ret
+
+; void spr_tiles_at (unsigned char hi) __z88dk_fastcall: where the sprite
+; patterns are. 0: tiles 0..255 ($0000), so the background can use 256..447;
+; else tiles 256..511 ($2000), the default.
+_spr_tiles_at:
+        ld      a, l
+        or      a
+        ld      a, $fb
+        jr      z, sta_set
+        ld      a, $ff
+sta_set:
+        di
+        out     (VDP_CTRL), a
+        ld      a, $86
+        out     (VDP_CTRL), a
+        ld      a, (hal_irq_ok)
+        or      a
+        ret     z
+        ei
         ret
 
 _split:                                 ; callee (x, y): NES sprite-0 split; not used on SMS
@@ -1045,6 +1155,8 @@ hal_fade_row:   defw    0
 _pause_req:     defb    0
 hal_pal_base:   defs    32
 hal_pal_out:    defs    32
+_hal_job_n:     defb    0
+hal_jobs:       defs    5 * 4           ; HAL_JOBS records {vram, src, tiles}
 
         SECTION data_user               ; initialised (copied from ROM by crt0)
 hal_bright:     defb    4               ; normal brightness

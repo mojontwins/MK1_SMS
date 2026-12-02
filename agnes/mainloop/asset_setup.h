@@ -9,8 +9,15 @@
 	c_pal_bg = 		l_pal_bg [level];
 	c_pal_fg = 		l_pal_fg [level];
 	
-	c_ts_tmaps = 	l_ts_tmaps [level];
-	c_ts_pals = 	l_ts_pals [level];
+	#ifdef LEVEL_TMAPS_RAM
+		// SMS: the metatiles are in a data bank (smsgfx TMAPSOUT): this
+		// level's go to RAM. l_ts_tmaps has resource ids.
+		lib_copy (l_ts_tmaps [level], tmaps_ram);
+		c_ts_tmaps = 	tmaps_ram;
+	#else
+		c_ts_tmaps = 	l_ts_tmaps [level];
+		c_ts_pals = 	l_ts_pals [level];
+	#endif
 	c_behs = 		l_behs [level];
 	spr_enems = 	l_spr_enems [level];
 
@@ -40,6 +47,16 @@
 	#if defined (ENABLE_INTERACTIVES) && defined (INTERACTIVES_FROM_CODE)
 		c_interactives = 
 					l_interactives [level];
+	#endif
+
+	#ifdef LEVEL_GFX_SETS
+		// SMS: this level's background tiles and sprite set (resource ids in
+		// l_bg_tiles / l_spr_set, assets/levelset.h). The display is off.
+		lib_vram (l_bg_tiles [level], LEVEL_BG_VRAM);
+		lib_vram (l_spr_set [level], LEVEL_SPR_VRAM);
+		#ifdef SPR_STREAM_RES
+			spr_stream_reset ();
+		#endif
 	#endif
 	
 #else

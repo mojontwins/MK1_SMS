@@ -12,10 +12,8 @@ void propellers_do (void) {
 	rdb = half_life << 1;
 	gpit = prp_idx; while (gpit --) {
 		rda = prp_yx [gpit];
-		gp_addr = 0x2000 + (
-			((rda & 0xf) << 1) | 
-			((((rda >> 3) & 0xfe) + TOP_ADJUST) << 5)
-		);
+		// SMS: NT_ADDR (sms_runtime/engine_sms.h), 2 bytes a cell
+		gp_addr = NT_ADDR ((rda & 0xf) << 1, ((rda >> 3) & 0xfe) + TOP_ADJUST);
 		_n = rdb + PROPELLERS_BASE_PATTERN; ul_putc ();
 		++ _n; ul_putc ();
 	}

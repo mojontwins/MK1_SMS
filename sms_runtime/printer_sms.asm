@@ -302,19 +302,24 @@ pu_loop:
         jr      pu_loop
 
 ; ---------------------------------------------------------------------------
-; void cls (void): clear the visible name table ($3800, 32 x 28 words)
+; void cls (void): clear the visible name table ($3800, 32 x 28 words) with
+; the font's space: tile 0 + ul_attr (high byte), so a font at tile 256 works
 _cls:
         ld      hl, $3800
         call    _vram_adr
         ld      c, VDP_DATA
-        xor     a
-        ld      d, 7                    ; 7 x 256 = 1792 bytes
-        ld      b, a
+        ld      a, (_ul_attr)
+        ld      e, a
+        ld      d, 7                    ; 7 x 128 words = 1792 bytes
+cls_o:
+        ld      b, 128
 cls_loop:
+        xor     a
         out     (c), a
+        out     (c), e
         djnz    cls_loop
         dec     d
-        jr      nz, cls_loop
+        jr      nz, cls_o
         ret
 
         SECTION bss_user

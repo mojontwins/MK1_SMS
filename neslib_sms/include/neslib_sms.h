@@ -58,6 +58,13 @@ void split (unsigned int x, unsigned int y) __z88dk_callee;
 // SMS: copy len bytes (1..255) from src to VRAM at the next vblank, before the
 // scroll registers are written (a scroller's incoming name-table row).
 void nt_row_upload (unsigned int vram, const unsigned char *src, unsigned char len) __z88dk_callee;
+// VRAM jobs: tiles * 32 bytes from src to VRAM at the next vblank (up to 4 a
+// frame). src must not change before then: hal_job_n is 0 again when done.
+void vram_job (unsigned int vram, const unsigned char *src, unsigned char tiles) __z88dk_callee;
+extern unsigned char hal_job_n;
+// Sprite patterns: spr_tiles_at (0) = tiles 0..255 (the background can then
+// use 256..447); spr_tiles_at (1) = tiles 256..511 (the default).
+void spr_tiles_at (unsigned char hi) __z88dk_fastcall;
 
 void bank_spr (unsigned char n) __z88dk_fastcall;
 void bank_bg (unsigned char n) __z88dk_fastcall;

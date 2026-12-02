@@ -1,0 +1,60 @@
+# Cheril the Writer SMS - librarian resources (agnes_lib pack)
+@rom 128
+# SFX first: their resource ids are the engine's SFX numbers (config.h).
+# ogt/sounds.s (FamiTone2, from sounds.ftm) -> ftsfx2vgm -> vgm2psg -sfx 23.
+# The NES game has 18 effects (0..17); 18 and 19 are not used by it.
+sfx_00      data/fx_00.psg     group=sfx    # START
+sfx_01      data/fx_01.psg     group=sfx    # TILE
+sfx_02      data/fx_02.psg     group=sfx    # OBJECT
+sfx_03      data/fx_03.psg     group=sfx    # USE
+sfx_04      data/fx_04.psg     group=sfx    # PHIT
+sfx_05      data/fx_05.psg     group=sfx    # DUMMY1
+sfx_06      data/fx_06.psg     group=sfx    # ENHIT
+sfx_07      data/fx_07.psg     group=sfx    # DUMMY2
+sfx_08      data/fx_08.psg     group=sfx    # JUMP
+sfx_09      data/fx_09.psg     group=sfx    # BULLET
+sfx_10      data/fx_10.psg     group=sfx    # COCO
+sfx_11      data/fx_11.psg     group=sfx    # SPRING
+sfx_12      data/fx_12.psg     group=sfx    # COUNT
+sfx_13      data/fx_13.psg     group=sfx    # BREAKH
+sfx_14      data/fx_14.psg     group=sfx    # HITTER
+sfx_15      data/fx_15.psg     group=sfx    # STEPON
+sfx_16      data/fx_16.psg     group=sfx    # FLOAT
+sfx_17      data/fx_17.psg     group=sfx    # BREAKB
+sfx_18      data/fx_00.psg     group=sfx    # RING (unused)
+sfx_19      data/fx_00.psg     group=sfx    # FANFARE (unused)
+# Level data: maps (rawmapchrrom list fragment, each map in any bank) and
+# enemies + hotspots (the engine reads them from their bank)
+@include    maps.bin.lst
+# Backgrounds of levels 2 and 3 (rawmapchrrom: bg_0, bg_3)
+@include    bgs.bin.lst
+enems_0     data/enems0.bin     group=levels
+enems_1     data/enems1.bin     group=levels
+enems_2     data/enems2.bin     group=levels
+enems_3     data/enems3.bin     group=levels
+enems_4     data/enems4.bin     group=levels
+# Music: ogt/music.txt (FamiTracker text export) -> ftxt2vgm -> vgm2psg
+mus_ingame    data/mus_00.psg
+mus_graveyard data/mus_01.psg
+mus_tech      data/mus_02.psg
+mus_pirate    data/mus_03.psg
+mus_cuts      data/mus_04.psg
+# Graphics: one background set per tileset, the common sprites, one sprite
+# set per level group, and the streamed cells (Cheril, the tank)
+ts0_tiles   assets/ts0_tiles.bin
+ts1_tiles   assets/ts1_tiles.bin
+ts2_tiles   assets/ts2_tiles.bin
+ts3_tiles   assets/ts3_tiles.bin
+spr_tiles   assets/spr_tiles.bin
+sprset_e0   assets/sprset_e0.bin
+sprset_e1   assets/sprset_e1.bin
+sprset_e2   assets/sprset_e2.bin
+sprset_e3   assets/sprset_e3.bin
+spr_stream  assets/spr_stream.bin
+# Metatiles of each tileset (copied to RAM at the level start)
+ts0_tmaps   assets/ts0_tmaps.bin
+ts1_tmaps   assets/ts1_tmaps.bin
+ts2_tmaps   assets/ts2_tmaps.bin
+ts3_tmaps   assets/ts3_tmaps.bin
+# Texts (texts/custom_texts.h, by cstr2bin)
+texts       data/texts.bin

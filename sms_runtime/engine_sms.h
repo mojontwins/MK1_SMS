@@ -18,6 +18,10 @@ void pr_ul_str_raw (void);       // the engine wraps it in pr_ul_str () with the
 void cls (void);
 extern unsigned char ul_attr;
 
+// Name table address of character (x, y), for gp_addr / ul_putc. The NES
+// engine wrote 0x2000 + x + (y << 5); the SMS name table has 2 bytes a cell.
+#define NT_ADDR(x, y)	(0x3800 + ((y) << 6) + ((x) << 1))
+
 // general_sms.asm
 void cm_two_points (void);
 void cm_three_points (void);

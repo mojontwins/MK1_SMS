@@ -1,0 +1,82 @@
+# Cheril the Writer - SMS sprites (smsgfx script)
+# Placeholders converted from the NES art (nes/ss.png, drawn in palss0
+# colours). Cell numbers are hex, like mkts, so assets/metasprites.h keeps
+# the NES names. Coordinates are pixels (the NES script used characters).
+#
+# VRAM: sprite patterns at $0000 (tiles 0..255); background tiles from 256.
+# The common sprites stay loaded; each level loads one sprite set on top
+# (SPRSET). Cheril herself (sspl) and the big tank (sscomp) are STREAM
+# sprites: one slot each, and the engine uploads the cell it draws.
+
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+SPRPAL 0,0,0  151,0,135  248,56,0  255,227,171  0,0,191  0,120,248  255,163,71  44,44,44  0,139,139  0,235,219  139,23,0  175,127,0  248,216,248
+NAMES HEX
+
+OPEN nes/ss.png
+
+# Bits: countdown numbers for resonators, shines
+SPRCHARSET bits, 0, 72, 13, 1
+
+# Cheril, 16x24, box 8x16 centred at the bottom. Streamed.
+SPRITES sspl, 0, 0, 2, 3, 6, 1, -4, -8 FLIPPED STREAM
+SPRITES sspl, 0, 24, 2, 3, 7, 1, -4, -8 STREAM
+SPRITES sspl, 96, 0, 2, 3, 2, 1, -4, -8 STREAM
+SPRITES sspl, 112, 24, 2, 3, 1, 1, -4, -8 STREAM
+
+# Items: empty, key, heart, resonator off, resonator on, explosion, No
+SPRITES ssit, 0, 96, 2, 2, 7, 1, 0, 0
+
+# Platforms, fanty, saw, occlusion
+SPRITES ssplat, 96, 80, 2, 2, 2, 1, 0, 0
+SPRITES ssfanty, 0, 80, 2, 2, 2, 1, 0, 0 FLIPPED
+SPRITES sssaw, 32, 80, 2, 2, 2, 1, 0, 0
+SPRITES ssocl, 64, 80, 2, 2, 1, 1, 0, 0
+
+# Simple items: item 1, place 1, used 1, item 2, place 2, used 2; items 3-5
+SPRITES sssit, 0, 112, 2, 2, 6, 1, 0, 0
+SPRITES sssit, 0, 128, 2, 2, 3, 1, 0, 0
+
+# Dynamic HUD: heart, key, kills, object, '=', digits 0..9
+OPEN hud_spr.png
+SPRCHARSET hud, 0, 0, 15, 1
+
+OPEN nes/ss.png
+
+# Level sets. Characters go first in each set, so the ones shared by two
+# sets get the same tiles.
+
+# Levels 0, 1 (NES spr_enems1)
+SPRSET sprset_e1, ../dev/assets/sprset_e1.bin
+SPRITES sschar1, 0, 224, 2, 3, 4, 1, 0, -8
+SPRITES ssen, 64, 48, 2, 3, 4, 1, 0, -8 FLIPPED BASE 4
+SPRITES ssbigf, 96, 160, 2, 3, 2, 1, 0, -8 FLIPPED
+
+# Level 3 (NES spr_enems0)
+SPRSET sprset_e0, ../dev/assets/sprset_e0.bin
+SPRITES sschar1, 0, 224, 2, 3, 4, 1, 0, -8
+SPRITES ssen, 0, 48, 2, 3, 4, 1, 0, -8 FLIPPED
+
+# Level 2 (NES spr_enems3)
+SPRSET sprset_e3, ../dev/assets/sprset_e3.bin
+SPRITES sschar2, 64, 224, 2, 3, 4, 1, 0, -8
+SPRITES ssen3, 96, 112, 2, 3, 2, 1, 0, -8 FLIPPED
+SPRITES ssen3, 64, 136, 2, 3, 4, 1, 0, -8 FLIPPED
+
+# Level 4 (NES spr_enems2)
+SPRSET sprset_e2, ../dev/assets/sprset_e2.bin
+SPRITES sschar2, 64, 224, 2, 3, 4, 1, 0, -8
+SPRITES ssen2, 0, 160, 2, 3, 6, 1, 0, -8 FLIPPED
+SPRITES ssss, 0, 144, 2, 2, 4, 1, 0, 0
+SPRITES sscomp, 0, 184, 4, 5, 4, 1, -8, -8 FLIPPED STREAM
+
+STREAMOUT ../dev/assets/spr_stream.bin
+
+# Sprite palette for each level (NES palss1..3), and the grey one the
+# resonators switch to. Row 0 = palss0 colour, row 1 = the level's.
+PALVARIANT lv1, remap_spr_lv1.png
+PALVARIANT lv2, remap_spr_lv2.png
+PALVARIANT lv3, remap_spr_lv3.png
+PALVARIANT grey, remap_spr_grey.png
+
+OUTPUT ../dev/assets/bg_none.bin, ../dev/assets/spr_tiles.bin, ../dev/assets/gfx_spr.h

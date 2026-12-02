@@ -6,6 +6,7 @@
 //        [--watch PC A-B file]  (with --sync: RAM range A..B each time the CPU reaches PC)
 //        (writes prefix_ram.bin and prefix_vram.bin at the end)
 //        [--sync PC]  (hex: frames are game frames, counted each time the CPU reaches PC)
+//        [--pcs file]  (PC and SP at the end of every frame: where a hung game is)
 //        [--poke ADDR=VAL@frame ...]  (hex ADDR and VAL: write RAM before that frame, for tests)
 #include "gearsystem.h"
 #include "Profiler.h"
@@ -24,10 +25,11 @@ int main(int argc,char**argv){
   GearsystemCore* core=new GearsystemCore(); core->Init(GS_PIXEL_RGBA8888);
   if(!core->LoadROM(argv[1])){fprintf(stderr,"load failed\n");return 1;}
   int frames=atoi(argv[2]); std::string pre=argv[3];
-  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; int profFrom=-1, profTo=-1; std::string profOut; unsigned trA=0,trB=0; std::string trOut; FILE*trF=0; int syncPC=-1; int watchPC=-1; unsigned vwA=0,vwB=0; FILE*vwF=0; std::vector<u8> vwLast; unsigned wA=0,wB=0; FILE*wF=0;
+  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; int profFrom=-1, profTo=-1; std::string profOut; unsigned trA=0,trB=0; std::string trOut; FILE*trF=0; int syncPC=-1; int watchPC=-1; unsigned vwA=0,vwB=0; FILE*vwF=0; std::vector<u8> vwLast; unsigned wA=0,wB=0; FILE*wF=0; FILE*pcF=0;
   for(int i=4;i<argc;i++){ if(!strcmp(argv[i],"--profile")&&i+2<argc){ sscanf(argv[++i],"%d-%d",&profFrom,&profTo); profOut=argv[++i]; continue; }
     if(!strcmp(argv[i],"--vwatch")&&i+2<argc){ sscanf(argv[++i],"%x-%x",&vwA,&vwB); vwF=fopen(argv[++i],"w"); continue; }
     if(!strcmp(argv[i],"--watch")&&i+3<argc){ sscanf(argv[++i],"%x",&watchPC); sscanf(argv[++i],"%x-%x",&wA,&wB); wF=fopen(argv[++i],"w"); continue; }
+    if(!strcmp(argv[i],"--pcs")&&i+1<argc){ pcF=fopen(argv[++i],"w"); continue; }
     if(!strcmp(argv[i],"--sync")&&i+1<argc){ sscanf(argv[++i],"%x",&syncPC); continue; }
     if(!strcmp(argv[i],"--trace")&&i+2<argc){ sscanf(argv[++i],"%x-%x",&trA,&trB); trOut=argv[++i]; continue; }
     if(!strcmp(argv[i],"--poke")&&i+1<argc){ Poke p; sscanf(argv[++i],"%x=%x@%d",&p.a,&p.v,&p.f); pokes.push_back(p); continue; }
@@ -80,6 +82,7 @@ int main(int argc,char**argv){
         profFrom,profTo,(unsigned long long)pr->GetTotalCycles(),pr->GetTotalCycles()/59736.0);
       for(auto fn:v) fprintf(o,"%04X %u %u %llu %llu %u %u\n",fn->address,fn->bank,fn->calls,(unsigned long long)fn->inclusive_cycles,(unsigned long long)fn->exclusive_cycles,fn->min_cycles,fn->max_cycles);
       fclose(o); pr->Enable(false); printf("profile %s\n",profOut.c_str()); }
+    if(pcF){ Processor* cp=core->GetProcessor(); fprintf(pcF,"%d %04X %04X\n",f,cp->GetState()->PC->GetValue(),cp->GetState()->SP->GetValue()); }
     if(trF){ fprintf(trF,"%d ",f); for(unsigned a=trA;a<=trB;a++) fprintf(trF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,trF); }
     for(int i=0;i<sc;i++) audioEnergy+= (long long)snd[i]*snd[i]/1024;
     for(int s:shots) if(s==f){ GS_RuntimeInfo ri; core->GetRuntimeInfo(ri);

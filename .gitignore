@@ -18,6 +18,8 @@ build.log
 tools/agnes_lib
 tools/vgm2psg
 tools/ftxt2vgm
+tools/ftsfx2vgm
+tools/cstr2bin
 test/emu/smsrun
 test/emu/smsshot
 test/emu/obj/
@@ -60,3 +62,12 @@ games/*/dev/helmet_scroll
 games/*/dev/assets/behs.h
 games/01_sgt_helmet/dev/helmet_scroll
 __pycache__/
+# Cheril (and later games): generated graphics, texts, backgrounds
+games/*/dev/assets/*.bin
+games/*/dev/assets/gfx_*.h
+games/*/dev/data/texts.bin
+games/*/dev/data/bgs.*
+games/02_cheril_the_writer/dev/assets/custom_texts.h
+games/02_cheril_the_writer/dev/assets/enems*.h
+games/*/dev/cheril
+!games/02_cheril_the_writer/dev/assets/behs.h

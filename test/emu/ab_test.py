@@ -51,6 +51,9 @@ def ignored(mapf):
         if p in s: out |= {s[p] - RAM_A, s[p] + 1 - RAM_A}
     if '__PSGlib_MusicStart' in s and 'snd_sfx_rate' in s:
         out |= set(range(s['__PSGlib_MusicStart'] - RAM_A, s['snd_sfx_rate'] + 2 - RAM_A))
+    # initialised data (HAL and sound driver state, after the BSS)
+    if '__DATA_head' in s and '__DATA_END_tail' in s:
+        out |= set(range(s['__DATA_head'] - RAM_A, s['__DATA_END_tail'] - RAM_A))
     return out
 
 def run(a, rom, mapf, L, seed, pre, pry_override=None):
@@ -127,7 +130,7 @@ def main():
     a = ap.parse_args()
     a.slots = 6 if a.mode == 'scroll' else 3
     os.makedirs(a.out, exist_ok=True)
-    ign = ignored(a.ref_map); names = bss_names(a.ref_map)
+    ign = ignored(a.ref_map) | ignored(a.test_map); names = bss_names(a.ref_map)   # both: HAL or sound data may sit at different places
     bad = 0; n = 0
     for L in [int(x) for x in a.levels.split()]:
         for seed in range(a.seeds):

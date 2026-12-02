@@ -1,0 +1,23 @@
+# Cheril the Writer - SMS background tiles for tileset 0 (smsgfx script)
+# Placeholder: nes/ts0.png as drawn for the NES (palts0 colours).
+# Background tiles start at 256 (sprites use 0..255): the font is 256..319,
+# the propeller frames 320..323, then the 48 metatiles.
+# No SPRPAL here: every background tile uses the background palette, since
+# the sprite palette changes from level to level.
+
+PREFIX ts0
+BGBASE 256
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+OPEN nes/font.png
+CHARSET font, 0, 0, 32, 2
+
+OPEN nes/propellers.png
+CHARSET propellers, 0, 0, 4, 1
+
+OPEN nes/ts0.png
+METATILES ts0, 0, 0, 16, 3
+
+TMAPSOUT ../dev/assets/ts0_tmaps.bin
+OUTPUT ../dev/assets/ts0_tiles.bin, ../dev/assets/spr_none.bin, ../dev/assets/gfx_ts0.h

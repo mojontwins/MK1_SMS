@@ -1,0 +1,25 @@
+# Cheril the Writer - SMS background tiles for tileset 1 (smsgfx script)
+# Placeholder: nes/ts1.png as drawn for the NES (palts1 colours), except
+# that the quicksand (metatile 10) has its own colour (170,85,85) where it
+# shared af7f00 with other tiles: those three colours cycle (my/extra_checks.h).
+# Background tiles start at 256 (sprites use 0..255): the font is 256..319,
+# the propeller frames 320..323, then the 48 metatiles.
+# No SPRPAL here: every background tile uses the background palette, since
+# the sprite palette changes from level to level.
+
+PREFIX ts1
+BGBASE 256
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+OPEN nes/font.png
+CHARSET font, 0, 0, 32, 2
+
+OPEN nes/propellers.png
+CHARSET propellers, 0, 0, 4, 1
+
+OPEN ts1.png
+METATILES ts1, 0, 0, 16, 3
+
+TMAPSOUT ../dev/assets/ts1_tmaps.bin
+OUTPUT ../dev/assets/ts1_tiles.bin, ../dev/assets/spr_none.bin, ../dev/assets/gfx_ts1.h

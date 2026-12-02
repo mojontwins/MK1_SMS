@@ -105,6 +105,13 @@ void hud_update (void) {
 	}
 #endif
 
+#if defined (KILLED_X) && defined (HUD_TILE_KILLED)
+	if (okilled != pkilled) {
+		okilled = pkilled;
+		hud_show (HUD_TILE_KILLED, pkilled);
+	}
+#endif
+
 #if defined (LIFE_X)			
 	if (olife != plife) {
 		olife = plife;

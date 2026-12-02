@@ -45,7 +45,7 @@ The table follows `dev/my/levelset.h` and `my/ci/*` of the CPC version.
 | Maps | All three expanded from the CPC maps (15×10 → 16×12). Fine-tune by hand afterwards |
 | Palettes | All four from the CPC, auto-converted, edited afterwards. Night/dusk tint the sprites too (as on the CPC) |
 | Music / SFX | Convert the CPC WYZ tunes and effects (AY → SN76489) |
-| Messages | Briefing on a level intro screen (level name + briefing). In-game messages in a text bar that temporarily replaces two map rows, then restores them (the scroller freezes the camera while it shows) |
+| Messages | Briefing on a level intro screen (level name + briefing). In-game messages in a text box in the middle of the screen that stops the game until button 1 or 2 is pressed (sprites hidden meanwhile); then the map under it is rebuilt and play goes on |
 | Language | English only for now |
 | Art | A guide of what's needed (`games/01_sgt_helmet/ART_GUIDE.md`). Missing pieces use auto-converted CPC graphics as placeholders |
 | HUD | The dynamic sprite HUD already in the engine (life, ammo, objects/hostages, keys) |
@@ -99,7 +99,7 @@ The CPC has 5 tunes: title, in-game A, in-game B, game over and stage clear. It 
 - **Decorations:** room decoration lists (computer, bombs, bike), drawn when entering a room.
 - **Persistence:** of broken walls and taken hostages. AGNES's map persistence keeps the list in VRAM on the SMS.
 - **Boulders:** pushed boulders against enemies (custom `on_tile_pushed`).
-- **Screens:** level intro screen, text bar, continue screen.
+- **Screens:** level intro screen, in-game text box, continue screen.
 - **Rays:** electric fences and rays are linear enemies of types 1–2 and evil tiles.
 
 ## 7. Order of work
@@ -110,7 +110,7 @@ The CPC has 5 tunes: title, in-game A, in-game B, game over and stage clear. It 
 4. ~~Palette variants~~ (done): `PALVARIANT`, auto-made from the CPC swaps, shown in the viewer.
 5. ~~Level structure~~ (done): `dev/assets/levelset.h` (8 levels: maps, enemy sets, start positions, life, palettes), `game.c` level loop with continue and ending. The maps and enemies are converted from `map_def/` by the build.
 6. Missions: **coded, partly tested**. In `dev/my/` (`extra_modules.h`, `extra_inits.h`, `extra_routines.h`, `on_entering_screen.h`, `map_renderer_customization.h`, `on_tile_got.h`, `on_enems_killed.h`, `helmet_decos.h`): classic bombs and return, goal, no ammo, hostages (13 → 21, tile_get, persistent), ghosts give keys and stay dead, bike, decorations, broken-wall persistence. Checked in the emulator: all 8 levels start with the right map, room, palette, life and decorations; the ending follows level 8. Boulders vs enemies (CPC `on_tile_pushed.h`) done in `my/on_tile_pushed.h` + `my/enems_custom.h`: a boulder pushed onto a type 3 kills it; types 4+ are pushed one tile and die against an obstacle or the screen edge; checked in the emulator. Pushing works holding button 1 (`FIRE_TO_PUSH_HELD`). Still to do: playing each mission through.
-7. ~~Intro screen, text bar, continue screen~~ (done). The text bar went to the **bottom** map row (char rows 22–23), not the top: the sprite HUD sits at the top. It is drawn through the update list (16 chars a frame), stays ~150 frames, then the map row comes back from `map_buff` (4 metatiles a frame); a room change redraws it over the new room. Code: `textbar_do ()` in `dev/my/extra_modules.h`, called from `my/effects.h`.
+7. ~~Intro screen, in-game messages, continue screen~~ (done). In-game messages first used a timed text bar over the bottom map row; in the scroller it could not line up with the screen edge (the name table is a ring, `cam_y` moves by pixels), so it became a text box in the middle of the screen that stops the game until button 1 or 2 is pressed (sprites hidden meanwhile); then the map under it is rebuilt and play goes on. `ingame_text ()` takes the message; `textbox_do ()` (called from `my/effects.h`, at the end of the frame) shows it. Code: `dev/my/extra_modules.h`.
 8. ~~WYZ → SN conversion~~ (done): `tools/wyz2vgm` runs the CPC WYZ player in a Z80 interpreter and converts the AY registers to SN76489 (see `docs/MUSIC_TOOLS.md`). The 5 tunes (title, in-game A/B alternating by level, game over, stage clear on the new "ZONE CLEAR" screen) and the 15 effects, mapped onto the engine's SFX ids in `dev/data/res.lst`. Converted at build time from `cpc/mus/*.mus` and `mus/` (instruments, effects, wrapper).
 9. Placeholder art replaced as the new art arrives.
 

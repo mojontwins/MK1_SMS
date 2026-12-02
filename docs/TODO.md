@@ -3,11 +3,11 @@
 ## Speed
 - **`oam_meta_spr`:** ~900 cycles per 16×16 enemy. Add a fixed 2×2 fast path.
 - **`player_move` → asm:** ~10 % of a frame.
+- **`bullets_move`:** now asm (3.9 % of a frame with bullets flying). What is left is mostly `scr_y`, `oam_spr` and the room context calls.
 - **Other configurations:** `ENEMS_MOVE_ASM` covers Helmet's configuration only (top-down; linear, fanty and pursuer enemies). Other configurations stop with `#error` and use the C version. The platformers (Jet Paco, Cheril, Espitene) need platforms and step-over enemies added first.
 - **Enemy copies:** now one `ldir` each way (~1,130 cycles per enemy). The rest would only go if the asm movers worked on the slot record directly and copied around the C hooks; not worth it while `enems_custom` runs for every enemy.
 
 ## Scroller
-- **Text bar:** it can sit up to 7 px above the bottom of the screen.
 - **Level design:** review the enemy placements now that two rooms are on screen.
 
 ## Maps

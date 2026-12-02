@@ -688,3 +688,9 @@ The per-enemy fields that `enems_move` works on (`en_t` … `en_state`, `enf_*`)
 Bullets keep their room (`broom`) and cross into the other room on screen; walls, fences and enemies are tested in the bullet's room (`scroll_room_ctx`). Enemies in the other room see the player's real position when it fits in 8 bits (near the boundary), can be shot, can touch the player and can shoot; enemy shots live in the player's room with a 16-bit y. Checked with scripted scenes in the emulator (level 8, rooms 5 → 4: a bullet crossing the boundary hits and kills an enemy in room 4; a fence in room 4 breaks and stays broken) and with the random A/B runs (55 of 298 enemy shots came from the other room). C and asm `enems_move` still match on every game frame (48 runs); the flick-screen build is unchanged (24 runs identical to the previous build).
 
 `smsshot` in game-frame mode (`--sync`) now writes a screenshot at the vblank after the game frame, when the frame is complete; before, sprites could be missing from it.
+
+## 22. bullets_move in Z80; messages as a modal text box
+
+`bullets_move` is Z80 (`engine/playermods/bullets_move_asm.h`, `BULLETS_MOVE_ASM`), with the C next to each piece as a comment; the C stays in `bullets.h` as the reference. Checked with `ab_test.py`: 48 runs identical on every game frame (1,358 bullets fired in the scroller runs, 16 room crossings, 13 fences broken). It reproduces the flick-screen C exactly, including a bullet near the top of the screen reading the attribute at `cy1 = 255` (`(by - 12) >> 4` is -1 as an int).
+
+Helmet's in-game messages are a modal text box instead of a timed bar (`my/extra_modules.h`): in the scroller a bar anchored to the screen edge could not line up (the ring moves by pixels), and with the game stopped a few pixels off centre do not show.

@@ -108,7 +108,7 @@ The 15 effects are the CPC WYZ effects (`mus\efectos.asm`, effect 0–14), conve
 
 ## 6. Texts, levels, palettes
 
-- Level names, briefings and in-game messages: `dev\my\extra_modules.h` and `dev\my\on_entering_screen.h`. Title, intro, game over, continue and ending screens: `dev\my\pres.h`. The font is upper case only.
+- Level names, briefings and in-game messages: `dev\my\extra_modules.h` and `dev\my\on_entering_screen.h`. In-game messages (`ingame_text ("...")`) show in a box that stops the game until button 1 or 2; up to 28 characters fit. Title, intro, game over, continue and ending screens: `dev\my\pres.h`. The font is upper case only.
 - Per level (map, enemy set, start room and position, life, palette, music): `dev\assets\levelset.h`.
 - General settings (speeds, ammo, enemy life...): `dev\config.h`.
 

@@ -19,7 +19,7 @@ The design follows `SCROLLER_STUDY.md`. This file describes what was built.
 - **Player between rooms.** No redraw: `scroll_player_room` moves `n_pant` and `py` by one room (where `flickscreen.h` ran), and `scroll_enter_room` does the rest of `prepare_scr`'s job: the hotspot, enemy shots moved to the new room's frame, and the game's `on_entering_screen` hook.
 - **tile_got** (hostages, broken walls) is kept for every room in RAM (`tg_all`, 24 bytes a room), instead of VRAM: rooms are decoded while the display is on.
 - **Sprites.** `scr_y (y)` turns a room-local y into a screen y for the room being drawn (`scr_dy`), and says whether it is on screen.
-- **Text bar.** Drawn over the two character rows at the bottom of the screen in the ring; the camera stops from the moment the message is queued until the bar is gone (`scroll_frozen`), and the bar is restored at the rows it was drawn on (`tb_cy`) and the player can't leave the screen meanwhile. Afterwards the rows under it are rebuilt from the window. In Helmet, the level's message shows once (not on every room), and the computer room's every time.
+- **Messages.** Helmet shows them in a modal text box (`my/extra_modules.h`): the game stops, the box is drawn in three character rows of the ring around the middle of the screen (up to 7 px off centre, which does not show), and after the button its metatile rows are rebuilt from the window (`scroll_row_send`). Nothing moves meanwhile, so nothing needs freezing (`scroll_frozen` remains for games that want a timed bar). In Helmet, the level's message shows once (not on every room), and the computer room's every time.
 
 ## Code
 
@@ -42,6 +42,5 @@ The design follows `SCROLLER_STUDY.md`. This file describes what was built.
 
 ## Not done yet
 
-- The text bar can sit up to 7 px above the bottom when `cam_y` isn't a multiple of 8.
 - Maps more than one room wide (horizontal scrolling) are not supported.
 - Level design: the rooms were designed as separate screens; some enemy placements may need a look now that two rooms are visible at once.

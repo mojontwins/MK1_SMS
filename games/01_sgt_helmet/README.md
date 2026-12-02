@@ -17,7 +17,7 @@ The game is now the **Edición Definitiva**: the 8 levels of the CPC version, on
 | Maps and enemies | the 3 CPC maps and 5 enemy sets, expanded to 16×12 rooms (`map_def/`) |
 | 8 levels | done: maps, enemy sets, start positions, life, palettes; level intro, continue, ending |
 | Missions | coded (goal, hostages, classic bombs, no ammo, ghosts give keys, bike); not all played through yet |
-| Messages | level intro screen (number, name, briefing); in-game text bar over the bottom map row, restored after ~3 s |
+| Messages | level intro screen (number, name, briefing); in-game messages in a text box that stops the game until button 1 or 2 is pressed |
 | Title / ending screens | text screens for now |
 | Vertical scroller | `build.bat scroll`: camera with dead zone, two-room window, 6 enemy slots, in Z80 (`docs/SCROLLER.md`) |
 | Music / SFX | the 5 CPC WYZ tunes and 15 effects, converted to SN76489 by `tools/wyz2vgm` at build time |

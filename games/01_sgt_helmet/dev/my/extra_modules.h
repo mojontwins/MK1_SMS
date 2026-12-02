@@ -39,25 +39,26 @@ const unsigned char * const level_briefings [] = {
 // Prototypes for things defined later (frame.h)
 void hud_show (unsigned char icon, unsigned char val);
 
-// In-game messages: the text bar (CPC: ingame_text on the top line).
-// It covers map row 11 (char rows 22-23, the bottom copy row of each room;
-// the top would clash with the sprite HUD): row 22 blank, row 23 the text
-// centred.
-// Drawn through the update list, 16 chars a frame; shown TB_FRAMES frames,
-// then the map row is restored from map_buff, 4 metatiles a frame.
-// A room change redraws the map, so the bar is drawn again if still on.
+// In-game messages: a text box that stops the game until it is dismissed
+// (CPC: ingame_text on the top line).
+// ingame_text () only takes the message. At the end of the frame (my/effects.h,
+// before the wait for the next frame) textbox_do () sees it and:
+//   - hides the sprites and draws the box: 3 character rows in the middle of
+//     the screen (blank, the text centred, blank), 2 characters wider than
+//     the text on each side, through the update list;
+//   - waits until no button is pressed, then for button 1 or 2;
+//   - puts the map back under the box (whole metatile rows) and returns:
+//     the game goes on, and the sprites come back on the next frame.
+// In the scroller the box rows are rows of the name-table ring; they may be
+// up to 7 px off the centre of the screen (cam_y is not a multiple of 8),
+// which does not show while the game is stopped.
 
-#define TB_ROW			22
-#define TB_FRAMES		150
-#define TB_IDLE			0
-#define TB_DRAW			1
-#define TB_SHOW			2
-#define TB_RESTORE		3
+#define TBX_ROW			10		// first screen character row of the box (rows 10-12)
 
 const unsigned char *ingame_msg;
-unsigned char tb_phase, tb_i, tb_timer, tb_len, tb_col, tb_crow;
+unsigned char tb_len, tb_col, tb_w, tb_i, tb_j;
 #ifdef MAP_SCROLL_VERTICAL
-	unsigned int tb_cy;		// map character row of the bar, fixed while it is up
+	unsigned int tb_cy;		// map character row of the box top
 #endif
 
 void ingame_text (const unsigned char *s) {
@@ -66,75 +67,65 @@ void ingame_text (const unsigned char *s) {
 	ingame_msg = s;
 	tb_len = 0; while (s [tb_len]) ++ tb_len;
 	while (tb_len && s [tb_len - 1] == ' ') -- tb_len;
-	tb_col = (32 - tb_len) >> 1;
-	tb_phase = TB_DRAW; tb_i = 0; tb_timer = TB_FRAMES;
-	#ifdef MAP_SCROLL_VERTICAL
-		scroll_frozen = 1;	// from now on, so the bar is drawn and restored in one place
-	#endif
 }
 
-void textbar_do (void) {
-	switch (tb_phase) {
-		case TB_DRAW:
-			#ifdef MAP_SCROLL_VERTICAL
-				// The two character rows at the bottom of the screen, in the
-				// name-table ring (up to 7 px off when cam_y isn't a multiple of 8).
-				// Taken once: the restore must use the same rows.
-				if (tb_i == 0) tb_cy = (cam_y >> 3) + 22;
-				tb_crow = tb_cy % 28;
-			#endif
-			rdb = 16; while (rdb --) {
-				#ifdef MAP_SCROLL_VERTICAL
-					gp_addr = 0x3800 + (((tb_i < 32 ? tb_crow : (tb_crow + 1) % 28)) << 6) + ((tb_i & 31) << 1);
-				#else
-					if ((tb_i & 15) == 0) gp_addr = 0x3800 + ((TB_ROW + TOP_ADJUST) << 6) + (tb_i << 1);
-				#endif
-				rda = ' ';
-				if (tb_i >= 32) {
-					rdc = tb_i - 32 - tb_col;	// position in the text
-					if (rdc < tb_len) rda = ingame_msg [rdc];
-				}
-				_n = rda - 32; ul_putc ();
-				++ tb_i;
-			}
-			if (tb_i == 64) tb_phase = TB_SHOW;
-			break;
-		case TB_SHOW:
-			if (-- tb_timer == 0) { tb_phase = TB_RESTORE; tb_i = 0; }
-			break;
-		case TB_RESTORE:
-			#ifdef MAP_SCROLL_VERTICAL
-				// The one or two metatile rows under the bar, whole, from the window
-				{
-					unsigned int r = (tb_cy + tb_i) >> 1;
-					if (tb_i == 0 || r != (tb_cy >> 1)) {
-						sr_row = r;
-						scroll_row_send ();
-					}
-				}
-				if (++ tb_i == 2) tb_phase = TB_IDLE;
-			#else
-			rdb = 4; while (rdb --) {
-				_x = tb_i << 1; _y = TB_ROW + TOP_ADJUST; _t = map_buff [176 + tb_i];
-				update_list_tile ();
-				++ tb_i;
-			}
-			if (tb_i == 16) tb_phase = TB_IDLE;
-			#endif
-			break;
+// Next frame: the update list goes to VRAM, then it is empty again
+void tb_frame (void) {
+	ppu_waitnmi (); clear_update_list ();
+}
+
+void textbox_do (void) {
+	if (!ingame_msg) return;
+
+	tb_w = tb_len + 4; if (tb_w > 32) tb_w = 32;
+	tb_col = (32 - tb_w) >> 1;
+
+	// Sprites off; what the main loop has queued goes out first
+	oam_clear ();
+	tb_frame ();
+
+	// The box: one character row a frame (the update list takes 32)
+	#ifdef MAP_SCROLL_VERTICAL
+		tb_cy = (cam_y >> 3) + TBX_ROW;
+	#endif
+	for (tb_j = 0; tb_j < 3; ++ tb_j) {
+		#ifdef MAP_SCROLL_VERTICAL
+			gp_addr = 0x3800 + (((tb_cy + tb_j) % 28) << 6) + (tb_col << 1);
+		#else
+			gp_addr = 0x3800 + ((TBX_ROW + TOP_ADJUST + tb_j) << 6) + (tb_col << 1);
+		#endif
+		for (tb_i = 0; tb_i < tb_w; ++ tb_i) {
+			rda = ' ';
+			if (tb_j == 1 && tb_i >= 2 && tb_i - 2 < tb_len) rda = ingame_msg [tb_i - 2];
+			_n = rda - 32; ul_putc ();
+		}
+		tb_frame ();
 	}
-	#ifdef MAP_SCROLL_VERTICAL
-		scroll_frozen = (tb_phase != TB_IDLE);
-	#endif
-}
 
-// Room change: the map was redrawn under the bar
-void textbar_on_new_screen (void) {
+	// Dismiss: all buttons up, then button 1 or 2
+	while (pad_poll (0) & (PAD_A | PAD_B)) tb_frame ();
+	while (!(pad_poll (0) & (PAD_A | PAD_B))) tb_frame ();
+
+	// The map under the box: the metatile rows it covers, whole
 	#ifdef MAP_SCROLL_VERTICAL
-		return;		// nothing is redrawn when the player changes room
+		// rows tb_cy .. tb_cy + 2 are in metatile rows tb_cy / 2 .. (tb_cy + 2) / 2
+		for (tb_j = 0; tb_j < 2; ++ tb_j) {
+			sr_row = (tb_cy >> 1) + tb_j;
+			scroll_row_send ();
+			tb_frame ();
+		}
+	#else
+		// rows 10-12 are in map rows 5 and 6, 8 metatiles a frame
+		for (tb_j = 5; tb_j < 7; ++ tb_j) {
+			for (tb_i = 0; tb_i < 16; ++ tb_i) {
+				_x = tb_i << 1; _y = (tb_j << 1) + TOP_ADJUST; _t = map_buff [(tb_j << 4) + tb_i];
+				update_list_tile ();
+				if ((tb_i & 7) == 7) tb_frame ();
+			}
+		}
 	#endif
-	if (tb_phase == TB_RESTORE) tb_phase = TB_IDLE;
-	else if (tb_phase != TB_IDLE) { tb_phase = TB_DRAW; tb_i = 0; }
+
+	ingame_msg = 0;
 }
 
 void level_won (void) {

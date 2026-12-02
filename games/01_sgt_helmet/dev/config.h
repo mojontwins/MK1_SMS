@@ -299,6 +299,8 @@
 #define ENEMS_EXPLODING_CELL 			48
 #define ENEMS_EXPLODING_CELLS_HIDES			// Define and the baddie will be substituted by the explosion
 
+#define BULLETS_MOVE_ASM				// SMS: bullets_move () in Z80 (engine/playermods/bullets_move_asm.h).
+										// Undefine to use the C version in engine/playermods/bullets.h.
 #define ENEMS_MOVE_ASM					// SMS: enems_move () in Z80 (engine/enems_move_asm.h).
 										// Undefine to use the C version in engine/enengine.h.
 

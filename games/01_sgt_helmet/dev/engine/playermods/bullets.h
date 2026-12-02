@@ -95,6 +95,9 @@ void bullets_destroy (void) {
 	sfx_play (SFX_DUMMY1, 2);
 }
 
+#ifdef BULLETS_MOVE_ASM
+	#include "engine/playermods/bullets_move_asm.h"
+#else
 void bullets_move (void) {
 	for (bi = 0; bi < MAX_BULLETS; ++ bi) {
 		if (bst [bi]) {
@@ -159,3 +162,4 @@ void bullets_move (void) {
 		}
 	}
 }
+#endif

@@ -1,7 +1,7 @@
 // MK1_SMS - Sgt. Helmet, Edicion Definitiva
 // on_entering_screen.h (CPC my/ci/entering_screen.h). Screen is on.
+// ingame_text () messages show at the end of the frame (my/effects.h).
 
-textbar_on_new_screen ();
 
 // Back to base with the bombs set: mission accomplished
 if (n_pant == 23 && f_1) level_won ();

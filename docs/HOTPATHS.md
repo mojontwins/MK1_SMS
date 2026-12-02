@@ -42,6 +42,7 @@ Static survey for 12 Espitene, the largest game:
 | `enems_move`, Helmet scroller, level 8, 4 live enemies (per frame) | 33,324 | 20,361 | 1.6× | `engine/enems_move_asm.h` |
 | `enems_move`, Helmet flick screen, level 8, 2 live enemies (per frame) | 13,652 | 9,024 | 1.5× | `engine/enems_move_asm.h` |
 | copies slot record ↔ `_en_*` (each way, per enemy) | 855 | 566 | 1.5× | `enengine.h` (one `ldir`, FINDINGS §20) |
+| `bullets_move`, Helmet scroller, level 8, firing (per frame) | 2,924 | 2,316 | 1.3× | `engine/playermods/bullets_move_asm.h` (own code 2,119 → 1,275) |
 
 The `general_sms.asm` row figures include the call from C. They were measured in `phase1_probe/tests/test_general.c`, which also checks the asm against the original C on 3,000 random cases per function: 0 mismatches (`logs/test_general_results.txt`). The C figures for those six functions come from the patched sccz80, i.e. *correct* C. The unpatched compiler is faster on some of them only because it computes wrong results (FINDINGS §10).
 

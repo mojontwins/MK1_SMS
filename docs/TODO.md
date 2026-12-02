@@ -4,7 +4,7 @@
 - **`oam_meta_spr`:** ~900 cycles per 16×16 enemy. Add a fixed 2×2 fast path.
 - **`player_move` → asm:** ~10 % of a frame.
 - **`bullets_move`:** now asm (3.9 % of a frame with bullets flying). What is left is mostly `scr_y`, `oam_spr` and the room context calls.
-- **Other configurations:** `ENEMS_MOVE_ASM` covers Helmet's configuration only (top-down; linear, fanty and pursuer enemies). Other configurations stop with `#error` and use the C version. The platformers (Jet Paco, Cheril, Espitene) need platforms and step-over enemies added first.
+- **Other configurations:** `ENEMS_MOVE_ASM` covers Helmet's configuration only (top-down; linear, fanty and pursuer enemies). Other configurations stop with `#error` and use the C version. The platformers (Jet Paco, Cheril, Espitene) need platforms and step-over enemies added first. Cheril in flick screen doesn't need it (half of each frame is idle); the side scroller will.
 - **Enemy copies:** now one `ldir` each way (~1,130 cycles per enemy). The rest would only go if the asm movers worked on the slot record directly and copied around the C hooks; not worth it while `enems_custom` runs for every enemy.
 
 ## Scroller
@@ -20,4 +20,10 @@
 ## Games
 - **Helmet:** play every mission to the end, in both builds.
 - **Art:** replace the placeholder art when it's ready; the free tiles (22–29, 42–47) can now be painted in the maps.
-- **Next games:** Jet Paco, Cheril, Espitene. Jet Paco and Espitene need their FamiTracker SFX files.
+- **Cheril:** play it through (objects, propellers, resonators, the level ends); replace the placeholder art; side scrolling with sections.
+- **Next games:** Jet Paco, Espitene. Their SFX convert from their `sounds.s` (`tools/ftsfx2vgm`), like Cheril's.
+
+## Space
+- **Fixed banks:** Cheril leaves 6.8 KB free in flick screen. Code that runs only at level or room start (`enems_load`, `draw_scr`, `game_init`, the text box...) can move to banks; see the banked-code plan.
+- **Data banks:** Cheril leaves 5.3 KB. Next candidates: compress the tile sets (each is loaded once per level), or a 256 KB ROM.
+- **Sprites:** level 5's sprite set takes 249 of 256 tiles.

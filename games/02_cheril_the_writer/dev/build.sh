@@ -54,10 +54,14 @@ for f in data/fx_*.vgm; do
 	fi
 done
 
+# Spanish texts: build.sh -DSPANISH (cstr2bin gets it too)
+TXTDEF=""
+case " $* " in *" -DSPANISH "*) TXTDEF="-D SPANISH";; esac
+
 echo "== texts (-> data bank)"
 # texts/custom_texts.h: the strings go to data/texts.bin, assets/custom_texts.h
 # keeps the rest with #defines to them (LIB_TEXTS_ADDR + offset)
-"$T/cstr2bin" ../texts/custom_texts.h data/texts.bin assets/custom_texts.h LIB_TEXTS_ADDR
+"$T/cstr2bin" ../texts/custom_texts.h data/texts.bin assets/custom_texts.h LIB_TEXTS_ADDR $TXTDEF
 
 echo "== librarian"
 "$T/agnes_lib" pack data/res.lst assets/res > /dev/null

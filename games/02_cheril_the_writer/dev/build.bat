@@ -57,10 +57,14 @@ rem SFX: FamiTone2's sounds.s (nsf2data of ogt\sounds.ftm) -^> one VGM per effec
 "%T%\ftsfx2vgm.exe" ..\ogt\sounds.s data\fx.vgm > data\sfx.log || exit /b 1
 for %%f in (data\fx_*.vgm) do call :sfx %%~nf || exit /b 1
 
+rem Spanish texts: build.bat -DSPANISH (cstr2bin gets it too)
+set TXTDEF=
+echo %* | find "-DSPANISH" > nul && set TXTDEF=-D SPANISH
+
 echo == texts (-^> data bank)
 rem texts\custom_texts.h: the strings go to data\texts.bin, assets\custom_texts.h
 rem keeps the rest with #defines to them (LIB_TEXTS_ADDR + offset)
-"%T%\cstr2bin.exe" ..\texts\custom_texts.h data\texts.bin assets\custom_texts.h LIB_TEXTS_ADDR || exit /b 1
+"%T%\cstr2bin.exe" ..\texts\custom_texts.h data\texts.bin assets\custom_texts.h LIB_TEXTS_ADDR %TXTDEF% || exit /b 1
 
 echo == librarian
 "%T%\agnes_lib.exe" pack data\res.lst assets\res > nul || exit /b 1

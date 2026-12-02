@@ -102,6 +102,22 @@ Other effects are reported and ignored. The MK1_NES songs only use `B`, `D` and 
 - **Noise.** The 16 NES noise pitches become the 3 SN noise rates. `-periodic` maps noise duty 1 to SN periodic noise.
 - **Volume.** NES volumes are linear and SN attenuation is in 2 dB steps, so the default table matches loudness in dB. `-linear` uses 15−v instead. `-trivol` sets the triangle level.
 
+## ftsfx2vgm: the NES games' sound effects
+
+AGNES games keep their effects in `sounds.ftm`, and the build uses FamiTone2's export of it, `sounds.s` (made by `nsf2data`). `ftsfx2vgm` reads that file directly, so no FamiTracker text export is needed:
+
+```
+ftsfx2vgm sounds.s fx.vgm            every effect: fx_00.vgm, fx_01.vgm...
+ftsfx2vgm sounds.s fx.vgm -n 3       effect 3 only
+ftsfx2vgm sounds.s -list             list the effects
+vgm2psg fx_03.vgm fx_03.psg -sfx 23  then, as for any effect
+```
+
+- **What `sounds.s` holds:** each effect is a stream of APU register writes and frame counts (`$80+r, value`, then `$01..$7F` frames, `$00` end). The tool plays it frame by frame from a silent start, as FamiTone2 does.
+- **Channels:** PSGlib plays effects on SN tone 2 and noise. Pulse 1, pulse 2 and triangle share tone 2 (the loudest wins, pulse 1 on a tie); noise goes to the noise channel.
+- **Conversion:** frequencies, volumes and noise rates are converted as in `ftxt2vgm`.
+- **Region:** `-pal` uses the `@sfx_pal_N` streams if the file has them; the default is NTSC (60 Hz).
+
 ## ftxt2dmf: FamiTracker → DefleMask (for the musician)
 
 `ftxt2vgm` records what the NES song plays; `ftxt2dmf` translates the song itself into a **DefleMask module for the Sega Master System** (`.dmf`, format 24, opens in DefleMask 1.0/legacy and in Furnace). The musician edits it there, exports VGM, and `vgm2psg` makes the game data (a game build picks it up from `mus/vgm/`, see the game's `HOWTO.md`).

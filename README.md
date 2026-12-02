@@ -10,9 +10,11 @@ This is a separate project from AGNES for NES. It doesn't need to stay compatibl
 
 | Path | What |
 |---|---|
+| `agnes/` | The engine (AGNES for the SMS), shared by every game: `engine/`, `mainloop/`, `ram/` |
+| `games/` | The games: `01_sgt_helmet`, `02_cheril_the_writer`. Each has a `README.md` and a `HOWTO.md` |
 | `neslib_sms/` | Standalone neslib-style hardware library in pure Z80: display, sprites, palettes/fades, pads, scroll, banks, VRAM, resources by id. Sound adapters: PSGlib with PAL/NTSC rate compensation, or none. Has its own README |
 | `sms_runtime/` | Engine-side runtime: minimal crt0, engine hot paths in Z80 (`printer_sms.asm`, `general_sms.asm`), headers |
-| `tools/` | FreeBASIC tools: `agnes_lib` (bank librarian + ROM builder), `vgm2psg` (VGM/VGZ → PSGlib), `ftxt2vgm` (FamiTracker text → VGM), Linux-compatible PNG helpers, `rle44/53mapchrrom` with `platform=sms` |
+| `tools/` | FreeBASIC tools: `agnes_lib` (bank librarian + ROM builder), `smsgfx` (graphics), `rawmapchrrom` (maps), `vgm2psg` (VGM/VGZ → PSGlib), `ftxt2vgm` (FamiTracker text → VGM), `ftsfx2vgm` (FamiTone2 effects → VGM), `wyz2vgm`, `ftxt2dmf`, `cstr2bin` (texts → data bank), Linux-compatible PNG helpers |
 | `scripts/` | Asset and music pipelines, analysis scripts |
 | `toolchain/` | z88dk build scripts (Linux + Windows) with the sccz80 char-promotion fix (`patches/0003`), the FreeBASIC `libtinfo.so.5` shim |
 | `patches/` | Changes to MK1_NES sources/tools used by the study |
@@ -27,7 +29,7 @@ On Windows, every `.sh` has a `.bat` counterpart.
 - **neslib_sms:** complete and tested.
 - **Librarian:** complete and tested.
 - **Music pipeline:** DefleMask/Furnace VGM and FamiTracker text → PSGlib. Tunes play at the same tempo on PAL and NTSC.
-- **Next:** port *Sgt. Helmet's Training Day* as the pilot game, starting with automatic conversion of its assets. Then Jet Paco, Cheril the Writer and Espitene.
+- **Games:** *Sgt. Helmet's Training Day* (Edición Definitiva: 8 levels, flick screen and vertical scroller) and *Cheril the Writer* (5 levels, flick screen, placeholder art). Next: side scrolling with sections, Jet Paco, Espitene.
 
 ## Start here
 

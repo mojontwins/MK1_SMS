@@ -694,3 +694,38 @@ Bullets keep their room (`broom`) and cross into the other room on screen; walls
 `bullets_move` is Z80 (`engine/playermods/bullets_move_asm.h`, `BULLETS_MOVE_ASM`), with the C next to each piece as a comment; the C stays in `bullets.h` as the reference. Checked with `ab_test.py`: 48 runs identical on every game frame (1,358 bullets fired in the scroller runs, 16 room crossings, 13 fences broken). It reproduces the flick-screen C exactly, including a bullet near the top of the screen reading the attribute at `cy1 = 255` (`(by - 12) >> 4` is -1 as an int).
 
 Helmet's in-game messages are a modal text box instead of a timed bar (`my/extra_modules.h`): in the scroller a bar anchored to the screen edge could not line up (the ring moves by pixels), and with the game stopped a few pixels off centre do not show.
+
+## 23. Cheril the Writer: the second game, and what it needed
+
+The engine moved to `agnes/` (shared by every game; Helmet's ROMs were byte-identical after the move). Cheril (`games/02_cheril_the_writer`) is a side-view game that uses much more of the engine than Helmet. All five levels play in flick-screen mode. What the port needed:
+
+**Sprite tiles.** The NES flips sprites in hardware and switches its sprite CHR bank per level. The SMS has neither, and at most 256 sprite tiles (with the background moved up to tiles 256..447: `spr_tiles_at (0)`). Cheril's art, both facings, is about 400 tiles.
+- **Sprite sets:** smsgfx now makes the common sprites plus one set per level group (`SPRSET`). Labels shared through `spr_hs` get the same tiles in each set.
+- **Streamed cells (`STREAM`):** used for Cheril, whose 22 frames would take 132 tiles. A label keeps one slot in VRAM. Its cells live in a data bank, and each metasprite ends `0x81, slot, tiles, offset`. `spr_stream ()` (`agnes/engine/spr_stream.h`) copies the cell to a RAM buffer, and the HAL's new `vram_job` uploads it in vblank at the safe pace (26 cycles a byte; 192 bytes for Cheril). `oam_meta_spr` treats `0x81` as the end too.
+- **Not streamed:** the two big ghosts of level 5 share one label, so one slot would thrash between their frames. They are ordinary sprites in level 5's set (82 + 167 = 249 tiles).
+
+**Fixed-bank space.** The first build left 2,147 bytes free. Moving data out brought it to 6,760, with no new code mechanism:
+- **Texts:** `tools/cstr2bin` moves the strings of `custom_texts.h` to a data bank; the text box maps it.
+- **Level graphics data:** each tileset's metatiles (smsgfx `TMAPSOUT`) and the level backgrounds are copied to RAM at the level start.
+
+The biggest C functions are `enems_move` (3.5 KB), `player_move` (2.7 KB), the game loop (1.9 KB), `enems_load` (1.0 KB) and `draw_scr` (0.9 KB).
+
+**Data-bank space.** The 128 KB ROM filled up once the title and cutscene pictures were added. Two changes made room:
+- **One font:** `BGPAL` keeps the font colours in the same palette entries in every tileset, so the font is converted once and `BGSKIP` leaves it out of each tileset. That saved 6 KB.
+- **Pictures:** they share one tile set (305 tiles, using the sprite area while they show), and their name tables are RLE'd for `unrle_vram` (about 170 bytes each instead of 1,536).
+
+5.3 KB of the data banks is left.
+
+**NES-isms found in engine paths Helmet doesn't use.**
+- **Name table addresses:** the text box and the propellers wrote NES addresses (`0x2000 + x + (y << 5)`); they now use `NT_ADDR (x, y)`.
+- **Clearing the screen:** `cls` writes the font's space (tile 0 + `ul_attr`) instead of tile 0.
+- **Metatile behaviours:** Cheril's level 1 uses tiles 41..44, past the end of its 32-entry `behs1`. On the NES the values came from the next array; `behs1` now has them.
+
+**Sprites blinked every 6th frame on NTSC (engine bug, also in the NES template).** The game logic skips one frame in six to run at PAL speed. On that frame only the HUD was drawn, and `oam_hide_rest` hid every other sprite. The frame after a skipped one now keeps the previous sprites (`frame_skipped`).
+
+**Sound.** `tools/ftsfx2vgm` converts FamiTone2's `sounds.s` (the effects as APU register writes per frame) to VGM, one per effect. So any AGNES game's effects convert without a FamiTracker text export. Pulse 1, pulse 2 and triangle share SN tone 2 (the loudest wins), and noise goes to the noise channel. The volume table and noise rates are the same as in `ftxt2vgm`.
+
+**Tests.**
+- **`smsshot --pcs file`:** writes PC and SP every frame. It found the one crash of the port: an inline-asm `ret` in a fastcall C function, where sccz80 had saved the parameter on the stack. The function now ends through the compiler.
+- **`ab_test.py`:** compares RAM symbol by symbol (a variable added to the test build doesn't shift the rest), and ignores the sprite table shadow and the HUD counters.
+- **Helmet:** same game state as before on every game frame (flick screen: levels 1, 3, 6, 8; scroller: 3, 8).

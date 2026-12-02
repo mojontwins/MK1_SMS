@@ -27,7 +27,7 @@ void draw_scr (void) {
 	#ifdef MAP_FORMAT_PACKED
 		// Get pointer
 		gp_gen = c_map + (n_pant << 6) + (n_pant << 5); 
-		
+
 		// Draw packed
 		rdit = 96; while (rdit --) {
 			rdt = *gp_gen ++;
@@ -79,7 +79,7 @@ void draw_scr (void) {
 			SET_FROM_PTR (rdt, gp_gen); 
 			gp_gen ++;
 			rda = rdt & 0x1f;
-			
+
 			rdct = rdt;
 			while (rdct >= 32) {
 				add_tile (); rdct -= 32;
@@ -96,7 +96,7 @@ void draw_scr (void) {
 			SET_FROM_PTR (rdt, gp_gen); 
 			gp_gen ++;
 			rda = rdt & 0x0f;
-			
+
 			rdct = rdt;
 			while (rdct >= 16) {
 				add_tile (); rdct -= 16;
@@ -108,12 +108,12 @@ void draw_scr (void) {
 		bankswitch (c_map_chr_rom_bank);
 		CHR_SEEK (c_map [n_pant]);
 		CHR_SKIP_DUMMY ();	// Dummy read (NES only).
-		
+
 		// UNRLE into scr_buff
 		while (rdm < 192) {
 			rdt = CHR_READ;
 			rda = rdt & 0x1f;
-			
+
 			rdct = rdt;
 			while (rdct >= 32) {
 				add_tile (); rdct -= 32;
@@ -147,7 +147,7 @@ void draw_scr (void) {
 		bankswitch (c_map_chr_rom_bank);
 		CHR_SEEK (c_map [n_pant]);
 		CHR_SKIP_DUMMY ();	// Dummy read (NES only).
-		
+
 		// UNRLE into scr_buff
 		while (rdm < 192) {
 			rdt = CHR_READ;

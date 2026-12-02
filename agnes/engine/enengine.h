@@ -1,10 +1,10 @@
 #ifdef ENEMS_NEED_FP
 	#asm
-		defc ENEMS_NEED_FP_ASM = 1
+			defc ENEMS_NEED_FP_ASM = 1
 	#endasm
 #else
 	#asm
-		defc ENEMS_NEED_FP_ASM = 0
+			defc ENEMS_NEED_FP_ASM = 0
 	#endasm
 #endif
 
@@ -105,9 +105,9 @@
 // each copy is one LDIR of EN_REC bytes (~500 cycles with FP fields, 21 bytes).
 
 #asm
-	; en_rec_hl: A = slot -> HL = &en_rec [slot * EN_REC]. Uses DE.
-	; Used by the copies here, by enems_move_asm.h and by scroller.h.
-.en_rec_hl
+		; en_rec_hl: A = slot -> HL = &en_rec [slot * EN_REC]. Uses DE.
+		; Used by the copies here, by enems_move_asm.h and by scroller.h.
+	.en_rec_hl
 		ld	e, a
 		ld	d, 0
 		ld	hl, en_rec_offs
@@ -116,31 +116,31 @@
 		ld	hl, _en_rec
 		add	hl, de
 		ret
-.en_rec_offs
+	.en_rec_offs
 		defb	0, EN_REC, 2 * EN_REC, 3 * EN_REC, 4 * EN_REC, 5 * EN_REC
 #endasm
 
 // en_rec [gpit] -> _en_*
 void enems_load_vars (void) {
-#asm
-		ld	a, (_gpit)
-		call	en_rec_hl
-		ld	de, __en_t
-		ld	bc, EN_REC
-		ldir
-#endasm
+	#asm
+			ld	a, (_gpit)
+			call	en_rec_hl
+			ld	de, __en_t
+			ld	bc, EN_REC
+			ldir
+	#endasm
 }
 
 // _en_* -> en_rec [gpit]
 void enems_update_unsigned_char_arrays (void) {
-#asm
-		ld	a, (_gpit)
-		call	en_rec_hl
-		ex	de, hl
-		ld	hl, __en_t
-		ld	bc, EN_REC
-		ldir
-#endasm
+	#asm
+			ld	a, (_gpit)
+			call	en_rec_hl
+			ex	de, hl
+			ld	hl, __en_t
+			ld	bc, EN_REC
+			ldir
+	#endasm
 }
 
 void enems_facing (void) {
@@ -179,7 +179,7 @@ void enems_load (void) {
 
 	// SMS scroller: the room's 3 enemies go to slots en_base .. en_base + 2
 	for (gpit = en_base; gpit < en_base + 3; ++ gpit) {
-		
+
 		#ifdef PERSISTENT_DEATHS	
 			// Fast hack. If enemy is dead, change for type 0 and skip data.
 			if (ep_dead [rdc]) {
@@ -211,7 +211,7 @@ void enems_load (void) {
 				rda = CHR_READ;
 				_en_y2 = rda & 0xf0;
 				_en_x2 = rda << 4;
-			
+
 				// P, here used for speed
 				rda = CHR_READ;
 			#else
@@ -233,7 +233,7 @@ void enems_load (void) {
 				SET_FROM_PTR (rda, gp_gen); gp_gen ++;
 				_en_y2 = rda & 0xf0;
 				_en_x2 = rda << 4;
-			
+
 				// P, here used for speed
 				// rda = *gp_gen ++;
 				SET_FROM_PTR (rda, gp_gen); gp_gen ++;
@@ -259,7 +259,7 @@ void enems_load (void) {
 				case 3:
 				case 4:
 					// Linear enems.
-					
+
 					_en_ct = 0;			
 					_en_s = (_en_t - 1) << 3;
 
@@ -458,7 +458,7 @@ void enems_load (void) {
 					en_life [gpit] = ENEMS_LIFE_GAUGE;
 				#endif
 			#endif
-			
+
 			en_cttouched [gpit] = 0;
 			en_flags [gpit] = 0;
 
@@ -638,7 +638,7 @@ void enems_player_collision (void) {
 		#if defined (PLAYER_BOUNCES) && !defined (DIE_AND_RESPAWN)
 			pvx = ADD_SIGN (_en_mx, PLAYER_V_REBOUND); 
 			pvy = ADD_SIGN (_en_my, PLAYER_V_REBOUND); 
-		
+
 			#ifdef ENABLE_COMPILED_ENEMS
 			if (_en_t != 20)
 			#endif
@@ -718,7 +718,7 @@ void enems_move (void) {
 #ifndef PLAYER_TOP_DOWN	
 	pgotten = pgtmx = pgtmy = 0;
 #endif
-	
+
 	// Updates sprites
 	touched = 0;
 #ifdef MAP_SCROLL_VERTICAL
@@ -756,14 +756,14 @@ void enems_move (void) {
 	gpjt = 3; while (gpjt --) {
 		gpit += 2; if (gpit > 2) gpit -=3;
 #endif
-		
+
 		// Copy arrays -> temporal vars (asm)
 		if (EN_T (gpit) == 0) continue;
 		enems_load_vars ();
 
 		if (_en_t == 0) continue;
 		en_is_alive = !(en_flags [gpit] & EN_STATE_DEAD);
-	
+
 		// Clear selected sprite
 		// Means don't render (can/will be overwritten):
 		en_spr = 0xff;
@@ -776,7 +776,7 @@ void enems_move (void) {
 					enems_touched ();
 			} else
 		#endif
-		
+
 		// Enemy is considered active if...
 
 		if (en_is_alive) {
@@ -790,7 +790,7 @@ void enems_move (void) {
 
 			// Select frame upon screen position:
 			en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;
-			
+
 			#ifdef ENABLE_RESONATORS
 				if (res_on 
 					#ifndef PLAYER_TOP_DOWN
@@ -815,7 +815,7 @@ void enems_move (void) {
 					case 2:
 					case 3:
 					case 4:
-					
+
 						#include "engine/enemmods/enem_linear.h"
 						#ifdef ENABLE_SHOOTIES
 							#include "engine/enemmods/enem_shooty.h"
@@ -905,7 +905,7 @@ void enems_move (void) {
 				}
 
 				// Store corrent sprite frame as calculated
-				
+
 				en_spr_id [gpit] = en_spr;
 			}
 
@@ -947,9 +947,9 @@ void enems_move (void) {
 
 			#ifndef PLAYER_TOP_DOWN
 				if (_en_t == 4 && pregotten && !pgotten && !pj) {
-					
+
 					// Horizontal moving platforms
-					
+
 					if (_en_mx) {
 						if (pry + 16 >= _en_y && pry + 12 <= _en_y) {
 							pgotten = 1;
@@ -957,9 +957,9 @@ void enems_move (void) {
 							py = (_en_y - 16) << 6; pry = py >> 6;
 						}
 					}
-					
+
 					// Vertical moving platforms
-					
+
 					if (
 						(_en_my < 0 && pry + 17 >= _en_y && pry + 12 <= _en_y) ||
 						(_en_my > 0 && pry + 16 + _en_my >= _en_y && pry + 12 <= _en_y)
@@ -1043,7 +1043,7 @@ void enems_move (void) {
 						&& en_invincible [gpit] == 0
 					#endif
 				) {
-				
+
 					#ifdef ENABLE_RESONATORS
 						if (res_on || res_disable)
 					#endif
@@ -1051,7 +1051,7 @@ void enems_move (void) {
 						if (_en_t >= PLAYER_STEPS_MIN_KILLABLE)
 					#endif
 					enems_hit ();
-				
+
 					#ifdef PLAYER_SAFE_LANDING
 						if (_en_my < 0) _en_my = -_en_my;
 					#endif
@@ -1148,7 +1148,7 @@ void enems_move (void) {
 					#ifdef ENABLE_PURSUERS
 						if (_en_t != 7 || _en_state == 2)
 					#endif
-					
+
 					if (collide_in (bx [bi] + 3, by [bi] + 3, _en_x, _en_y)) {
 						enems_bullet_hit ();
 						break;
@@ -1162,10 +1162,10 @@ void enems_move (void) {
 				if (en_respawn [gpit]) {
 					if (_en_ct ) -- _en_ct; else {
 						// Respawn
-						
+
 						_en_x = en_resx [gpit]; _en_mx = en_resmx [gpit];
 						_en_y = en_resy [gpit]; _en_my = en_resmy [gpit];
-						
+
 						#if (defined (ENABLE_FANTY) || defined (ENABLE_HOMING_FANTY))
 							enems_init_fp ();
 							#ifdef NEEDS_LIFE_GAUGE_LOGIC

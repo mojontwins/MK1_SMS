@@ -67,54 +67,54 @@ void scroll_enems_bank (void) {
 			ld	(_en_base), a
 	#endasm
 	#ifdef PERSISTENT_ENEMIES
-	#asm
-			; Save the outgoing room, for i = 0 .. 2:
-			;	ep_x [room * 3 + i] = EN_X (base + i); and the same for y, mx, my
-			ld	a, (hl)
-			cp	MAP_H
-			jr	nc, seb_nosave
-			ld	l, a
-			add	a, a
-			add	a, l
-			ld	e, a			; E = room * 3: index in ep_*
-			ld	a, (_en_base)
-			ld	c, a			; C = slot
-			push	ix
-			ld	b, 3
-		.seb_save
-			push	bc
-			push	de
-			ld	a, c
-			call	en_rec_hl
-			push	hl
-			pop	ix			; IX = the record
-			pop	de
-			push	de
-			ld	d, 0
-			ld	hl, _ep_x
-			add	hl, de
-			ld	a, (ix + EN_O_X)
-			ld	(hl), a
-			ld	hl, _ep_y
-			add	hl, de
-			ld	a, (ix + EN_O_Y)
-			ld	(hl), a
-			ld	hl, _ep_mx
-			add	hl, de
-			ld	a, (ix + EN_O_MX)
-			ld	(hl), a
-			ld	hl, _ep_my
-			add	hl, de
-			ld	a, (ix + EN_O_MY)
-			ld	(hl), a
-			pop	de
-			inc	e
-			pop	bc
-			inc	c
-			djnz	seb_save
-			pop	ix
-		.seb_nosave
-	#endasm
+		#asm
+				; Save the outgoing room, for i = 0 .. 2:
+				;	ep_x [room * 3 + i] = EN_X (base + i); and the same for y, mx, my
+				ld	a, (hl)
+				cp	MAP_H
+				jr	nc, seb_nosave
+				ld	l, a
+				add	a, a
+				add	a, l
+				ld	e, a			; E = room * 3: index in ep_*
+				ld	a, (_en_base)
+				ld	c, a			; C = slot
+				push	ix
+				ld	b, 3
+			.seb_save
+				push	bc
+				push	de
+				ld	a, c
+				call	en_rec_hl
+				push	hl
+				pop	ix			; IX = the record
+				pop	de
+				push	de
+				ld	d, 0
+				ld	hl, _ep_x
+				add	hl, de
+				ld	a, (ix + EN_O_X)
+				ld	(hl), a
+				ld	hl, _ep_y
+				add	hl, de
+				ld	a, (ix + EN_O_Y)
+				ld	(hl), a
+				ld	hl, _ep_mx
+				add	hl, de
+				ld	a, (ix + EN_O_MX)
+				ld	(hl), a
+				ld	hl, _ep_my
+				add	hl, de
+				ld	a, (ix + EN_O_MY)
+				ld	(hl), a
+				pop	de
+				inc	e
+				pop	bc
+				inc	c
+				djnz	seb_save
+				pop	ix
+			.seb_nosave
+		#endasm
 	#endif
 	#asm
 			pop	hl
@@ -230,12 +230,12 @@ void scroll_window_down (void) {
 			ldir
 	#endasm
 	#if defined (ENABLE_BREAKABLE) && !defined (BREAKABLES_SOFT)
-	#asm
-			ld	hl, _win_brk + 192
-			ld	de, _win_brk
-			ld	bc, 192
-			ldir
-	#endasm
+		#asm
+				ld	hl, _win_brk + 192
+				ld	de, _win_brk
+				ld	bc, 192
+				ldir
+		#endasm
 	#endif
 	#asm
 			ld	hl, _cam_room
@@ -265,12 +265,12 @@ void scroll_window_up (void) {
 			lddr
 	#endasm
 	#if defined (ENABLE_BREAKABLE) && !defined (BREAKABLES_SOFT)
-	#asm
-			ld	hl, _win_brk + 191
-			ld	de, _win_brk + 383
-			ld	bc, 192
-			lddr
-	#endasm
+		#asm
+				ld	hl, _win_brk + 191
+				ld	de, _win_brk + 383
+				ld	bc, 192
+				lddr
+		#endasm
 	#endif
 	#asm
 			ld	hl, _cam_room

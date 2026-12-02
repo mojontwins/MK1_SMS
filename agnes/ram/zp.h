@@ -87,25 +87,25 @@ extern unsigned char _en_ct, _en_facing, _en_state;
 extern signed int _enf_x, _enf_y, _enf_vx, _enf_vy;
 
 #asm
-	SECTION bss_compiler
-.__en_t		defs 1
-.__en_s		defs 1
-.__en_x		defs 1
-.__en_y		defs 1
-.__en_x1	defs 1
-.__en_y1	defs 1
-.__en_x2	defs 1
-.__en_y2	defs 1
-.__en_mx	defs 1
-.__en_my	defs 1
-.__en_ct	defs 1
-.__en_facing	defs 1
-.__en_state	defs 1
-.__enf_x	defs 2
-.__enf_y	defs 2
-.__enf_vx	defs 2
-.__enf_vy	defs 2
-	SECTION code_compiler
+		SECTION bss_compiler
+	.__en_t		defs 1
+	.__en_s		defs 1
+	.__en_x		defs 1
+	.__en_y		defs 1
+	.__en_x1	defs 1
+	.__en_y1	defs 1
+	.__en_x2	defs 1
+	.__en_y2	defs 1
+	.__en_mx	defs 1
+	.__en_my	defs 1
+	.__en_ct	defs 1
+	.__en_facing	defs 1
+	.__en_state	defs 1
+	.__enf_x	defs 2
+	.__enf_y	defs 2
+	.__enf_vx	defs 2
+	.__enf_vy	defs 2
+		SECTION code_compiler
 #endasm
 
 // Signals, all purpose, for enemies
@@ -255,7 +255,7 @@ const unsigned char *c_pal_fg;          // Pointer to current foreground palette
     const unsigned int *c_map;
     unsigned char c_map_chr_rom_bank;
 #endif
-    
+
 // Pointer to decorations, several formats:
 
 #ifdef MAP_WITH_DECORATIONS
@@ -288,7 +288,7 @@ unsigned char c_max_bolts;              // Number of locks in current level
     unsigned char *script;
     unsigned char script_result, sc_terminado, sc_continuar;
 #endif
-    
+
 #ifdef __SMS__
 const unsigned char *gp_chr;                // CHR-ROM data pointer (data banks on SMS)
 #endif

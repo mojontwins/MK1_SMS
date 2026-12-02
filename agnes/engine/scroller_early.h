@@ -89,11 +89,11 @@ void scroll_point_at (void) {
 			ld	(_map_buff), hl
 	#endasm
 	#if defined (ENABLE_BREAKABLE) && !defined (BREAKABLES_SOFT)
-	#asm
-			ld	hl, _win_brk
-			add	hl, de
-			ld	(_brk_buff), hl
-	#endasm
+		#asm
+				ld	hl, _win_brk
+				add	hl, de
+				ld	(_brk_buff), hl
+		#endasm
 	#endif
 }
 
@@ -359,41 +359,41 @@ void scroll_unrle (void) {
 			ld	de, (_map_buff)
 	#endasm
 	#ifdef MAP_FORMAT_RAW_CHRROM
-	#asm
-			; Unpacked (rawmapchrrom): copy the 192 tiles
-			ld	bc, 192
-			ldir
-	#endasm
+		#asm
+				; Unpacked (rawmapchrrom): copy the 192 tiles
+				ld	bc, 192
+				ldir
+		#endasm
 	#else
-	#asm
-			ld	c, 192
-		.su_loop
-			ld	a, (hl)
-			inc	hl
-			push	hl
-			ld	h, a
-			and	15
-			ld	l, a			; L = tile
-			ld	a, h
-			rrca
-			rrca
-			rrca
-			rrca
-			and	15
-			inc	a
-			ld	b, a			; B = run
-		.su_put
-			ld	a, l
-			ld	(de), a
-			inc	de
-			dec	c
-			jr	z, su_done
-			djnz	su_put
-			pop	hl
-			jr	su_loop
-		.su_done
-			pop	hl
-	#endasm
+		#asm
+				ld	c, 192
+			.su_loop
+				ld	a, (hl)
+				inc	hl
+				push	hl
+				ld	h, a
+				and	15
+				ld	l, a			; L = tile
+				ld	a, h
+				rrca
+				rrca
+				rrca
+				rrca
+				and	15
+				inc	a
+				ld	b, a			; B = run
+			.su_put
+				ld	a, l
+				ld	(de), a
+				inc	de
+				dec	c
+				jr	z, su_done
+				djnz	su_put
+				pop	hl
+				jr	su_loop
+			.su_done
+				pop	hl
+		#endasm
 	#endif
 }
 
@@ -402,54 +402,54 @@ void scroll_unrle (void) {
 // breakable lives.
 void scroll_blit (void) {
 	#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET)
-	#asm
-			ld	a, (_n_pant)
-			ld	l, a
-			ld	h, 0
-			add	hl, hl
-			add	hl, hl
-			add	hl, hl
-			ld	d, h
-			ld	e, l
-			add	hl, hl
-			add	hl, de			; * 24
-			ld	de, _tg_all
-			add	hl, de
-			ld	de, (_map_buff)
-			ld	b, 24
-		.sb1
-			ld	a, (hl)
-			inc	hl
-			or	a
-			jr	z, sb1_next
-			push	hl
-			push	bc
-			push	de
-			ld	c, a
-			ld	b, 8
-		.sb1_bit
-			rr	c
-			jr	nc, sb1_no
-			ld	a, (de)
-			ld	hl, (_c_behs)
-			add	a, l
-			ld	l, a
-			adc	a, h
-			sub	l
-			ld	h, a
-			ld	a, (hl)
-	#endasm
+		#asm
+				ld	a, (_n_pant)
+				ld	l, a
+				ld	h, 0
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				ld	d, h
+				ld	e, l
+				add	hl, hl
+				add	hl, de			; * 24
+				ld	de, _tg_all
+				add	hl, de
+				ld	de, (_map_buff)
+				ld	b, 24
+			.sb1
+				ld	a, (hl)
+				inc	hl
+				or	a
+				jr	z, sb1_next
+				push	hl
+				push	bc
+				push	de
+				ld	c, a
+				ld	b, 8
+			.sb1_bit
+				rr	c
+				jr	nc, sb1_no
+				ld	a, (de)
+				ld	hl, (_c_behs)
+				add	a, l
+				ld	l, a
+				adc	a, h
+				sub	l
+				ld	h, a
+				ld	a, (hl)
+		#endasm
 	#ifdef PERSISTENT_BREAKABLE
-	#asm
-			and	16
-			jr	z, sb1_zero
-			ld	a, BREAKABLE_ERASE
-		.sb1_zero
-	#endasm
+		#asm
+				and	16
+				jr	z, sb1_zero
+				ld	a, BREAKABLE_ERASE
+			.sb1_zero
+		#endasm
 	#else
-	#asm
-			xor	a
-	#endasm
+		#asm
+				xor	a
+		#endasm
 	#endif
 	#asm
 			ld	(de), a
@@ -491,14 +491,14 @@ void scroll_blit (void) {
 			djnz	sb2
 	#endasm
 	#if defined (ENABLE_BREAKABLE) && !defined (BREAKABLES_SOFT)
-	#asm
-			ld	hl, (_brk_buff)
-			ld	b, 192
-		.sb3
-			ld	(hl), 1
-			inc	hl
-			djnz	sb3
-	#endasm
+		#asm
+				ld	hl, (_brk_buff)
+				ld	b, 192
+			.sb3
+				ld	(hl), 1
+				inc	hl
+				djnz	sb3
+		#endasm
 	#endif
 }
 

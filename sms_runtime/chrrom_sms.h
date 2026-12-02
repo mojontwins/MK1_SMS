@@ -24,12 +24,21 @@
 #ifndef CHRROM_SMS_H
 #define CHRROM_SMS_H
 
+// CHR_BANK (b) replaces the bankswitch (b) before CHR_SEEK: on the SMS each
+// CHR_READ maps bank b, reads, and maps back the bank that was in slot 2, so
+// code running from a code bank (engine/banked.h) can read data banks too.
+// (~110 cycles a byte: these reads happen when a level or room starts.)
+
 #ifdef __SMS__
 	extern const unsigned char *gp_chr;
+	extern unsigned char chr_bank;
+	unsigned char chr_read (void);			// sms_runtime/general_sms.asm
+	#define CHR_BANK(b)        (chr_bank = (b))
 	#define CHR_SEEK(a)        (gp_chr = (const unsigned char *) (a))
 	#define CHR_SKIP_DUMMY()
-	#define CHR_READ           (*gp_chr ++)
+	#define CHR_READ           (chr_read ())
 #else
+	#define CHR_BANK(b)        bankswitch (b)
 	#define CHR_SEEK(a)        vram_adr (a)
 	#define CHR_SKIP_DUMMY()   (rda = VRAM_READ)
 	#define CHR_READ           VRAM_READ

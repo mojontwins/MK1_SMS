@@ -137,7 +137,7 @@ void main (void) {
 
 	while (1) {
 
-		pres (scr_title);
+		pres (PRES_TITLE);
 
 		#ifdef MULTI_LEVEL
 			level = 0;
@@ -147,8 +147,8 @@ void main (void) {
 		// Game loop
 
 		while (1) {
-			pres (scr_cutscene);
-			pres (scr_level);
+			pres (PRES_CUTSCENE);
+			pres (PRES_LEVEL);
 			// SMS: the pictures used the sprite tiles and the font's
 			lib_vram (LIB_SPR_TILES, 0x0000);
 			lib_vram (LIB_FONT_TILES, 0x2000);
@@ -156,7 +156,7 @@ void main (void) {
 			game_loop ();
 
 			if (game_over) {
-				pres (scr_game_over);
+				pres (PRES_GAME_OVER);
 				break;
 			} else {
 				#ifdef MULTI_LEVEL
@@ -164,8 +164,8 @@ void main (void) {
 					if (level == MAX_LEVELS)
 				#endif
 				{
-					pres (scr_cutscene);
-					pres (scr_the_end);
+					pres (PRES_CUTSCENE);
+					pres (PRES_THE_END);
 					break;
 				}
 			}

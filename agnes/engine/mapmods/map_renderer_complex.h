@@ -13,12 +13,15 @@
 	void scroll_blit (void);
 #endif
 
-void add_tile (void) {
+// SMS: drawing a room is set-up code: in the code bank if there is one
+#include "engine/bank_code.h"
+
+void add_tile (void) BANKED {
 	map_buff [rdm] = rda;
 	++ rdm;
 }
 
-void draw_scr (void) {
+void draw_scr (void) BANKED {
 
 	// Draw Map
 
@@ -125,10 +128,13 @@ void draw_scr (void) {
 		scroll_unrle ();			// asm, engine/scroller_early.h
 	#elif defined (MAP_FORMAT_RAW_CHRROM)
 		// SMS: the screen is stored unpacked: 192 bytes straight into map_buff
+		// bank_copy (c_map_chr_rom_bank, c_map [n_pant], map_buff, 192);
+		// (bank_copy maps the bank in slot 2 back: this may run from a code bank)
 		#asm
 				ld	a, (_c_map_chr_rom_bank)
 				ld	l, a
-				call	_bankswitch
+				ld	h, 0
+				push	hl				; bank
 				ld	a, (_n_pant)
 				ld	l, a
 				ld	h, 0
@@ -138,10 +144,13 @@ void draw_scr (void) {
 				ld	a, (hl)
 				inc	hl
 				ld	h, (hl)
-				ld	l, a			; HL = c_map [n_pant]: the screen in the bank
-				ld	de, _map_buff
-				ld	bc, 192
-				ldir
+				ld	l, a
+				push	hl				; c_map [n_pant]: the screen in the bank
+				ld	hl, _map_buff
+				push	hl
+				ld	hl, 192
+				push	hl
+				call	_bank_copy		; callee
 		#endasm
 	#elif defined (MAP_FORMAT_RLE44_CHRROM)
 		bankswitch (c_map_chr_rom_bank);
@@ -285,3 +294,5 @@ void draw_scr (void) {
 
 	// SMS: no attribute table (palettes are in the name-table words)
 }
+
+#include "engine/bank_fixed.h"

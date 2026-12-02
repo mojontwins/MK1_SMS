@@ -9,6 +9,11 @@
 	#define TEXTBOX_Y 12
 #endif
 
+#ifdef TEXTS_BANK
+	#define TEXTBOX_BUF 160				// longest text + 1 (6 lines of 20 + breaks)
+	unsigned char textbox_buf [TEXTBOX_BUF];
+#endif
+
 // Use the correct metatile values for your game!
 // Remember that the frame is 12 tiles wide. 
 // Please respect the 0xff byte padding.
@@ -19,7 +24,9 @@ const unsigned char box_buff [] = {
 	0xff, 0xff, 0x06, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x08, 0xff, 0xff,
 };
 
-void textbox_frame (void) {
+#include "engine/bank_code.h"
+
+void textbox_frame (void) BANKED {
 	// Draws or clears the frame upon the value of rdm
 	rdct = 0; _x = 0; _y = TEXTBOX_Y;
 	gp_ram = rdm ? ((unsigned char *) box_buff) : (map_buff + (((_y - TOP_ADJUST) >> 1) << 4));
@@ -35,7 +42,7 @@ void textbox_frame (void) {
 	}
 }
 
-void textbox_draw_text (void) {
+void textbox_draw_text (void) BANKED {
 	// Paints text inside the frame.
 	// Text must be pointed at by gp_gen.
 	// Text lines can be broken by %. 
@@ -56,15 +63,18 @@ void textbox_draw_text (void) {
 	}	
 }
 
-void textbox_do (void) {
+void textbox_do (void) BANKED {
 	// Textbox example, simple.
 	// Text must be pointed at by gp_gen.
 	// if defined TEXT_BOX_WITH_PORTRAITS, portrait # is in rdd
 	// rdd == 0 means no portrait.
 	rdm = TEXT_BOX_FRAME_TILE_OFFSET; textbox_frame ();
 	#ifdef TEXTS_BANK
-		// SMS: the strings are in a data bank (tools/cstr2bin)
-		bankswitch (TEXTS_BANK);
+		// SMS: the strings are in a data bank (tools/cstr2bin): copy this one
+		// to RAM (this code may run from a code bank, engine/banked.h)
+		bank_copy (TEXTS_BANK, gp_gen, textbox_buf, TEXTBOX_BUF);
+		textbox_buf [TEXTBOX_BUF - 1] = 0;
+		gp_gen = textbox_buf;
 	#endif
 #ifdef TEXT_BOX_WITH_PORTRAITS
 	if (rdd) {
@@ -93,7 +103,7 @@ void textbox_do (void) {
 }
 
 #ifdef TEXT_BOX_DIALOGUES
-	void textbox_dialogue_do (unsigned char dfrom, unsigned char dto) {
+	void textbox_dialogue_do (unsigned char dfrom, unsigned char dto) BANKED {
 		for (gpjt = dfrom; gpjt <= dto; gpjt ++) {
 			rdd = dialogue_portraits [gpjt];
 			gp_gen = dialogue_texts [gpjt];
@@ -101,3 +111,5 @@ void textbox_do (void) {
 		}
 	}
 #endif
+
+#include "engine/bank_fixed.h"

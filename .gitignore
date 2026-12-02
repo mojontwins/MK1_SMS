@@ -71,3 +71,4 @@ games/02_cheril_the_writer/dev/assets/custom_texts.h
 games/02_cheril_the_writer/dev/assets/enems*.h
 games/*/dev/cheril
 !games/02_cheril_the_writer/dev/assets/behs.h
+games/*/dev/assets/res_code.txt

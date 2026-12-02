@@ -186,3 +186,22 @@ vdp_regs_end:
     defc    __crt_org_bss = RAM_START + $100   ; $C000-$C0FF: HAL SAT shadow page (page-aligned)
     defc    __crt_model   = 1
     INCLUDE "crt/classic/crt_section.inc"
+
+; ---------------------------------------------------------------------------
+; Code banks: SECTION BANK_NN is ROM bank NN, seen at $8000 (slot 2). Code
+; goes there with "#pragma codeseg BANK_NN" (agnes/engine/banked.h) and is
+; called through banked_call (neslib_sms src/banked.asm). appmake writes
+; the bank after the fixed 32 KB; agnes_lib rom puts the data banks with it.
+; ---------------------------------------------------------------------------
+    SECTION BANK_02
+    org     $020000 + $8000
+    SECTION BANK_03
+    org     $030000 + $8000
+    SECTION BANK_04
+    org     $040000 + $8000
+    SECTION BANK_05
+    org     $050000 + $8000
+    SECTION BANK_06
+    org     $060000 + $8000
+    SECTION BANK_07
+    org     $070000 + $8000

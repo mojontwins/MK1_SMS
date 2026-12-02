@@ -21,6 +21,7 @@ Extra arguments go to the compiler:
 | Folder | What | Edit with |
 |---|---|---|
 | `gfx/nes/` | The NES art, as drawn for the NES | Any paint program |
+| `gfx/ss.png` | The sprite sheet, as the NES one without the occlusion cell's 4 magenta corner marks. Black is transparent | Any paint program |
 | `gfx/*.spt` | How the art becomes SMS tiles (smsgfx scripts) | A text editor |
 | `gfx/ts1.png` | Tileset 1 with the quicksand recoloured (see Palettes) | Any paint program |
 | `gfx/hud_spr.png` | HUD icons and digits (made from `hud.png` and `font.png`) | Any paint program |
@@ -52,7 +53,7 @@ All the art is the NES art for now. To redraw it, paint over the PNG files and r
 - **Background tiles:** 192 in VRAM (tiles 256..447).
   - The font takes 64 (256..319) and the propeller frames 4 (320..323).
   - Each tileset has 124 left for its 48 metatiles. smsgfx stores repeated tiles once, flipped ones too. The tilesets use 75 to 106 now.
-- **Sprites:** one palette of 15 colours (+ transparent) and 256 tiles.
+- **Sprites:** one palette of 15 colours and 256 tiles. Black (0,0,0) is transparent, as on the NES sheet.
   - The SMS can't flip sprites, so sprites that face both ways (`FLIPPED` in `sprites.spt`) take their tiles twice.
   - The common sprites take 82 tiles: bits, Cheril's slot, items, platforms, fanties, HUD.
   - Each sprite set takes the rest, up to 174. Set e2 (level 5) uses 167.

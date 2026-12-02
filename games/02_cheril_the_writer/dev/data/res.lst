@@ -1,5 +1,7 @@
 # Cheril the Writer SMS - librarian resources (agnes_lib pack)
 @rom 128
+# The first 4.75 KB of bank 2 hold code (CODE_BANK in config.h, engine/banked.h)
+@codebank 2 4864
 # SFX first: their resource ids are the engine's SFX numbers (config.h).
 # ogt/sounds.s (FamiTone2, from sounds.ftm) -> ftsfx2vgm -> vgm2psg -sfx 23.
 # The NES game has 18 effects (0..17); 18 and 19 are not used by it.

@@ -20,8 +20,9 @@ How to change the graphics, maps, texts, music and SFX, and rebuild: **[HOWTO.md
 
 ## Space (flick screen)
 
-- **Fixed banks** (engine and game code, 32 KB): 6,760 bytes free.
-- **Data banks** (2–7): 5,310 bytes free.
+- **Fixed banks** (engine and game code, 32 KB): 11,291 bytes free.
+- **Code bank:** the level and room set-up code (4,655 bytes) runs from bank 2 (`CODE_BANK` in `config.h`, `agnes/engine/banked.h`). `data/res.lst` reserves 4,864 bytes for it (`@codebank`); raise that if the build says the code doesn't fit.
+- **Data banks** (2–7): 510 bytes free. The ROM is nearly full: compressing the tile sets, or a 256 KB ROM, is next if more data comes.
 - **RAM:** about 2.7 KB used of 8 KB.
 
 ## CPU

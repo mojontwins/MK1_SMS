@@ -4,10 +4,12 @@
 // hotspots.h
 // Hotspot management
 
-void hotspots_load (void) {
+#include "engine/bank_code.h"
+
+void hotspots_load (void) BANKED {
 	// Copies hotspots from ROM to RAM and initializes them
 #ifdef ENEMS_IN_CHRROM
-	bankswitch (l_enems_chr_rombank [level]);
+	CHR_BANK (l_enems_chr_rombank [level]);
 	CHR_SEEK (c_hotspots);
 	CHR_SKIP_DUMMY ();	// Dummy read (NES only).
 #else
@@ -27,6 +29,8 @@ void hotspots_load (void) {
 }
 
 // Sprite frame for hotspot type t
+#include "engine/bank_fixed.h"
+
 unsigned char hotspot_frame (unsigned char t) {
 #if defined (ENABLE_EASY_OBJECTS) && defined (HS_TYPE_A)
 	if (t >= HS_OBJ_MIN + 2*HS_USE_OFFS && t <= HS_OBJ_MAX + 2*HS_USE_OFFS) 
@@ -73,7 +77,9 @@ void hotspots_paint (void) {
 	#endif
 }
 
-void hotspots_create (void) {
+#include "engine/bank_code.h"
+
+void hotspots_create (void) BANKED {
 	
 #if defined (HOTSPOTS_DYNAMIC) || defined (ENEMS_IN_CHRROM)
 
@@ -95,3 +101,5 @@ void hotspots_create (void) {
 
 #endif
 }
+
+#include "engine/bank_fixed.h"

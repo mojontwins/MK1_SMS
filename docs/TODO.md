@@ -24,6 +24,6 @@
 - **Next games:** Jet Paco, Espitene. Their SFX convert from their `sounds.s` (`tools/ftsfx2vgm`), like Cheril's.
 
 ## Space
-- **Fixed banks:** Cheril leaves 6.8 KB free in flick screen. Code that runs only at level or room start (`enems_load`, `draw_scr`, `game_init`, the text box...) can move to banks; see the banked-code plan.
-- **Data banks:** Cheril leaves 5.3 KB. Next candidates: compress the tile sets (each is loaded once per level), or a 256 KB ROM.
+- **Fixed banks:** Cheril leaves 11.3 KB free in flick screen, with its set-up code in bank 2 (FINDINGS §24). More can go there (the player and enemy initialisation, the `my/` set-up hooks).
+- **Data banks:** Cheril leaves 510 bytes. Next candidates: compress the tile sets (each is loaded once per level), share the font with the pictures (2 KB), or a 256 KB ROM.
 - **Sprites:** level 5's sprite set takes 249 of 256 tiles.

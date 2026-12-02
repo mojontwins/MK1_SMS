@@ -27,6 +27,8 @@
         EXTERN  _cx1, _cx2, _cy1, _cy2, _cy3, _at1, _at2, _at3
         EXTERN  _map_attr, _prx, _pry, __en_x, __en_y
 
+        PUBLIC  _chr_read, _chr_bank
+        EXTERN  _gp_chr, _hal_slot2
         PUBLIC  _cm_two_points, _cm_three_points, _collide, _collide_in
         PUBLIC  _saturate, _add_sign
 
@@ -305,3 +307,28 @@ _add_sign:
 
         SECTION bss_user
 ci_y0:  defw    0
+
+        SECTION code_user
+; ---------------------------------------------------------------------------
+; unsigned char chr_read (void): CHR_READ (chrrom_sms.h). The byte at gp_chr
+; in bank chr_bank, gp_chr + 1; the bank in slot 2 is mapped back after, so
+; code in a code bank can use it. ~110 cycles.
+_chr_read:
+        ld      a, (_hal_slot2)
+        ld      c, a
+        ld      a, (_chr_bank)
+        ld      (_hal_slot2), a         ; (the frame interrupt maps _hal_slot2)
+        ld      ($ffff), a
+        ld      hl, (_gp_chr)
+        ld      e, (hl)
+        inc     hl
+        ld      (_gp_chr), hl
+        ld      a, c
+        ld      (_hal_slot2), a
+        ld      ($ffff), a
+        ld      l, e
+        ld      h, 0
+        ret
+
+        SECTION bss_user
+_chr_bank:      defb    0               ; the bank of gp_chr (CHR_BANK, chrrom_sms.h)

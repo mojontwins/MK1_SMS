@@ -22,10 +22,13 @@
 	}
 #endif
 
+// SMS: level and room set-up, in the code bank if there is one (engine/banked.h)
+#include "engine/bank_code.h"
+
 #ifdef PERSISTENT_ENEMIES
-	void enems_persistent_load (void) {
+	void enems_persistent_load (void) BANKED {
 		#ifdef ENEMS_IN_CHRROM
-			bankswitch (l_enems_chr_rombank [level]);
+			CHR_BANK (l_enems_chr_rombank [level]);
 			CHR_SEEK (c_enems);
 			CHR_SKIP_DUMMY ();	// Dummy read (NES only).			
 
@@ -79,7 +82,7 @@
 		#endif
 	}
 
-	void enems_persistent_update (void) {
+	void enems_persistent_update (void) BANKED {
 		if (on_pant != 99) {
 			gpjt = on_pant + on_pant + on_pant;
 			for (gpit = 0; gpit < 3; ++ gpit) {
@@ -95,10 +98,12 @@
 #endif
 
 #ifdef PERSISTENT_DEATHS
-	void enems_persistent_deaths_load (void) {
+	void enems_persistent_deaths_load (void) BANKED {
 		memfill (ep_dead, 0, MAP_SIZE * 3);
 	}
 #endif
+
+#include "engine/bank_fixed.h"
 
 // SMS: the per-enemy copies between en_rec [slot] and the _en_* working
 // variables: both are laid out in the same order (ram/bss.h, ram/zp.h), so
@@ -163,10 +168,12 @@ void enems_boioiong_init (void) {
 	#endif
 }
 
-void enems_load (void) {
+#include "engine/bank_code.h"
+
+void enems_load (void) BANKED {
 
 	#ifdef ENEMS_IN_CHRROM
-		bankswitch (l_enems_chr_rombank [level]);
+		CHR_BANK (l_enems_chr_rombank [level]);
 		CHR_SEEK (c_enems + (n_pant << 2) + (n_pant << 3));	
 		CHR_SKIP_DUMMY ();	// Dummy read (NES only).
 	#else
@@ -473,6 +480,8 @@ void enems_load (void) {
 		enems_update_unsigned_char_arrays ();
 	}
 }
+
+#include "engine/bank_fixed.h"
 
 #ifdef ENEMS_MAY_DIE
 	void enems_kill () {

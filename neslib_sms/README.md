@@ -67,6 +67,22 @@ lib_sizes:
         defw 5975
 ```
 
+## Code in switchable banks
+
+sccz80 compiles a call to a function declared `__banked` as `call banked_call` followed by the function's 24-bit address. `src/banked.asm` provides `banked_call` for the SMS:
+- **Calling:** it maps the function's bank in slot 2 through `_hal_slot2`, so the frame interrupt keeps it mapped, and calls it with the parameters where a normal call has them.
+- **Returning:** it maps the caller's bank back and keeps the return value. Banked functions can call each other, up to 8 deep.
+- **Fastcall:** a banked function can't be `__z88dk_fastcall`.
+
+Put the code in the bank with `#pragma codeseg BANK_02` ... `#pragma codeseg code_compiler`. The crt0 must declare the sections (`SECTION BANK_02` / `org $028000`, as `sms_runtime/crt0_agnes.asm` does).
+
+Code running in slot 2 can't read other banks directly. These routines map the bank they need and then map back the one that was in slot 2, so they are safe to call from it:
+- `lib_vram`, `lib_copy`, `lib_unrle_vram (id, vram)`;
+- `bank_copy (bank, src, dst, len)`, which copies from any bank to RAM;
+- the sound driver.
+
+`bankswitch` and `lib_map` leave their bank mapped, on purpose.
+
 ## Sprites: automatic rotation
 
 Like the NES, the SMS shows at most 8 sprites on a line; the 9th and later (in sprite-table order) are not drawn. The library rotates the order automatically. Every frame the IRQ sends the sprites in use starting at a different entry, advancing by a prime step (`HAL_ROT_STEP`, 29 by default) modulo the sprite count, and wrapping round. A crowded line then flickers between different sets of sprites instead of always losing the same ones.

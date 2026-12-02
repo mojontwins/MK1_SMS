@@ -8,7 +8,7 @@
 set -e
 cd "$(dirname "$0")"
 mkdir -p lib
-z88dk-z80asm -mz80 -Isrc "$@" -xlib/neslib_sms.lib         src/hal_core.asm src/res_lib.asm src/fast_clear_vram.asm
+z88dk-z80asm -mz80 -Isrc "$@" -xlib/neslib_sms.lib         src/hal_core.asm src/res_lib.asm src/banked.asm src/fast_clear_vram.asm
 z88dk-z80asm -mz80 -Isrc "$@" -xlib/neslib_sms_psglib.lib  src/snd_psglib.asm src/snd_psglib_ids.asm
 z88dk-z80asm -mz80 -Isrc "$@" -xlib/neslib_sms_nosound.lib src/snd_null.asm
 ls -la lib

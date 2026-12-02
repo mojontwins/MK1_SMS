@@ -27,7 +27,7 @@ AGNES games (level, pry, en_x, en_y, pad_poll). Python 3, no modules needed.
 import argparse, bisect, gzip, os, random, re, subprocess, sys
 
 IGNORE = ('ci_y0 hal_fade_row _gp_gen _gp_tmap _c_ts_tmaps _c_behs _spr_enems _c_pal_bg '
-          '_c_pal_fg _c_map _c_locks _ingame_msg _hal_frame hal_rot_pos hal_rot_off hal_row_src '
+          '_c_pal_fg _c_map _c_locks _ingame_msg _hal_frame hal_rot_pos hal_rot_off hal_row_src _hal_slot2 '
           '__PSGlib_MusicStatus __PSGlib_SFXStatus '
           '_hud_ct _hud_icon _hud_val _olife _okeys _oammo _oobjs _okilled').split()   # HUD: drawn 1 frame later after a skipped frame
 RAM_A, RAM_B = 0xC000, 0xCE0A
@@ -116,7 +116,7 @@ def layout(ref_map, test_map):
         d = {}
         for l in open(mapf):
             m = re.match(r'^(\S+)\s+=\s+\$([0-9A-F]+)\s*;\s*addr', l)
-            if m and RAM_A <= int(m.group(2), 16) < 0xE000 and not m.group(1).startswith('__'):
+            if m and RAM_A <= int(m.group(2), 16) < 0xE000 and not re.match(r'__.*_(head|tail)$', m.group(1)):
                 d.setdefault(m.group(1), int(m.group(2), 16))
         return d
     r = ramsyms(ref_map); t = ramsyms(test_map)

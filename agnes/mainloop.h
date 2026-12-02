@@ -3,7 +3,11 @@
 
 // Main loop & helpers
 
-void game_init (void) {
+// SMS: level start and room entry, in the code bank if there is one
+// (engine/banked.h); the game loop stays in the fixed banks.
+#include "engine/bank_code.h"
+
+void game_init (void) BANKED {
 
 	win_level = game_over = 0;
 
@@ -115,7 +119,7 @@ void game_init (void) {
 	#endif
 }
 
-void prepare_scr (void) {
+void prepare_scr (void) BANKED {
 	#ifdef MAP_SCROLL_VERTICAL
 		// Scroller: only the level start draws; a room change just updates state
 		if (on_pant != 99) { scroll_enter_room (); return; }
@@ -271,6 +275,8 @@ void prepare_scr (void) {
 	oam_index = 4;
 	fade_in ();
 }
+
+#include "engine/bank_fixed.h"
 
 void game_loop (void) {
 	#ifdef MULTI_LEVEL

@@ -14,8 +14,10 @@ void interactives_paint (void) {
 	}
 }
 
+#include "engine/bank_code.h"
+
 #ifdef INTERACTIVES_FROM_CODE
-	void interactives_create (void) {
+	void interactives_create (void) BANKED {
 		gp_gen = c_interactives; if (!gp_gen) return;
 		interactives_index = 0;
 		while ((rda = *gp_gen ++) != 0xff) {
@@ -26,8 +28,10 @@ void interactives_paint (void) {
 		}
 	}
 #else
-	void interactives_add (void) {
+	void interactives_add (void) BANKED {
 		interactives_yx [interactives_index] = sc_x;
 		interactives_f [interactives_index ++] = sc_y;
 	}
 #endif
+
+#include "engine/bank_fixed.h"

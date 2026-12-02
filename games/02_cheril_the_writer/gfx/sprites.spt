@@ -1,6 +1,7 @@
 # Cheril the Writer - SMS sprites (smsgfx script)
-# Placeholders converted from the NES art (nes/ss.png, drawn in palss0
-# colours). Cell numbers are hex, like mkts, so assets/metasprites.h keeps
+# Placeholders converted from the NES art (ss.png: nes/ss.png, drawn in
+# palss0 colours, without the 4 magenta corner marks of the occlusion
+# cell). Cell numbers are hex, like mkts, so assets/metasprites.h keeps
 # the NES names. Coordinates are pixels (the NES script used characters).
 #
 # VRAM: sprite patterns at $0000 (tiles 0..255); background tiles from 256.
@@ -8,12 +9,12 @@
 # (SPRSET). Cheril herself (sspl, 22 cells) is a STREAM sprite: one slot,
 # and the engine uploads the cell it draws.
 
-TRANSPARENT 255, 0, 255
-BACKDROP 0, 0, 0
-SPRPAL 0,0,0  151,0,135  248,56,0  255,227,171  0,0,191  0,120,248  255,163,71  44,44,44  0,139,139  0,235,219  139,23,0  175,127,0  248,216,248
+# The NES art is drawn on black: black is transparent (NES colour 0)
+TRANSPARENT 0, 0, 0
+SPRPAL 151,0,135  248,56,0  255,227,171  0,0,191  0,120,248  255,163,71  44,44,44  0,139,139  0,235,219  139,23,0  175,127,0  248,216,248
 NAMES HEX
 
-OPEN nes/ss.png
+OPEN ss.png
 
 # Bits: countdown numbers for resonators, shines
 SPRCHARSET bits, 0, 72, 13, 1
@@ -35,7 +36,7 @@ SPRITES ssfanty, 0, 80, 2, 2, 2, 1, 0, 0 FLIPPED
 OPEN hud_spr.png
 SPRCHARSET hud, 0, 0, 15, 1
 
-OPEN nes/ss.png
+OPEN ss.png
 
 # Level sets: what each level's enemies, items and characters need (the NES
 # had two CHR banks; the SMS has room for 256 sprite tiles, flips included).

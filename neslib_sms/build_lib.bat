@@ -8,7 +8,7 @@ rem   build_lib.bat -DHAL_SWAP_AB -DHAL_SAT_PAGE=0xDE
 setlocal
 cd /d "%~dp0"
 if not exist lib mkdir lib
-z88dk-z80asm -mz80 -Isrc %* -xlib\neslib_sms.lib         src\hal_core.asm src\res_lib.asm src\fast_clear_vram.asm || exit /b 1
+z88dk-z80asm -mz80 -Isrc %* -xlib\neslib_sms.lib         src\hal_core.asm src\res_lib.asm src\banked.asm src\fast_clear_vram.asm || exit /b 1
 z88dk-z80asm -mz80 -Isrc %* -xlib\neslib_sms_psglib.lib  src\snd_psglib.asm src\snd_psglib_ids.asm || exit /b 1
 z88dk-z80asm -mz80 -Isrc %* -xlib\neslib_sms_nosound.lib src\snd_null.asm || exit /b 1
 dir lib

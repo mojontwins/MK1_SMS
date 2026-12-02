@@ -106,6 +106,10 @@ extern unsigned int  lib_addr (unsigned char id) __z88dk_fastcall;
 extern unsigned int  lib_size (unsigned char id) __z88dk_fastcall;
 extern void lib_vram (unsigned char id, unsigned int vram) __z88dk_callee;
 extern void lib_copy (unsigned char id, void *dst) __z88dk_callee;
+// (lib_vram, lib_copy and lib_unrle_vram map the bank that was in slot 2 back
+// when they are done; lib_map leaves the resource's bank mapped.)
+extern void lib_unrle_vram (unsigned char id, unsigned int vram) __z88dk_callee;
+extern void bank_copy (unsigned char bank, const void *src, void *dst, unsigned int len) __z88dk_callee;
 #define LIB_MAP_CONST(N) (bankswitch (LIB_##N##_BANK), (const unsigned char *) LIB_##N##_ADDR)
 
 #define NT_ADR(x,y)  (0x3800 + ((((unsigned int) (y)) << 5) + (x)) * 2)

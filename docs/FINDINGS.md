@@ -729,3 +729,29 @@ The biggest C functions are `enems_move` (3.5 KB), `player_move` (2.7 KB), the g
 - **`smsshot --pcs file`:** writes PC and SP every frame. It found the one crash of the port: an inline-asm `ret` in a fastcall C function, where sccz80 had saved the parameter on the stack. The function now ends through the compiler.
 - **`ab_test.py`:** compares RAM symbol by symbol (a variable added to the test build doesn't shift the rest), and ignores the sprite table shadow and the HUD counters.
 - **Helmet:** same game state as before on every game frame (flick screen: levels 1, 3, 6, 8; scroller: 3, 8).
+
+## 24. Code in a switchable bank
+
+The code that runs only when a level starts or a room is entered now lives in ROM bank 2 when a game defines `CODE_BANK`:
+- level start (`game_init`) and room entry (`prepare_scr`);
+- room drawing (`draw_scr`);
+- the enemy, hotspot and interactive loaders;
+- the text box and the title and cutscene screens.
+
+The game loop and everything that runs every frame stay in the fixed banks.
+
+- **Calls:** sccz80's `__banked` calls go through `banked_call` (`neslib_sms/src/banked.asm`, new). It maps the bank through `_hal_slot2` so the frame interrupt keeps it mapped, and keeps a small stack of the callers' banks.
+- **Placing the code:** `#pragma codeseg BANK_02` switches sections in the middle of `game.c`. `agnes/engine/bank_code.h` and `bank_fixed.h` wrap the functions; `BANKED` (`engine/banked.h`) goes after the parameter list. `crt0_agnes.asm` declares `SECTION BANK_02..07` at `$NN8000`.
+- **Data reads from the code bank:** code in slot 2 can't page a data bank in, so it reads through fixed-bank routines that map the code bank back afterwards:
+  - `CHR_READ` is now a call (`chr_read`: map `chr_bank`, read, map back; `CHR_BANK (b)` replaces the `bankswitch` before `CHR_SEEK`);
+  - a room is one `bank_copy`;
+  - `lib_vram` and `lib_copy` map back the bank they found;
+  - texts are copied to RAM before printing;
+  - pictures use `lib_unrle_vram`.
+- **Librarian:** `@codebank 2 4864` reserves the start of bank 2 for the code and packs data after it. `agnes_lib rom` takes the bank from the `.sms` zcc writes, checks that the code fits the reservation, and puts the data after it.
+
+**Cheril:** 4,655 bytes moved. The fixed banks went from 6,760 to 11,291 bytes free. The cost is ROM: the data banks now have 510 bytes free.
+
+**Helmet:** it doesn't define `CODE_BANK`, so all its code stays in the fixed banks. It still plays the same as before: A/B, flick levels 1, 3, 6, 8 and scroller levels 3, 8, identical on every game frame. `ab_test.py` now also matches variables whose names start with `__` (the C `_x` is `__x`), and ignores `_hal_slot2`.
+
+**Sprite transparency (Cheril).** The NES sprite sheet is drawn on black (NES colour 0), not magenta, so the first conversion showed black boxes around the sprites. Black is now the transparent colour. The 4 magenta corner marks of the occlusion cell are removed in `gfx/ss.png`, a copy of the NES sheet.

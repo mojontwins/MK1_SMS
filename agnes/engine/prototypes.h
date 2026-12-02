@@ -3,6 +3,8 @@
 
 // Some prototypes
 
+#include "engine/banked.h"		// SMS: BANKED, for code in a code bank
+
 void propellers_add (void);
 void shines_add (void);
 void chac_chacs_add (void);

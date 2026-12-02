@@ -98,6 +98,8 @@
 #define SPR_STREAM_VRAM			0x0000
 //#define SPR_STREAM_ENEMS				// enemy cells may be streamed (engine/enengine.h)
 
+#define CODE_BANK				2		// SMS: level and room set-up code in ROM bank 2 (engine/banked.h);
+										// data/res.lst reserves its start: "@codebank 2 6144"
 #define TEXTBOX_Y				6		// SMS: text box frame row (the NES had 6 HUD rows on top)
 #define TEXTS_BANK				LIB_TEXTS_BANK	// SMS: texts in a data bank (texts/custom_texts.h, tools/cstr2bin)
 #define LEVEL_TMAPS_RAM			384		// SMS: the level's metatiles (48 x 8 bytes) are copied to RAM

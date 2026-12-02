@@ -11,6 +11,8 @@
 
         PUBLIC  lib_locate
         PUBLIC  _lib_map, _lib_bank, _lib_addr, _lib_size, _lib_vram, _lib_copy
+        PUBLIC  _lib_unrle_vram, _bank_copy
+        EXTERN  _unrle_vram
 
         defc    MAPPER2  = $ffff
         defc    VDP_DATA = $be
@@ -69,12 +71,16 @@ _lib_size:
 
 ; void lib_vram (unsigned char id, unsigned int vram) __z88dk_callee
 ; Copies a whole resource to VRAM. Display off (or a short one in vblank).
+; The bank that was in slot 2 is mapped again afterwards (so code running in
+; slot 2, from a code bank, can call it).
 _lib_vram:
         pop     bc
         pop     hl                      ; vram address
         call    _vram_adr
         pop     hl                      ; L = id
         push    bc
+        ld      a, (_hal_slot2)
+        push    af
         ld      a, l
         push    hl
         call    _lib_size_a             ; DE = size
@@ -85,7 +91,7 @@ _lib_vram:
         ld      (MAPPER2), a
         ld      a, e
         or      d
-        ret     z
+        jr      z, lv_done
         dec     de
         inc     d
         inc     e
@@ -96,14 +102,22 @@ lv_loop:
         jr      nz, lv_loop
         dec     d
         jr      nz, lv_loop
+lv_done:
+        pop     af
+slot2_a:                                ; map bank A back in slot 2
+        ld      (_hal_slot2), a
+        ld      (MAPPER2), a
         ret
 
 ; void lib_copy (unsigned char id, void *dst) __z88dk_callee   (RAM copy, LDIR)
+; Maps the bank that was in slot 2 back afterwards, as lib_vram.
 _lib_copy:
         pop     bc
         pop     de                      ; dst
         pop     hl                      ; L = id
         push    bc
+        ld      a, (_hal_slot2)
+        push    af
         push    de
         ld      a, l
         push    hl
@@ -120,9 +134,61 @@ _lib_copy:
         pop     de
         ld      a, b
         or      c
-        ret     z
+        jr      z, lc_done
         ldir
-        ret
+lc_done:
+        pop     af
+        jr      slot2_a
+
+; void lib_unrle_vram (unsigned char id, unsigned int vram) __z88dk_callee
+; unrle_vram () of a resource (RLE'd with the NES tag format), then the bank
+; that was in slot 2 is mapped back.
+_lib_unrle_vram:
+        pop     bc
+        pop     de                      ; vram
+        pop     hl                      ; L = id
+        push    bc
+        ld      a, (_hal_slot2)
+        push    af
+        ld      a, l
+        call    lib_locate
+        ld      (_hal_slot2), a
+        ld      (MAPPER2), a
+        push    hl                      ; data
+        push    de                      ; vram
+        call    _unrle_vram             ; callee: pops both
+        pop     af
+        jr      slot2_a
+
+; void bank_copy (unsigned char bank, const void *src, void *dst, unsigned int len)
+; __z88dk_callee: copy len bytes from src in bank (slot 2) to dst (RAM), then
+; map the bank that was in slot 2 back. For code in a code bank reading data.
+_bank_copy:
+        pop     hl                      ; return
+        ld      (bk_ret), hl
+        pop     bc                      ; len
+        pop     de                      ; dst
+        pop     hl                      ; src
+        ex      (sp), hl                ; L = bank, src on the stack
+        ld      a, (_hal_slot2)
+        ld      h, a                    ; H = the bank in slot 2 now
+        ld      a, l
+        ex      (sp), hl                ; HL = src, old bank on the stack
+        ld      (_hal_slot2), a
+        ld      (MAPPER2), a
+        ld      a, b
+        or      c
+        jr      z, bk_done
+        ldir
+bk_done:
+        pop     af                      ; A = old bank
+        ld      hl, (bk_ret)
+        push    hl
+        jr      slot2_a
+
+        SECTION bss_user
+bk_ret: defw    0
+        SECTION code_user
 
 ; A = id -> DE = size
 _lib_size_a:

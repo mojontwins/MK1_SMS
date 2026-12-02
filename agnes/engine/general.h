@@ -67,6 +67,10 @@ void pad_read (void) {
 #endif
 
 void update_cycle (void) {
+	// SMS: after a frame the NTSC speed fix skipped (mainloop.h), only the
+	// HUD was drawn: keep showing the last frame's sprites instead of hiding
+	// them (the SMS shows the sprites in use, oam_hide_rest says how many).
+	if (frame_skipped) frame_skipped = 0; else
 	oam_hide_rest (oam_index);
 	ppu_waitnmi ();
 	clear_update_list ();

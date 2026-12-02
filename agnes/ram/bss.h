@@ -416,6 +416,8 @@ unsigned char en_spr_id [EN_SLOTS];
     #endif
 #endif
 
+unsigned char frame_skipped;	// SMS: the last frame was skipped (NTSC speed fix)
+
 #ifdef LEVEL_TMAPS_RAM
 	unsigned char tmaps_ram [LEVEL_TMAPS_RAM];	// SMS: this level's metatiles
 #endif

@@ -305,11 +305,13 @@ void game_loop (void) {
 	while (1) {
 
 		// Update hud
+		// SMS: not after a skipped frame (NTSC speed fix): the sprites of the
+		// frame before stay on screen, and the HUD would draw over them.
 
 		#ifdef ACTIVATE_SCRIPTING
 			if (n_pant != 0xfe && on_pant != 0xfe) 
 		#endif
-			hud_update ();
+			if (!frame_skipped) hud_update ();
 
 		// Finish him
 
@@ -381,6 +383,7 @@ void game_loop (void) {
 		++ real_frame_counter;
 		++ ntsc_frame; if (ntsc_frame == 6) ntsc_frame = 0;
 
+		frame_skipped = (paused == 0 && ntsc && ntsc_frame == 0);
 		if (paused == 0 && (ntsc == 0 || ntsc_frame)) {
 			// Count frames		
 			if (ticker) -- ticker; else ticker = 50;

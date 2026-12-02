@@ -27,8 +27,9 @@ AGNES games (level, pry, en_x, en_y, pad_poll). Python 3, no modules needed.
 import argparse, bisect, gzip, os, random, re, subprocess, sys
 
 IGNORE = ('ci_y0 hal_fade_row _gp_gen _gp_tmap _c_ts_tmaps _c_behs _spr_enems _c_pal_bg '
-          '_c_pal_fg _c_map _c_locks _ingame_msg _hal_frame hal_rot_pos hal_rot_off '
-          '__PSGlib_MusicStatus __PSGlib_SFXStatus').split()
+          '_c_pal_fg _c_map _c_locks _ingame_msg _hal_frame hal_rot_pos hal_rot_off hal_row_src '
+          '__PSGlib_MusicStatus __PSGlib_SFXStatus '
+          '_hud_ct _hud_icon _hud_val _olife _okeys _oammo _oobjs _okilled').split()   # HUD: drawn 1 frame later after a skipped frame
 RAM_A, RAM_B = 0xC000, 0xCE0A
 
 def symbols(mapf):
@@ -51,6 +52,8 @@ def ignored(mapf):
         if p in s: out |= {s[p] - RAM_A, s[p] + 1 - RAM_A}
     if '__PSGlib_MusicStart' in s and 'snd_sfx_rate' in s:
         out |= set(range(s['__PSGlib_MusicStart'] - RAM_A, s['snd_sfx_rate'] + 2 - RAM_A))
+    # the sprite table shadow ($C000-$C0FF): what is shown, not game state
+    out |= set(range(0, 0x100))
     # initialised data (HAL and sound driver state, after the BSS)
     if '__DATA_head' in s and '__DATA_END_tail' in s:
         out |= set(range(s['__DATA_head'] - RAM_A, s['__DATA_END_tail'] - RAM_A))
@@ -105,7 +108,32 @@ def run(a, rom, mapf, L, seed, pre, pry_override=None):
     subprocess.run(['gzip', '-f', pre + '.tr'])
     return pre + '.tr.gz'
 
-def compare(ta, tb, ign, names):
+def layout(ref_map, test_map):
+    """For each RAM byte of the reference build, where it is in the test
+    build: by symbol, so a variable added or moved in the test build doesn't
+    shift the comparison. Bytes under no symbol keep their address."""
+    def ramsyms(mapf):
+        d = {}
+        for l in open(mapf):
+            m = re.match(r'^(\S+)\s+=\s+\$([0-9A-F]+)\s*;\s*addr', l)
+            if m and RAM_A <= int(m.group(2), 16) < 0xE000 and not m.group(1).startswith('__'):
+                d.setdefault(m.group(1), int(m.group(2), 16))
+        return d
+    r = ramsyms(ref_map); t = ramsyms(test_map)
+    n = RAM_B - RAM_A + 1
+    tm = list(range(n))
+    addrs = sorted(set(r.values()))
+    for name_, a0 in r.items():
+        i = bisect.bisect_right(addrs, a0)
+        size = (addrs[i] if i < len(addrs) else RAM_B + 1) - a0
+        for k in range(size):
+            j = a0 - RAM_A + k
+            if 0 <= j < n:
+                b = t[name_] - RAM_A + k if name_ in t else -1
+                tm[j] = b if 0 <= b < n else -1
+    return tm
+
+def compare(ta, tb, ign, names, tm):
     ks = sorted(names)
     def name(ad):
         i = bisect.bisect_right(ks, ad) - 1
@@ -114,8 +142,8 @@ def compare(ta, tb, ign, names):
     for i, (x, y) in enumerate(zip(A, B)):
         if x == y or not x: continue
         X = bytes.fromhex(x.split()[1]); Y = bytes.fromhex(y.split()[1])
-        d = [j for j in range(len(X)) if X[j] != Y[j] and j not in ign]
-        if d: return f'game frame {i + 1}: ' + ', '.join(f'{name(RAM_A + j)} {X[j]} / {Y[j]}' for j in d[:8])
+        d = [j for j in range(len(X)) if tm[j] >= 0 and X[j] != Y[tm[j]] and j not in ign and tm[j] not in ign]
+        if d: return f'game frame {i + 1}: ' + ', '.join(f'{name(RAM_A + j)} {X[j]} / {Y[tm[j]]}' for j in d[:8])
     if len(A) != len(B): return f'lengths {len(A)} / {len(B)}'
     return None
 
@@ -131,6 +159,7 @@ def main():
     a.slots = 6 if a.mode == 'scroll' else 3
     os.makedirs(a.out, exist_ok=True)
     ign = ignored(a.ref_map) | ignored(a.test_map); names = bss_names(a.ref_map)   # both: HAL or sound data may sit at different places
+    tm = layout(a.ref_map, a.test_map)
     bad = 0; n = 0
     for L in [int(x) for x in a.levels.split()]:
         for seed in range(a.seeds):
@@ -138,7 +167,7 @@ def main():
             pry = run(a, a.ref_rom, a.ref_map, L, seed, pre)
             ta = run(a, a.ref_rom, a.ref_map, L, seed, pre + '_ref', pry)
             tb = run(a, a.test_rom, a.test_map, L, seed, pre + '_test', pry)
-            r = compare(ta, tb, ign, names); n += 1
+            r = compare(ta, tb, ign, names, tm); n += 1
             print(f'level {L + 1} seed {seed}: ' + ('same' if r is None else 'DIFFERENT at ' + r), flush=True)
             if r: bad += 1
     print(f'{n - bad} of {n} runs identical')

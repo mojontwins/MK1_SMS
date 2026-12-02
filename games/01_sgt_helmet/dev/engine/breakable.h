@@ -13,11 +13,29 @@
 				if (brkf [gpit] == BREAKABLE_MAX_FRAMES) {
 					brkf [gpit] = 0;
 					_x = brkx [gpit]; _y = brky [gpit]; _t = BREAKABLE_ERASE;
+					#ifdef MAP_SCROLL_VERTICAL
+						// SMS scroller: finish it in the room where it broke
+						if (brkr [gpit] != n_pant) {
+							if (ROOM_IN_WINDOW (brkr [gpit])) {
+								ctx_room = brkr [gpit]; scroll_room_ctx ();
+							} else {
+								// That room left the screen: it will be decoded
+								// broken when it comes back
+								#ifdef PERSISTENT_BREAKABLE
+									tg_all [(brkr [gpit] << 4) + (brkr [gpit] << 3) + ((_y << 1) | (_x > 7))] |= bits [_x & 7];
+								#endif
+								continue;
+							}
+						}
+					#endif
 					#include "my/on_tile_break.h"
 					#ifdef PERSISTENT_BREAKABLE
 						tile_got [(_y << 1) | (_x > 7)] |= bits [_x & 7];
 					#endif
 					map_set ();
+					#ifdef MAP_SCROLL_VERTICAL
+						if (ctx_on) scroll_room_back ();
+					#endif
 				} else {
 					do_process_breakable = 1;
 				}
@@ -44,6 +62,9 @@ void breakable_break (void) {
 				brkf [gpit] = 1;
 				brkx [gpit] = _x;
 				brky [gpit] = _y;
+				#ifdef MAP_SCROLL_VERTICAL
+					brkr [gpit] = n_pant;	// the room being worked on (scroll_room_ctx)
+				#endif
 				_t = BREAKABLE_BREAKING;
 				map_set ();					// Break tile!
 				sfx_play (SFX_BREAKB, 1);

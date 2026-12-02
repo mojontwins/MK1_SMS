@@ -107,6 +107,9 @@ unsigned char oam_index_player;         // Index copy
     unsigned char by [MAX_BULLETS];     // Bullets, Y coordinates.
     signed char bmx [MAX_BULLETS];      // Bullets, direction + speed in the X axis.
     signed char bmy [MAX_BULLETS];      // Bullets, direction + speed in the Y axis.
+    #ifdef MAP_SCROLL_VERTICAL
+        unsigned char broom [MAX_BULLETS];  // SMS scroller: the room each bullet is in (by is local to it)
+    #endif
 
     #ifdef PLAYER_CHARGE_AND_FIRE
         unsigned char pfiregauge;       // Fire gauge 
@@ -147,6 +150,9 @@ unsigned char oam_index_player;         // Index copy
         unsigned char brkf [BREAKABLE_MAX];
         unsigned char brkx [BREAKABLE_MAX];
         unsigned char brky [BREAKABLE_MAX];
+        #ifdef MAP_SCROLL_VERTICAL
+            unsigned char brkr [BREAKABLE_MAX];    // SMS scroller: room of each breaking tile
+        #endif
                                         // List of tiles to update when BREAKABLE_ANIM is set
     #endif
     unsigned char pmayneedrelocation;   // If 1, check if the coordinates to respawn the player are safe, relocate if not.

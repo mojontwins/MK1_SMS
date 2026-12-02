@@ -60,6 +60,9 @@
 	#define ENEMS_UPPER_COLLISION_BOUND 12
 #endif
 
+#if defined (MAP_SCROLL_VERTICAL) && defined (COCOS_ROUGH_AIM)
+	#error "The vertical scroller aims enemy shots across rooms with the precise aim only: undefine COCOS_ROUGH_AIM."
+#endif
 #if defined (MAP_SCROLL_VERTICAL) && !defined (HOTSPOTS_DYNAMIC) && !defined (ENEMS_IN_CHRROM)
 	#error "The vertical scroller draws the hotspots of both rooms on screen: it needs them in RAM (ENEMS_IN_CHRROM or HOTSPOTS_DYNAMIC)."
 #endif

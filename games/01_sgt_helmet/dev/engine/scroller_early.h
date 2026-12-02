@@ -21,7 +21,10 @@ signed int pdy;                         // Player's room: world y of its top - c
 signed int scr_dy;                      // Same, for whatever is being drawn now
 unsigned char scr_vis;                  // scr_y (): on screen?
 unsigned char row_buf [128];            // A metatile row: 2 character rows of 32 name-table words
-unsigned char en_far;                   // Current enemy is not in the player's room
+unsigned char en_far;                   // Current enemy is not in the player's room: 1 = the
+                                        // player is out of its 8-bit reach (pry 0 or 255),
+                                        // 2 = pry / py are where the player is, seen from its room
+unsigned char en_room;                  // Current enemy's room
 signed int en_dy;                       // Current enemy's room, as pdy
 unsigned char en_bank_room [2];         // Room loaded in enemy slots 0-2 (even) / 3-5 (odd)
 unsigned char sv_pry;                   // Player's real pry / py while a far enemy runs
@@ -31,11 +34,20 @@ unsigned char *p_attr;                  // map_attr of the player's room
 unsigned char sr_half;                  // Parameters of the routines below
 unsigned char sr_room;
 unsigned int sr_row;
+unsigned char ctx_room;                 // scroll_room_ctx (): the room to work in
+unsigned char ctx_pant;                 // and the player's, to go back to
+unsigned char ctx_on;                   // working in ctx_room now
+signed int coco_yi;                     // A coco's y in the player's room (may be < 0 or > 255)
+signed int coco_dy;                     // cocos_shoot_aimed (): shooter's room, as pdy - pdy
+                                        // (0 = the player's room)
 
 void scroll_row_send (void);			// engine/scroller.h
 
 // Room r top, relative to the camera (r in the window)
 #define room_dy(r)				((r) == cam_room ? win_dy0 : win_dy0 + 192)
+
+// Room r is one of the two decoded in the window
+#define ROOM_IN_WINDOW(r)		((unsigned char) ((r) - cam_room) < 2 && (r) < c_map_size)
 
 // win_dy0 = cam_room * 192 - cam_y. Whenever the camera moves.
 void scroll_win_dy (void) {
@@ -107,11 +119,32 @@ void scroll_point_at_player (void) {
 	#endasm
 }
 
+// Work in room ctx_room of the window instead of the player's room: map_attr,
+// map_buff, brk_buff, n_pant (map_set, tile_got) and scr_dy point at it, so
+// the engine's map code (collisions, breakable_break, map_set) works there.
+// scroll_room_back () goes back to the player's room. Bullets and breakable
+// animations in the other room use it.
+void scroll_room_ctx (void) {
+	ctx_pant = n_pant;
+	sr_half = ctx_room - cam_room;
+	scroll_point_at ();
+	n_pant = ctx_room;
+	scr_dy = room_dy (ctx_room);
+	ctx_on = 1;
+}
+
+void scroll_room_back (void) {
+	n_pant = ctx_pant;
+	scroll_point_at_player ();
+	ctx_on = 0;
+}
+
 // Screen Y for a sprite at room-local y, in the room whose offset is scr_dy.
 // scr_vis = on screen (-16 <= Y < 192). L = y in, HL = Y out.
 unsigned char scr_y (unsigned char y) __z88dk_fastcall {
 	#asm
 			ld	h, 0
+		.scry_int
 			ld	de, (_scr_dy)
 			add	hl, de
 			ld	de, SPRITE_ADJUST
@@ -130,6 +163,14 @@ unsigned char scr_y (unsigned char y) __z88dk_fastcall {
 		.scry_out
 			ld	(_scr_vis), a
 			pop	hl
+	#endasm
+}
+
+// scr_y () for an int y (an enemy shot can be above or below the 8-bit
+// range of the player's room). HL = y in, HL = Y out, scr_vis.
+unsigned char scr_yi (signed int y) __z88dk_fastcall {
+	#asm
+			jp	scry_int
 	#endasm
 }
 

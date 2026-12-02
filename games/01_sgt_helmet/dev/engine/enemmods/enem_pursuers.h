@@ -85,15 +85,15 @@ switch (_en_state) {
 
 #ifdef PURSUERS_MAY_FIRE
 			// Shoot
-			if (_en_x2
-				#ifdef MAP_SCROLL_VERTICAL
-					&& !en_far		// shots live in the player's room
-				#endif
-			) {
+			if (_en_x2) {
 				if ((rand8() & _en_y2) == 1) {
 					rdx = _en_x + 4;
 					rdy = _en_y + 4;
-					cocos_shoot_aimed ();
+					#ifdef MAP_SCROLL_VERTICAL
+						enems_shoot_aimed ();	// also from the other room
+					#else
+						cocos_shoot_aimed ();
+					#endif
 				}
 			}
 #endif

@@ -41,11 +41,14 @@ int main(int argc,char**argv){
     // the CPU reaching syncPC (e.g. _pad_poll). Holds, pokes, shots and the
     // trace use game frames, so a build that lags (or not) on some frame sees
     // the same input on the same game frame.
-    static s16 snd2[GS_AUDIO_BUFFER_SIZE]; int sc2=0; int f=0; long vb=0;
+    static s16 snd2[GS_AUDIO_BUFFER_SIZE]; int sc2=0; int f=0; long vb=0; int shotPending=0;
     Processor* cpu=core->GetProcessor();
     while(f<frames && vb<(long)frames*40){
       unsigned int cyc; bool v=core->RunCycle(fb.data(),cyc,true);
-      if(v){ core->EndFrame(snd2,&sc2); ++vb; }
+      if(v){ core->EndFrame(snd2,&sc2); ++vb;
+        if(shotPending){ core->RenderFrameBuffer(fb.data()); GS_RuntimeInfo ri; core->GetRuntimeInfo(ri);
+          char fn[512]; snprintf(fn,sizeof fn,"%s_f%04d.ppm",pre.c_str(),shotPending); FILE*o=fopen(fn,"wb");
+          fprintf(o,"P6\n%d %d\n255\n",ri.screen_width,ri.screen_height); for(int q=0;q<ri.screen_width*ri.screen_height;q++) fwrite(&fb[q*4],1,3,o); fclose(o); shotPending=0; } }
       if(vwF){ u8*vr=core->GetVideo()->GetVRAM(); if(vwLast.empty()) vwLast.assign(vr+vwA,vr+vwB+1);
         else if(memcmp(vwLast.data(),vr+vwA,vwB-vwA+1)){ fprintf(vwF,"%d %04X ",f,cpu->GetState()->PC->GetValue()); for(unsigned a=vwA;a<=vwB;a++) fprintf(vwF,"%02x",vr[a]); fputc(10,vwF); vwLast.assign(vr+vwA,vr+vwB+1);} }
       if(wF && cpu->GetState()->PC->GetValue()==(u16)watchPC){ fprintf(wF,"%d ",f); for(unsigned a=wA;a<=wB;a++) fprintf(wF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,wF); }
@@ -55,9 +58,7 @@ int main(int argc,char**argv){
                          if(f==h.b+1){ if(h.pause) core->KeyReleased(Joypad_1,Key_Start); else core->KeyReleased(Joypad_1,h.k);} }
       for(auto&p:pokes) if(f==p.f) core->GetMemory()->Write((u16)p.a,(u8)p.v);
       if(trF){ fprintf(trF,"%d ",f); for(unsigned a=trA;a<=trB;a++) fprintf(trF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,trF); }
-      for(int sh:shots) if(sh==f){ core->RenderFrameBuffer(fb.data()); GS_RuntimeInfo ri; core->GetRuntimeInfo(ri);
-        char fn[512]; snprintf(fn,sizeof fn,"%s_f%04d.ppm",pre.c_str(),f); FILE*o=fopen(fn,"wb");
-        fprintf(o,"P6\n%d %d\n255\n",ri.screen_width,ri.screen_height); for(int q=0;q<ri.screen_width*ri.screen_height;q++) fwrite(&fb[q*4],1,3,o); fclose(o); }
+      for(int sh:shots) if(sh==f) shotPending=f;   // written at the next vblank, when the frame is complete
       unsigned int c2; if(core->RunCycle(fb.data(),c2,true)){ core->EndFrame(snd2,&sc2); ++vb; }   // step off syncPC
     }
     if(trF) fclose(trF);

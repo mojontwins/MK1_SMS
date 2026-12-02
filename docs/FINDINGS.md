@@ -682,3 +682,9 @@ Comparing at vblank (without `--sync`) does not work for this: on heavy frames t
 ## 20. Enemy fields as one record per slot
 
 The per-enemy fields that `enems_move` works on (`en_t` … `en_state`, `enf_*`) used to be one array per field. They're now one 21-byte record per slot (`en_rec`, `ram/bss.h`), in the same order as the `_en_*` working variables, which are declared in inline asm (`ram/zp.h`) so their order is guaranteed. Loading or storing an enemy is one `ldir` (~566 cycles with the call, from ~855 with C-era asm copies and ~773 with IX copies). C reaches a field with `EN_X (gpit)` and the like. Checked against the previous layout by comparing RAM symbol by symbol, with the old arrays regrouped into records: 48 runs identical.
+
+## 21. Scroller: bullets, enemies and enemy shots across the room boundary
+
+Bullets keep their room (`broom`) and cross into the other room on screen; walls, fences and enemies are tested in the bullet's room (`scroll_room_ctx`). Enemies in the other room see the player's real position when it fits in 8 bits (near the boundary), can be shot, can touch the player and can shoot; enemy shots live in the player's room with a 16-bit y. Checked with scripted scenes in the emulator (level 8, rooms 5 → 4: a bullet crossing the boundary hits and kills an enemy in room 4; a fence in room 4 breaks and stays broken) and with the random A/B runs (55 of 298 enemy shots came from the other room). C and asm `enems_move` still match on every game frame (48 runs); the flick-screen build is unchanged (24 runs identical to the previous build).
+
+`smsshot` in game-frame mode (`--sync`) now writes a screenshot at the vblank after the game frame, when the frame is complete; before, sprites could be missing from it.

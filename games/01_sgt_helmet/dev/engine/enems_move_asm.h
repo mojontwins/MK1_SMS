@@ -114,9 +114,9 @@ void enems_move (void) {
 		ld	(_gpit), a
 	.em_slot
 		; Enemy room context: its half of the window, its offset on screen,
-		; its persistence index; for an enemy in the other room, the player
-		; is far above (pry 0) or far below (pry 255), so chasers go the
-		; right way and nothing touches.
+		; its persistence index. For an enemy in the other room, pry / py are
+		; the player as seen from that room: the real place near the boundary
+		; (en_far 2), else far above (pry 0) or far below (pry 255) (en_far 1).
 
 		; scroll_en_player_ctx ();
 		call	em_player_ctx
@@ -176,28 +176,51 @@ void enems_move (void) {
 	.em_c3
 		ld	(_en_offs), a
 
+		; en_room = rdb;
 		; if (rdb != n_pant) {
-		;	en_far = 1; sv_pry = pry; sv_py = py;
-		;	pry = rdb < n_pant ? 255 : 0; py = pry << FIXBITS;
+		;	sv_pry = pry; sv_py = py;
+		;	rds16 = pry + pdy - en_dy;
+		;	if (rds16 < 0) { pry = 0; en_far = 1; }
+		;	else if (rds16 > 255) { pry = 255; en_far = 1; }
+		;	else { pry = rds16; en_far = 2; }
+		;	py = pry << FIXBITS;
 		; }
-		ld	a, (_n_pant)
-		ld	b, a
 		ld	a, (_rdb)
+		ld	(_en_room), a
+		ld	b, a
+		ld	a, (_n_pant)
 		cp	b
 		jr	z, em_body
-		ld	c, 255
-		jr	c, em_c4			; rdb < n_pant
-		ld	c, 0
-	.em_c4
-		ld	a, 1
-		ld	(_en_far), a
 		ld	a, (_pry)
 		ld	(_sv_pry), a
 		ld	hl, (_py)
 		ld	(_sv_py), hl
-		ld	a, c
-		ld	(_pry), a
 		ld	l, a
+		ld	h, 0
+		ld	de, (_pdy)
+		add	hl, de
+		ld	de, (_en_dy)
+		or	a
+		sbc	hl, de
+		ld	(_rds16), hl
+		ld	c, 1				; en_far
+		bit	7, h
+		jr	z, em_c4
+		xor	a				; < 0: pry = 0
+		jr	em_c6
+	.em_c4
+		ld	a, h
+		or	a
+		ld	a, 255
+		jr	nz, em_c6			; > 255: pry = 255
+		ld	a, l				; fits: the real place
+		inc	c
+	.em_c6
+		ld	(_pry), a
+		ld	b, a
+		ld	a, c
+		ld	(_en_far), a
+		ld	l, b
 		ld	h, 0
 		add	hl, hl
 		add	hl, hl
@@ -393,7 +416,7 @@ void enems_move (void) {
 	ENDIF
 
 		; Collide with player
-		; if (touched == 0 && !en_far && collide ()) {
+		; if (touched == 0 && en_far != 1 && collide ()) {
 		;	enems_player_collision ();
 		; }
 		ld	a, (_touched)
@@ -401,8 +424,8 @@ void enems_move (void) {
 		jr	nz, em_k2
 	IF EM_SCROLL
 		ld	a, (_en_far)
-		or	a
-		jr	nz, em_k2
+		dec	a				; en_far 1: out of reach
+		jr	z, em_k2
 	ENDIF
 		call	_collide
 		ld	a, l
@@ -421,7 +444,8 @@ void enems_move (void) {
 	.em_bullets
 	IF EM_FIRE
 		; Bullets
-		; bi = MAX_BULLETS; while (bi --) if (bst [bi] && !en_far) {
+		; bi = MAX_BULLETS; while (bi --) if (bst [bi] && broom [bi] == en_room) {
+		;	(broom: scroller only; bullets are local to their room)
 		;	if (_en_t != 7 || _en_state == 2)
 		;	if (collide_in (bx [bi] + 3, by [bi] + 3, _en_x, _en_y)) {
 		;		(ints: bx + 3 in [_en_x, _en_x + 15] and the same for y)
@@ -432,11 +456,6 @@ void enems_move (void) {
 		; Here B = bi + 1 and HL = &bst [bi]. bi is written when the loop ends,
 		; with the value the C leaves in it: the bullet that hit, or 255.
 		; The conditions that do not depend on the bullet are tested once.
-	IF EM_SCROLL
-		ld	a, (_en_far)
-		or	a
-		jr	nz, em_bl_none
-	ENDIF
 	IF EM_PURSUERS
 		ld	a, (__en_t)
 		cp	7
@@ -460,6 +479,15 @@ void enems_move (void) {
 		ld	(_bi), a
 		jr	em_render
 	.em_bl_test
+	IF EM_SCROLL
+		push	hl
+		ld	de, _broom - _bst
+		add	hl, de
+		ld	a, (_en_room)
+		cp	(hl)
+		pop	hl
+		jr	nz, em_bl_next
+	ENDIF
 		push	hl
 		push	bc
 		ld	de, _bx - _bst
@@ -1377,21 +1405,17 @@ void enems_move (void) {
 	.em_p2_fire
 	IF EM_PURSUERS_MAY_FIRE
 		;		Shoot
-		;		if (_en_x2 && !en_far) {
+		;		if (_en_x2) {
 		;			if ((rand8 () & _en_y2) == 1) {
 		;				rdx = _en_x + 4;
 		;				rdy = _en_y + 4;
-		;				cocos_shoot_aimed ();
+		;				enems_shoot_aimed ();	(scroller: also from the other room)
+		;				cocos_shoot_aimed ();	(flick screen)
 		;			}
 		;		}
 		ld	a, (__en_x2)
 		or	a
 		jr	z, em_p2_spr
-	IF EM_SCROLL
-		ld	a, (_en_far)
-		or	a
-		jr	nz, em_p2_spr
-	ENDIF
 		call	_rand8
 		ld	a, (__en_y2)
 		and	l
@@ -1403,7 +1427,11 @@ void enems_move (void) {
 		ld	a, (__en_y)
 		add	a, 4
 		ld	(_rdy), a
+	IF EM_SCROLL
+		call	_enems_shoot_aimed
+	ELSE
 		call	_cocos_shoot_aimed
+	ENDIF
 	ENDIF
 		;	}
 

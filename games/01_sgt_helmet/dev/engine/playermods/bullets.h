@@ -21,6 +21,10 @@ void fire_bullet (void) {
 	#ifdef PLAYER_FIRE_RELOAD
 		pfirereload = PLAYER_FIRE_RELOAD;
 	#endif
+
+	#ifdef MAP_SCROLL_VERTICAL
+		broom [bi] = n_pant;
+	#endif
 	
 	switch (pfacing) {
 		case CELL_FACING_LEFT:
@@ -97,20 +101,32 @@ void bullets_move (void) {
 			bx [bi] += bmx [bi];
 			by [bi] += bmy [bi];
 
+			#ifdef MAP_SCROLL_VERTICAL
+				// SMS scroller: by is local to the bullet's room, broom. Crossing
+				// the top or bottom of the room it goes on in the next one; it
+				// is gone only when it leaves the two rooms on screen. Rooms
+				// other than the player's are worked on with scroll_room_ctx ().
+				if (by [bi] < 16) { -- broom [bi]; by [bi] += 192; }
+				else if (by [bi] >= 208) { ++ broom [bi]; by [bi] -= 192; }
+				if (!ROOM_IN_WINDOW (broom [bi])) {
+					bst [bi] = 0; b_slots [b_slots_i] = bi; ++ b_slots_i; continue;
+				}
+				if (broom [bi] != n_pant) {
+					ctx_room = broom [bi]; scroll_room_ctx ();
+				} else scr_dy = pdy;
+			#endif
+
 			#ifdef PLAYER_BULLET_FLICKERS
 			if (bst [bi] > PLAYER_BULLET_FLICKERS || half_life)
 			#endif
-			#ifdef MAP_SCROLL_VERTICAL
-				scr_dy = pdy;
-				// Room-local: a bullet leaving the player's room is gone
-				if (by [bi] < 12 || by [bi] > 204) { bst [bi] = 0; b_slots [b_slots_i] = bi; ++ b_slots_i; continue; }
-			#endif
-			rdy = scr_y (by [bi]);
-			if (scr_vis) oam_index = oam_spr (
-				bx [bi], rdy, 
-				BULLET_PATTERN, BULLET_PALETTE,
-				oam_index
-			);
+			{
+				rdy = scr_y (by [bi]);
+				if (scr_vis) oam_index = oam_spr (
+					bx [bi], rdy, 
+					BULLET_PATTERN, BULLET_PALETTE,
+					oam_index
+				);
+			}
 
 			cx1 = ((bx [bi] + 4) >> 4);
 			cy1 = ((by [bi] + 4 - 16) >> 4);
@@ -130,10 +146,16 @@ void bullets_move (void) {
 			if (
 				bx [bi] < PLAYER_BULLET_SPEED ||
 				bx [bi] > 255 - PLAYER_BULLET_SPEED ||
-				by [bi] < PLAYER_BULLET_SPEED ||
-				by [bi] > 207 - PLAYER_BULLET_SPEED ||
+				#ifndef MAP_SCROLL_VERTICAL
+					by [bi] < PLAYER_BULLET_SPEED ||
+					by [bi] > 207 - PLAYER_BULLET_SPEED ||
+				#endif
 				(rdm & 8)
 			) bullets_destroy (); 
+
+			#ifdef MAP_SCROLL_VERTICAL
+				if (ctx_on) scroll_room_back ();
+			#endif
 		}
 	}
 }

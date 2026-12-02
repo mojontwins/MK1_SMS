@@ -7,7 +7,6 @@
 - **Enemy copies:** now one `ldir` each way (~1,130 cycles per enemy). The rest would only go if the asm movers worked on the slot record directly and copied around the C hooks; not worth it while `enems_custom` runs for every enemy.
 
 ## Scroller
-- **Bullets:** they stop at the room boundary. Enemies in the other room can't be shot, and they don't shoot.
 - **Text bar:** it can sit up to 7 px above the bottom of the screen.
 - **Level design:** review the enemy placements now that two rooms are on screen.
 

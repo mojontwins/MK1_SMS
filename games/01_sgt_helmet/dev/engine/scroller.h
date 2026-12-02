@@ -674,14 +674,10 @@ void scroll_level_start (void) {
 void scroll_enter_room (void) {
 	hotspots_create ();
 	#ifdef ENABLE_COCOS
-		cocos_init ();
-	#endif
-	#ifdef PLAYER_CAN_FIRE
-		// Bullets are room-local: let them go
-		for (gpit = 0; gpit < MAX_BULLETS; ++ gpit) {
-			b_slots [gpit] = gpit; bst [gpit] = 0;
-		}
-		b_slots_i = MAX_BULLETS;
+		// Enemy shots live in the player's room: move them to the new one
+		// (on_pant is the room he left). Bullets keep their own room (broom).
+		rds16 = (n_pant > on_pant) ? -(192 << FIXBITS) : (192 << FIXBITS);
+		coco_it = COCOS_MAX; while (coco_it --) coco_y [coco_it] += rds16;
 	#endif
 	#include "my/on_entering_screen.h"
 }

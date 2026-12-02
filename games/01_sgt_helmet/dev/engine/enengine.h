@@ -694,6 +694,21 @@ void enems_player_collision (void) {
 		if (en_far) { pry = sv_pry; py = sv_py; en_far = 0; }
 		map_attr = p_attr;
 	}
+
+	#ifdef COCOS_ENABLE_AIMED
+		// An enemy shot from the current enemy, aimed at the player: with
+		// the player where he really is (not as seen from a far room) and
+		// the shooter's room offset, so the coco starts in the right place.
+		signed int es_py; unsigned char es_pry;
+		void enems_shoot_aimed (void) {
+			es_pry = pry; es_py = py;
+			if (en_far) { pry = sv_pry; py = sv_py; }
+			coco_dy = en_dy - pdy;
+			cocos_shoot_aimed ();
+			coco_dy = 0;
+			pry = es_pry; py = es_py;
+		}
+	#endif
 #endif
 
 #ifdef ENEMS_MOVE_ASM
@@ -711,9 +726,11 @@ void enems_move (void) {
 	en_far = 0;
 	for (gpit = 0; gpit < EN_SLOTS; ++ gpit) {
 		// Enemy's room context: its half of the window, its offset on screen,
-		// its persistence index; for an enemy in the other room, the player
-		// is "far above" (pry 0) or "far below" (pry 255), so chasers go the
-		// right way and nothing touches.
+		// its persistence index. For an enemy in the other room, pry / py are
+		// the player as seen from that room (pry + pdy - en_dy). Near the
+		// boundary that fits in 8 bits: the real place (en_far = 2), so chasers
+		// aim right and touching works across the boundary. Further away the
+		// player is "far above" (pry 0) or "far below" (pry 255) (en_far = 1).
 		scroll_en_player_ctx ();
 		if (EN_T (gpit) == 0) continue;
 		// SMS: not en_bank_room [gpit >= 3]: sccz80 miscompiles a comparison
@@ -724,9 +741,14 @@ void enems_move (void) {
 		else { map_attr = win_attr + 16 + 192; en_dy = win_dy0 + 192; }
 		scr_dy = en_dy;
 		en_offs = rdb * 3 - (gpit >= 3 ? 3 : 0);
+		en_room = rdb;
 		if (rdb != n_pant) {
-			en_far = 1; sv_pry = pry; sv_py = py;
-			pry = rdb < n_pant ? 255 : 0; py = pry << FIXBITS;
+			sv_pry = pry; sv_py = py;
+			rds16 = pry + pdy - en_dy;
+			if (rds16 < 0) { pry = 0; en_far = 1; }
+			else if (rds16 > 255) { pry = 255; en_far = 1; }
+			else { pry = rds16; en_far = 2; }
+			py = pry << FIXBITS;
 		}
 #else
 	++ en_initial; if (en_initial >= 3) en_initial = 0;
@@ -1060,7 +1082,7 @@ void enems_move (void) {
 				#endif
 				touched == 0 &&
 				#ifdef MAP_SCROLL_VERTICAL
-					!en_far &&
+					en_far != 1 &&
 				#endif
 				collide ()
 			) {
@@ -1120,7 +1142,7 @@ void enems_move (void) {
 				// Bullets
 				bi = MAX_BULLETS; while (bi --) if (bst [bi]
 					#ifdef MAP_SCROLL_VERTICAL
-						&& !en_far
+						&& broom [bi] == en_room		// bullets are local to their room
 					#endif
 				) {
 					#ifdef ENABLE_PURSUERS

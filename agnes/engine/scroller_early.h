@@ -152,8 +152,9 @@ unsigned char scr_y (unsigned char y) __z88dk_fastcall {
 			push	hl
 			ld	de, 16
 			add	hl, de			; t + 16 in 0..207 <=> on screen
-			xor	a
-			or	h
+			ld	a, h
+			or	a
+			ld	a, 0			; (not xor a: A = H would say "visible")
 			jr	nz, scry_out
 			ld	a, l
 			cp	208

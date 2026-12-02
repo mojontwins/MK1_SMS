@@ -15,4 +15,5 @@ rm -rf $T
 echo "built $OUT/smsshot"
 # usage examples:
 #   smsshot game.sms 200 shots/game 20 64 100 --hold right@30-80 --hold pause@150-152
+#   smsshot game.sms 900 /tmp/x --fill c2f9-c4c8=0@400-900   (RAM range = byte, every frame)
 #   smsshot game.sms 170 /tmp/x --profile 101-160 prof.txt   then  symprof.py prof.txt game.map

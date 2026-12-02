@@ -357,7 +357,9 @@ void game_loop (void) {
 		}
 
 		#ifdef MAP_SCROLL_VERTICAL
-			scroll_camera ();
+			// SMS: on a frame the NTSC speed fix skips, the last frame's
+			// sprites stay on screen, so the camera must not move either.
+			if (!frame_skipped) scroll_camera ();
 		#endif
 
 		// Relocate player if spawned on a broken tile

@@ -721,7 +721,7 @@ The biggest C functions are `enems_move` (3.5 KB), `player_move` (2.7 KB), the g
 - **Clearing the screen:** `cls` writes the font's space (tile 0 + `ul_attr`) instead of tile 0.
 - **Metatile behaviours:** Cheril's level 1 uses tiles 41..44, past the end of its 32-entry `behs1`. On the NES the values came from the next array; `behs1` now has them.
 
-**Sprites blinked every 6th frame on NTSC (engine bug, also in the NES template).** The game logic skips one frame in six to run at PAL speed. On that frame only the HUD was drawn, and `oam_hide_rest` hid every other sprite. The frame after a skipped one now keeps the previous sprites (`frame_skipped`).
+**Sprites blinked every 6th frame on NTSC (engine bug, also in the NES template).** The game logic skips one frame in six to run at PAL speed. On that frame only the HUD was drawn, and `oam_hide_rest` hid every other sprite. The frame after a skipped one now keeps the previous sprites (`frame_skipped`). In the scroller the camera must stay still on that frame too: otherwise the background moves (up to 3 px) while the sprites keep their old place, and every sprite jitters ten times a second while scrolling.
 
 **Sound.** `tools/ftsfx2vgm` converts FamiTone2's `sounds.s` (the effects as APU register writes per frame) to VGM, one per effect. So any AGNES game's effects convert without a FamiTracker text export. Pulse 1, pulse 2 and triangle share SN tone 2 (the loudest wins), and noise goes to the noise channel. The volume table and noise rates are the same as in `ftxt2vgm`.
 

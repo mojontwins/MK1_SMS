@@ -1,5 +1,7 @@
 // NES MK1 v1.0
 // Copyleft Mojon Twins 2013, 2015, 2017, 2018
+// MK1_SMS: as the NES game, except that level 2's saws are sssaw3 / ssocl3
+// (each level's sprite set has its own copy, gfx/sprites.spt).
 
 // spritesets
 
@@ -113,10 +115,10 @@ const unsigned char * const spr_enems3 [] = {
 	ssfanty_00_a, ssfanty_01_a, 0, 0, ssfanty_00_b, ssfanty_01_b, 0, 0,
 
 	// Saw (offset 40)
-	sssaw_00, sssaw_01,
+	sssaw3_00, sssaw3_01,
 
 	// Occlusion (offset 42)
-	ssocl_00,
+	ssocl3_00,
 
 	// Explosion (offset 43)
 	ssit_05

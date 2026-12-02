@@ -17,6 +17,13 @@
 ''   TRANSPARENT r, g, b         sprite backdrop colour (default: pixel 0,0 of
 ''                               the first image used with SPRITES)
 ''   SPRPAL r,g,b r,g,b ...      fixed order for sprite palette colours 1..15
+''   BGPAL r,g,b r,g,b ...       fixed order for background palette colours
+''                               0.., e.g. the font's, so a font converted on
+''                               its own fits any tileset converted with the
+''                               same BGPAL
+''   BGSKIP n                    don't write the first n background tiles to
+''                               the .bin (they are loaded from elsewhere, e.g.
+''                               a shared font); numbering is the same
 ''   BACKDROP r, g, b            colour 0 of the sprite palette (the border),
 ''                               if not the TRANSPARENT colour
 ''   OPEN file.png
@@ -64,6 +71,14 @@
 ''   TMAPSOUT file.bin                     the metatiles go to file.bin (8 bytes
 ''                                         each, as label_tmaps) instead of the
 ''                                         header, to keep them in a data bank
+''   SCREEN label, x, y, cols, rows, nt.bin
+''                                         a picture: cols x rows 8x8 cells, as
+''                                         background tiles (deduplicated, flips
+''                                         too), and its name table (2 bytes a
+''                                         cell, row after row) in nt.bin
+''   SCREEN ... nt.bin RLE                  the name table RLE'd for unrle_vram
+''                                         (tag byte, then data; tag n = the
+''                                         last byte n more times; tag 0 = end)
 ''   PALVARIANT name, remap.png            extra palette pair: remap.png has
 ''                                         base colours in row 0 and their
 ''                                         replacements in row 1 (one column
@@ -122,6 +137,7 @@ Dim Shared ncuts As Integer
 Dim Shared transp As Integer = -1, transp_set As Integer, backdrop As Integer = -1
 Dim Shared varname(15) As String, varfrom(15, 63) As Integer, varto(15, 63) As Integer, varn(15) As Integer, nvar As Integer
 Dim Shared sprpal_fixed(15) As Integer, nsprfixed As Integer
+Dim Shared bgpal_fixed(15) As Integer, nbgfixed As Integer, bgskip As Integer
 
 Function make_cut(x0 As Integer, y0 As Integer, isspr As Integer, mirror As Integer = 0) As Integer
 	Dim As Integer i = ncuts, x, y
@@ -158,6 +174,8 @@ Type Item
 	sset As Integer       '' sprite set, -1 = common
 	soffs(255) As Integer '' STREAM: offset of each cell (k * nf + f)
 	base As Integer       '' number of the first cell
+	ntfile As String      '' SCREEN: where its name table goes
+	ntrle As Integer      '' SCREEN: RLE it
 End Type
 Dim Shared items(255) As Item, nitems As Integer
 Dim Shared As String prefix, defpre
@@ -241,6 +259,20 @@ Sub build_palettes()
 			Exit For
 		End If
 	Next
+	'' BGPAL: these first, in this order (used or not)
+	If nbgfixed Then
+		Dim As Integer rest(63), nrest = 0, j
+		For i = 0 To nused - 1
+			Dim fx As Integer = 0
+			For j = 0 To nbgfixed - 1
+				If bgpal_fixed(j) = used(i) Then fx = -1
+			Next
+			If fx = 0 Then rest(nrest) = used(i) : nrest += 1
+		Next
+		For i = 0 To nbgfixed - 1 : used(i) = bgpal_fixed(i) : Next
+		For i = 0 To nrest - 1 : used(nbgfixed + i) = rest(i) : Next
+		nused = nbgfixed + nrest
+	End If
 	npal(0) = 0
 	For i = 0 To nused - 1
 		If npal(0) < 16 Then
@@ -385,6 +417,12 @@ Do Until EOF(f)
 		If img = 0 Then Print #99, "Fatal: can't read "; imgname : End 1
 	Case "TRANSPARENT"
 		transp = rgbval(a(0), a(1), a(2)) : transp_set = -1
+	Case "BGPAL"
+		For k = 0 To n - 1 Step 3
+			bgpal_fixed(nbgfixed) = snap(rgbval(a(k), a(k + 1), a(k + 2))) : nbgfixed += 1
+		Next
+	Case "BGSKIP"
+		bgskip = Val(a(0))
 	Case "BACKDROP"
 		backdrop = snap(rgbval(a(0), a(1), a(2)))
 	Case "SPRPAL"
@@ -409,6 +447,17 @@ Do Until EOF(f)
 				Next : Next
 				.n = cols * rows
 			End If
+		End With
+		nitems += 1
+	Case "SCREEN"
+		With items(nitems)
+			.kind = 5 : .label = a(0) : .first = ncuts : .ntfile = basedir & a(5)
+			.ntrle = (n > 6 AndAlso UCase(a(6)) = "RLE")
+			Dim As Integer x0 = Val(a(1)), y0 = Val(a(2)), cols = Val(a(3)), rows = Val(a(4))
+			For cy = 0 To rows - 1 : For cx = 0 To cols - 1
+				make_cut(x0 + cx * 8, y0 + cy * 8, 0)
+			Next : Next
+			.n = cols * rows : .w = cols : .h = rows
 		End With
 		nitems += 1
 	Case "SPRCHARSET"
@@ -528,7 +577,54 @@ For i = 0 To nitems - 1
 		End If
 		setnow = items(i).sset
 	End If
-	If items(i).kind = 2 Then
+	If items(i).kind = 5 Then
+		Dim g As Integer = FreeFile
+		Kill items(i).ntfile
+		If Open(items(i).ntfile For Binary Access Write As #g) Then Print #99, "Fatal: can't write "; items(i).ntfile : End 1
+		Dim ntb(4095) As UByte, nn As Integer = 0
+		For k = 0 To items(i).n - 1
+			bg_add(items(i).first + k, -1)
+			With cuts(items(i).first + k)
+				ntb(nn) = .tile And 255
+				ntb(nn + 1) = .flags Or (IIf(.pal = 1, 8, 0)) Or ((.tile Shr 8) And 1)
+				nn += 2
+			End With
+		Next
+		If items(i).ntrle Then
+			'' tag: the least used byte value
+			Dim As Integer cnt(255), tg = 0, q, rl
+			For q = 0 To nn - 1 : cnt(ntb(q)) += 1 : Next
+			For q = 1 To 255
+				If cnt(q) < cnt(tg) Then tg = q
+			Next
+			If cnt(tg) Then Print #99, "Fatal: "; items(i).label; ": no free byte value for the RLE tag" : End 1
+			Dim As UByte ub = tg
+			Put #g, , ub
+			q = 0
+			Do While q < nn
+				ub = ntb(q) : Put #g, , ub
+				rl = 1
+				Do While q + rl < nn AndAlso ntb(q + rl) = ntb(q) : rl += 1 : Loop
+				q += rl : rl -= 1
+				If rl = 1 Then
+					Put #g, , ub
+				Else
+					Do While rl > 0
+						Dim As UByte c = IIf(rl > 255, 255, rl)
+						Dim As UByte t = tg
+						Put #g, , t
+						Put #g, , c
+						rl -= c
+					Loop
+				End If
+			Loop
+			ub = tg : Put #g, , ub
+			ub = 0 : Put #g, , ub
+		Else
+			For q As Integer = 0 To nn - 1 : Put #g, , ntb(q) : Next
+		End If
+		Close #g
+	ElseIf items(i).kind = 2 Then
 		For k = 0 To items(i).n * 4 - 1 : bg_add(items(i).first + k, -1) : Next
 	ElseIf items(i).kind = 4 Then
 		For k = 0 To items(i).n - 1 : sp_add(items(i).first + k, 0) : Next
@@ -594,7 +690,15 @@ Sub wbin(fn As String, p() As UByte, cnt As Integer)
 	Next
 	Close #g
 End Sub
-wbin(outbg, bgpat(), nbg)
+Scope
+	Dim g As Integer = FreeFile
+	Kill outbg
+	If Open(outbg For Binary Access Write As #g) Then Print #99, "Fatal: can't write "; outbg : End 1
+	For t As Integer = bgskip To nbg - 1
+		For k As Integer = 0 To 31 : Put #g, , bgpat(t, k) : Next
+	Next
+	Close #g
+End Scope
 wbin(outsp, sppat(), nsp)
 
 f = FreeFile
@@ -639,6 +743,8 @@ For i = 0 To nitems - 1
 		Select Case .kind
 		Case 1, 4
 			Print #f, "#define "; UCase(.label); "_FIRST "; cuts(.first).tile
+		Case 5
+			Print #f, "// "; .label; ": "; .w; " x "; .h; " cells, name table in "; .ntfile
 		Case 2
 		  If tmapsfile <> "" Then
 			Dim g As Integer = FreeFile

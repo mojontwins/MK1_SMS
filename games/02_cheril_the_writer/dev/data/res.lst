@@ -41,6 +41,7 @@ mus_pirate    data/mus_03.psg
 mus_cuts      data/mus_04.psg
 # Graphics: one background set per tileset, the common sprites, one sprite
 # set per level group, and the streamed cells (Cheril, the tank)
+font_tiles  assets/font_tiles.bin
 ts0_tiles   assets/ts0_tiles.bin
 ts1_tiles   assets/ts1_tiles.bin
 ts2_tiles   assets/ts2_tiles.bin
@@ -56,5 +57,13 @@ ts0_tmaps   assets/ts0_tmaps.bin
 ts1_tmaps   assets/ts1_tmaps.bin
 ts2_tmaps   assets/ts2_tmaps.bin
 ts3_tmaps   assets/ts3_tmaps.bin
+# Title and cutscene pictures: one tile set (from tile 0) and an RLE'd name
+# table each
+screens_tiles assets/screens_tiles.bin
+title_nt    assets/title_nt.bin
+cuts0_nt    assets/cuts0_nt.bin
+cuts1_nt    assets/cuts1_nt.bin
+cuts2_nt    assets/cuts2_nt.bin
+cuts3_nt    assets/cuts3_nt.bin
 # Texts (texts/custom_texts.h, by cstr2bin)
 texts       data/texts.bin

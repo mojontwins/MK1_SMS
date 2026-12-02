@@ -12,7 +12,8 @@ T=$R/tools; NL=$R/neslib_sms; RT=$R/sms_runtime
 echo "== graphics"
 # Sprites (common + one set per level group + streamed cells), and one
 # background set per tileset. See gfx/*.spt.
-( cd ../gfx && for s in sprites ts0 ts1 ts2 ts3; do ../../../tools/smsgfx $s.spt; done )
+# Title and cutscene pictures: screens.spt.
+( cd ../gfx && for s in sprites font ts0 ts1 ts2 ts3 screens; do ../../../tools/smsgfx $s.spt; done )
 
 echo "== maps and enemies (-> data banks)"
 # Maps, unpacked (MAP_FORMAT_RAW_CHRROM): rawmapchrrom -> data/maps.bin_map_NN.bin

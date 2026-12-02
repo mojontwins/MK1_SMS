@@ -1,12 +1,16 @@
 # Cheril the Writer - SMS background tiles for tileset 3 (smsgfx script)
 # Placeholder: nes/ts3.png as drawn for the NES (palts3 colours).
-# Background tiles start at 256 (sprites use 0..255): the font is 256..319,
-# the propeller frames 320..323, then the 48 metatiles.
+# Background tiles start at 256 (sprites use 0..255): the font is 256..319
+# (loaded on its own, font.spt: BGPAL keeps its colours in entries 0..3, and
+# BGSKIP leaves it out of this .bin), the propeller frames 320..323, then the
+# 48 metatiles.
 # No SPRPAL here: every background tile uses the background palette, since
 # the sprite palette changes from level to level.
 
 PREFIX ts3
 BGBASE 256
+BGPAL 0,0,0  0,67,88  0,88,248  107,136,255
+BGSKIP 64
 TRANSPARENT 255, 0, 255
 BACKDROP 0, 0, 0
 

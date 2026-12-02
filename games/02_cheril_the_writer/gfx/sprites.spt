@@ -5,8 +5,8 @@
 #
 # VRAM: sprite patterns at $0000 (tiles 0..255); background tiles from 256.
 # The common sprites stay loaded; each level loads one sprite set on top
-# (SPRSET). Cheril herself (sspl) and the big tank (sscomp) are STREAM
-# sprites: one slot each, and the engine uploads the cell it draws.
+# (SPRSET). Cheril herself (sspl, 22 cells) is a STREAM sprite: one slot,
+# and the engine uploads the cell it draws.
 
 TRANSPARENT 255, 0, 255
 BACKDROP 0, 0, 0
@@ -27,15 +27,9 @@ SPRITES sspl, 112, 24, 2, 3, 1, 1, -4, -8 STREAM
 # Items: empty, key, heart, resonator off, resonator on, explosion, No
 SPRITES ssit, 0, 96, 2, 2, 7, 1, 0, 0
 
-# Platforms, fanty, saw, occlusion
+# Platforms and fanties (every level has them)
 SPRITES ssplat, 96, 80, 2, 2, 2, 1, 0, 0
 SPRITES ssfanty, 0, 80, 2, 2, 2, 1, 0, 0 FLIPPED
-SPRITES sssaw, 32, 80, 2, 2, 2, 1, 0, 0
-SPRITES ssocl, 64, 80, 2, 2, 1, 1, 0, 0
-
-# Simple items: item 1, place 1, used 1, item 2, place 2, used 2; items 3-5
-SPRITES sssit, 0, 112, 2, 2, 6, 1, 0, 0
-SPRITES sssit, 0, 128, 2, 2, 3, 1, 0, 0
 
 # Dynamic HUD: heart, key, kills, object, '=', digits 0..9
 OPEN hud_spr.png
@@ -43,32 +37,44 @@ SPRCHARSET hud, 0, 0, 15, 1
 
 OPEN nes/ss.png
 
-# Level sets. Characters go first in each set, so the ones shared by two
-# sets get the same tiles.
+# Level sets: what each level's enemies, items and characters need (the NES
+# had two CHR banks; the SMS has room for 256 sprite tiles, flips included).
+# Labels in two sets (sschar1, sschar2, sssit: the items table spr_hs is
+# shared) go first, in the same order, so they get the same tiles. Saws and
+# their occlusion have a name per set (sssaw / sssaw3): only the set's own
+# enemy table uses them.
 
-# Levels 0, 1 (NES spr_enems1)
+# Levels 0, 1 (NES spr_enems1). Easy objects in level 1.
 SPRSET sprset_e1, ../dev/assets/sprset_e1.bin
 SPRITES sschar1, 0, 224, 2, 3, 4, 1, 0, -8
+SPRITES sssit, 0, 112, 2, 2, 6, 1, 0, 0
+SPRITES sssit, 0, 128, 2, 2, 3, 1, 0, 0
 SPRITES ssen, 64, 48, 2, 3, 4, 1, 0, -8 FLIPPED BASE 4
 SPRITES ssbigf, 96, 160, 2, 3, 2, 1, 0, -8 FLIPPED
 
-# Level 3 (NES spr_enems0)
+# Level 3 (NES spr_enems0). Easy objects, saws.
 SPRSET sprset_e0, ../dev/assets/sprset_e0.bin
 SPRITES sschar1, 0, 224, 2, 3, 4, 1, 0, -8
+SPRITES sssit, 0, 112, 2, 2, 6, 1, 0, 0
+SPRITES sssit, 0, 128, 2, 2, 3, 1, 0, 0
 SPRITES ssen, 0, 48, 2, 3, 4, 1, 0, -8 FLIPPED
+SPRITES sssaw, 32, 80, 2, 2, 2, 1, 0, 0
+SPRITES ssocl, 64, 80, 2, 2, 1, 1, 0, 0
 
-# Level 2 (NES spr_enems3)
+# Level 2 (NES spr_enems3). Saws.
 SPRSET sprset_e3, ../dev/assets/sprset_e3.bin
 SPRITES sschar2, 64, 224, 2, 3, 4, 1, 0, -8
 SPRITES ssen3, 96, 112, 2, 3, 2, 1, 0, -8 FLIPPED
 SPRITES ssen3, 64, 136, 2, 3, 4, 1, 0, -8 FLIPPED
+SPRITES sssaw3, 32, 80, 2, 2, 2, 1, 0, 0
+SPRITES ssocl3, 64, 80, 2, 2, 1, 1, 0, 0
 
-# Level 4 (NES spr_enems2)
+# Level 4 (NES spr_enems2): steady shooters and the two big ghosts
 SPRSET sprset_e2, ../dev/assets/sprset_e2.bin
 SPRITES sschar2, 64, 224, 2, 3, 4, 1, 0, -8
 SPRITES ssen2, 0, 160, 2, 3, 6, 1, 0, -8 FLIPPED
 SPRITES ssss, 0, 144, 2, 2, 4, 1, 0, 0
-SPRITES sscomp, 0, 184, 4, 5, 4, 1, -8, -8 FLIPPED STREAM
+SPRITES sscomp, 0, 184, 4, 5, 4, 1, -8, -8 FLIPPED
 
 STREAMOUT ../dev/assets/spr_stream.bin
 

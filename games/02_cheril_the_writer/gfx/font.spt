@@ -1,0 +1,16 @@
+# Cheril the Writer - SMS font (smsgfx script)
+# The font is loaded once at tile 256 (256..319, printed with ul_attr = 1).
+# The tilesets list the same BGPAL and CHARSET, so their palettes have the
+# font's colours in entries 0..3 and their tile numbers start after it, but
+# they don't carry a copy of it (BGSKIP 64).
+
+PREFIX font
+BGBASE 256
+BGPAL 0,0,0  0,67,88  0,88,248  107,136,255
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+OPEN nes/font.png
+CHARSET font, 0, 0, 32, 2
+
+OUTPUT ../dev/assets/font_tiles.bin, ../dev/assets/spr_none.bin, ../dev/assets/gfx_font.h

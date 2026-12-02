@@ -32,10 +32,12 @@
 
 // Graphics (smsgfx): sprites, and one background set per tileset
 #include "assets/gfx_spr.h"
+#include "assets/gfx_font.h"
 #include "assets/gfx_ts0.h"
 #include "assets/gfx_ts1.h"
 #include "assets/gfx_ts2.h"
 #include "assets/gfx_ts3.h"
+#include "assets/gfx_screens.h"
 
 #include "assets/behs.h"
 #include "assets/maps.h"
@@ -59,7 +61,7 @@
 // Custom backgrounds (levels 2 and 3): data banks (map/level*_bg.MAP)
 #include "my/bgs.h"
 
-// SMS: title and cutscene screens are text for now (my/pres.h)
+// SMS: title and cutscene pictures are resources (my/pres.h)
 
 // RAM (no zero page on the SMS: everything is ordinary RAM)
 #include "ram/zp.h"
@@ -122,7 +124,7 @@ void main (void) {
 	// sprite set are loaded per level (mainloop/asset_setup.h).
 	spr_tiles_at (0);
 	lib_vram (LIB_SPR_TILES, 0x0000);
-	lib_vram (LIB_TS1_TILES, LEVEL_BG_VRAM);	// the font, for the first screens
+	lib_vram (LIB_FONT_TILES, 0x2000);			// the font: tiles 256..319
 	ul_attr = FONT_FIRST >> 8;					// text and propellers: tiles 256+
 
 	ppu_off ();
@@ -147,6 +149,9 @@ void main (void) {
 		while (1) {
 			pres (scr_cutscene);
 			pres (scr_level);
+			// SMS: the pictures used the sprite tiles and the font's
+			lib_vram (LIB_SPR_TILES, 0x0000);
+			lib_vram (LIB_FONT_TILES, 0x2000);
 			game_init ();
 			game_loop ();
 

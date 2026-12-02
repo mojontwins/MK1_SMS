@@ -16,7 +16,8 @@ echo == graphics
 rem Sprites (common + one set per level group + streamed cells), and one
 rem background set per tileset. See gfx\*.spt.
 pushd ..\gfx
-for %%s in (sprites ts0 ts1 ts2 ts3) do (
+rem Title and cutscene pictures: screens.spt.
+for %%s in (sprites font ts0 ts1 ts2 ts3 screens) do (
 	..\..\..\tools\smsgfx.exe %%s.spt || exit /b 1
 )
 popd

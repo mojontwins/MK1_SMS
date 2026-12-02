@@ -87,16 +87,16 @@
 
 // SMS: graphics. Sprite patterns at $0000 (tiles 0..255), background tiles
 // from 256 (font 256..319, propellers 320..323, then the tileset). Each level
-// loads its tileset and its sprite set (assets/levelset.h); Cheril and the
-// tank are streamed sprites (engine/spr_stream.h).
+// loads its tileset and its sprite set (assets/levelset.h); Cheril is a
+// streamed sprite (engine/spr_stream.h).
 
 #define LEVEL_GFX_SETS
-#define LEVEL_BG_VRAM			0x2000							// tile 256
+#define LEVEL_BG_VRAM			0x2800							// tile 320: after the font (256..319)
 #define LEVEL_SPR_VRAM			(SPRSET_E1_SPR_FIRST << 5)		// after the common sprites
 #define SPR_STREAM_RES			LIB_SPR_STREAM
-#define SPR_STREAM_BUF			832		// Cheril (6 tiles) + the tank (20 tiles), 32 bytes a tile
+#define SPR_STREAM_BUF			192		// Cheril: 6 tiles, 32 bytes a tile
 #define SPR_STREAM_VRAM			0x0000
-#define SPR_STREAM_ENEMS				// enemy cells may be streamed (the tank)
+//#define SPR_STREAM_ENEMS				// enemy cells may be streamed (engine/enengine.h)
 
 #define TEXTBOX_Y				6		// SMS: text box frame row (the NES had 6 HUD rows on top)
 #define TEXTS_BANK				LIB_TEXTS_BANK	// SMS: texts in a data bank (texts/custom_texts.h, tools/cstr2bin)

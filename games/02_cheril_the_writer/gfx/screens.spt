@@ -1,0 +1,27 @@
+# Cheril the Writer - SMS title and cutscene pictures (smsgfx script)
+# Placeholders: nes/title_en.png, nes/cuts0..3.png (256x240), rows 24..215
+# (the SMS shows 192 lines), so text rows are 3 less than on the NES.
+# One tile set for all five, from tile 0: no sprites are on while they show
+# (the game loads its sprite tiles again). The font comes first, so its
+# space is tile 0 (the name tables RLE well) and text prints with
+# ul_attr = 0.
+
+PREFIX scr
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+OPEN nes/font.png
+CHARSET scrfont, 0, 0, 32, 2
+
+OPEN nes/title_en.png
+SCREEN title, 0, 24, 32, 24, ../dev/assets/title_nt.bin RLE
+OPEN nes/cuts0.png
+SCREEN cuts0, 0, 24, 32, 24, ../dev/assets/cuts0_nt.bin RLE
+OPEN nes/cuts1.png
+SCREEN cuts1, 0, 24, 32, 24, ../dev/assets/cuts1_nt.bin RLE
+OPEN nes/cuts2.png
+SCREEN cuts2, 0, 24, 32, 24, ../dev/assets/cuts2_nt.bin RLE
+OPEN nes/cuts3.png
+SCREEN cuts3, 0, 24, 32, 24, ../dev/assets/cuts3_nt.bin RLE
+
+OUTPUT ../dev/assets/screens_tiles.bin, ../dev/assets/spr_none.bin, ../dev/assets/gfx_screens.h

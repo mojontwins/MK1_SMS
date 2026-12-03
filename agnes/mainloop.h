@@ -428,6 +428,16 @@ void game_loop (void) {
 			}
 			#include "my/player_move_custom.h"
 
+			#ifdef MAP_SCROLL
+				// A horizontal section: player_move takes the player into the
+				// next room at once (scroll_player_hwrap). Enter it now, before
+				// anything of his room (hotspot, interactives, shots, the
+				// resonator counter) is drawn with the new room's offset.
+				if (on_pant != n_pant && ROOM_IN_SECTION (n_pant)) {
+					scroll_enter_room (); on_pant = n_pant;
+				}
+			#endif
+
 			// Timer
 
 			#ifdef ENABLE_TIMER

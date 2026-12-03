@@ -24,7 +24,7 @@ fi
 # Optional: fix sccz80's char+char integer promotion (patches/0003, see FINDINGS).
 # Pass PATCH_SCCZ80=1 to apply it before building.
 if [ "${PATCH_SCCZ80:-0}" = 1 ]; then
-  patch -p1 < "$(cd "$(dirname "$0")/.." && pwd)/patches/0003-sccz80-char-arith-integer-promotion.patch"
+  patch -p1 < "$(cd "$(dirname "$0")" && pwd)/patches/0003-sccz80-char-arith-integer-promotion.patch"
 fi
 make -j"$(nproc)" bin/z88dk-copt bin/z88dk-ucpp bin/z88dk-sccz80 bin/z88dk-z80asm bin/zcc \
      bin/z88dk-zpragma bin/z88dk-z80nm bin/z88dk-ticks bin/z88dk-lib

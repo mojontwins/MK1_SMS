@@ -23,7 +23,7 @@ if "%~2"=="" ( echo usage: build_z88dk_windows.bat ^<z88dk install dir^> ^<work 
 set "Z88DK=%~f1"
 set "WORK=%~f2"
 set "REV=%~3"
-set "PATCH=%~dp0..\patches\0003-sccz80-char-arith-integer-promotion.patch"
+set "PATCH=%~dp0patches\0003-sccz80-char-arith-integer-promotion.patch"
 
 where git >nul 2>nul || ( echo git not found & exit /b 1 )
 where gcc >nul 2>nul || ( echo gcc not found: install w64devkit / MSYS2 mingw64 / TDM-GCC & exit /b 1 )
@@ -34,8 +34,10 @@ if not exist "%WORK%\z88dk-src\.git" (
 pushd "%WORK%\z88dk-src"
 if not "%REV%"=="" git checkout %REV% || ( popd & exit /b 1 )
 git submodule update --init ext/uthash
-git apply --check "%PATCH%" 2>nul && git apply "%PATCH%"
-git apply --reverse --check "%PATCH%" 2>nul || ( echo patch 0003 did not apply & popd & exit /b 1 )
+rem --ignore-whitespace: a Windows checkout may have turned the patch into CRLF
+if not exist "%PATCH%" ( echo patch not found: %PATCH% & popd & exit /b 1 )
+git apply --ignore-whitespace --check "%PATCH%" 2>nul && git apply --ignore-whitespace "%PATCH%"
+git apply --ignore-whitespace --reverse --check "%PATCH%" 2>nul || ( echo patch 0003 did not apply & popd & exit /b 1 )
 
 pushd src\sccz80
 gcc -O2 -std=gnu99 -I..\common -I..\..\ext\uthash\src -o z88dk-sccz80.exe ^

@@ -25,6 +25,12 @@
 const unsigned char l_map_w [] = 				{ 6, 8, 4, 6, 6 };
 const unsigned char l_map_h [] =				{ 2, 3, 6, 4, 4 };
 
+// Scroll sections (build.sh scroll: assets/sections.h, from ../sections.txt)
+#ifdef MAP_SCROLL_SECTIONS
+	const unsigned char * const l_sec_room [] = { MAP_04_sec_room, MAP_01_sec_room, MAP_03_sec_room, MAP_00_sec_room, MAP_02_sec_room };
+	const unsigned char * const l_sec_info [] = { MAP_04_sec_info, MAP_01_sec_info, MAP_03_sec_info, MAP_00_sec_info, MAP_02_sec_info };
+#endif
+
 // # of objects.
 
 const unsigned char l_player_max_objects [] =	{ 0xff, 0xff, 0xff, 0xff, 0xff };

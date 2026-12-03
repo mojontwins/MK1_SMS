@@ -45,7 +45,7 @@
 #endif
 
 // Configuration, for the IF ... ENDIF of the asm
-#ifdef MAP_SCROLL_VERTICAL
+#ifdef MAP_SCROLL
 	#asm
 			defc EM_SCROLL = 1
 	#endasm
@@ -138,29 +138,9 @@ void enems_move (void) {
 				ld	a, (hl)
 				ld	(_rdb), a
 
-				; if (rdb >= MAP_H) continue;
-				cp	MAP_H
-				jp	nc, em_next
-
-				; if (rdb == cam_room) { map_attr = win_attr + 16; en_dy = win_dy0; }
-				; else { map_attr = win_attr + 16 + 192; en_dy = win_dy0 + 192; }
-				ld	b, a
-				ld	hl, (_win_dy0)
-				ld	de, _win_attr + 16
-				ld	a, (_cam_room)
-				cp	b
-				jr	z, em_c2
-				ld	bc, 192
-				add	hl, bc
-				ex	de, hl
-				add	hl, bc
-				ex	de, hl
-			.em_c2
-				ld	(_map_attr), de
-				ld	(_en_dy), hl
-
-				; scr_dy = en_dy;
-				ld	(_scr_dy), hl
+				; if (rdb == 0xff) continue;
+				inc	a
+				jp	z, em_next
 
 				; en_offs = rdb * 3 - (gpit >= 3 ? 3 : 0);
 				ld	a, (_rdb)
@@ -176,59 +156,10 @@ void enems_move (void) {
 			.em_c3
 				ld	(_en_offs), a
 
-				; en_room = rdb;
-				; if (rdb != n_pant) {
-				;	sv_pry = pry; sv_py = py;
-				;	rds16 = pry + pdy - en_dy;
-				;	if (rds16 < 0) { pry = 0; en_far = 1; }
-				;	else if (rds16 > 255) { pry = 255; en_far = 1; }
-				;	else { pry = rds16; en_far = 2; }
-				;	py = pry << FIXBITS;
-				; }
-				ld	a, (_rdb)
-				ld	(_en_room), a
-				ld	b, a
-				ld	a, (_n_pant)
-				cp	b
-				jr	z, em_body
-				ld	a, (_pry)
-				ld	(_sv_pry), a
-				ld	hl, (_py)
-				ld	(_sv_py), hl
-				ld	l, a
-				ld	h, 0
-				ld	de, (_pdy)
-				add	hl, de
-				ld	de, (_en_dy)
-				or	a
-				sbc	hl, de
-				ld	(_rds16), hl
-				ld	c, 1				; en_far
-				bit	7, h
-				jr	z, em_c4
-				xor	a				; < 0: pry = 0
-				jr	em_c6
-			.em_c4
-				ld	a, h
-				or	a
-				ld	a, 255
-				jr	nz, em_c6			; > 255: pry = 255
-				ld	a, l				; fits: the real place
-				inc	c
-			.em_c6
-				ld	(_pry), a
-				ld	b, a
-				ld	a, c
-				ld	(_en_far), a
-				ld	l, b
-				ld	h, 0
-				add	hl, hl
-				add	hl, hl
-				add	hl, hl
-				add	hl, hl
-				add	hl, hl
-				add	hl, hl
-				ld	(_py), hl
+				; scroll_en_ctx (): its half of the window, its offsets (en_dx /
+				; en_dy, scr_*, cs_d*), en_room, and the player as seen from
+				; its room (en_far). C, enengine.h: both axes.
+				call	_scroll_en_ctx
 		ELSE
 				; Flick screen: 3 slots, a different one first every frame.
 				; ++ en_initial; if (en_initial >= 3) en_initial = 0;
@@ -586,10 +517,15 @@ void enems_move (void) {
 				jp	c, em_slot
 				; }
 				; scroll_en_player_ctx ();
-				; scr_dy = pdy;
+				; scr_dx = pdx; scr_dy = pdy; cs_dx = cs_dy = 0;
 				call	em_player_ctx
+				ld	hl, (_pdx)
+				ld	(_scr_dx), hl
 				ld	hl, (_pdy)
 				ld	(_scr_dy), hl
+				ld	hl, 0
+				ld	(_cs_dx), hl
+				ld	(_cs_dy), hl
 				ret
 		ELSE
 				jp	em_slot
@@ -1527,23 +1463,9 @@ void enems_move (void) {
 			ret
 
 		IF EM_SCROLL
-				; scroll_en_player_ctx ():
-				;	if (en_far) { pry = sv_pry; py = sv_py; en_far = 0; }
-				;	map_attr = p_attr;
+				; scroll_en_player_ctx () (enengine.h)
 			.em_player_ctx
-				ld	a, (_en_far)
-				or	a
-				jr	z, em_pc1
-				ld	a, (_sv_pry)
-				ld	(_pry), a
-				ld	hl, (_sv_py)
-				ld	(_py), hl
-				xor	a
-				ld	(_en_far), a
-			.em_pc1
-				ld	hl, (_p_attr)
-				ld	(_map_attr), hl
-				ret
+				jp	_scroll_en_player_ctx
 		ENDIF
 	#endasm
 }

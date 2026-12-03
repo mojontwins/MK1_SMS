@@ -1,5 +1,14 @@
+// Scroller (engine/scroller*.h): MAP_SCROLL. MAP_SCROLL_VERTICAL is the
+// whole map (one room wide) as one vertical section; MAP_SCROLL_SECTIONS
+// takes the sections from assets/sections.h (sections.txt).
+#if defined (MAP_SCROLL_VERTICAL) || defined (MAP_SCROLL_SECTIONS)
+	#ifndef MAP_SCROLL
+		#define MAP_SCROLL
+	#endif
+#endif
+
 // Enemy slots: 3 per room; the scroller keeps two rooms (6 slots, by room parity)
-#ifdef MAP_SCROLL_VERTICAL
+#ifdef MAP_SCROLL
 	#define EN_SLOTS 6
 #else
 	#define EN_SLOTS 3
@@ -60,13 +69,13 @@
 	#define ENEMS_UPPER_COLLISION_BOUND 12
 #endif
 
-#if defined (MAP_SCROLL_VERTICAL) && defined (COCOS_ROUGH_AIM)
+#if defined (MAP_SCROLL) && defined (COCOS_ROUGH_AIM)
 	#error "The vertical scroller aims enemy shots across rooms with the precise aim only: undefine COCOS_ROUGH_AIM."
 #endif
-#if defined (MAP_SCROLL_VERTICAL) && !defined (HOTSPOTS_DYNAMIC) && !defined (ENEMS_IN_CHRROM)
+#if defined (MAP_SCROLL) && !defined (HOTSPOTS_DYNAMIC) && !defined (ENEMS_IN_CHRROM)
 	#error "The vertical scroller draws the hotspots of both rooms on screen: it needs them in RAM (ENEMS_IN_CHRROM or HOTSPOTS_DYNAMIC)."
 #endif
-#if defined (ACTIVATE_SCRIPTING) && defined (LINE_OF_TEXT) && defined (MAP_SCROLL_VERTICAL)
+#if defined (ACTIVATE_SCRIPTING) && defined (LINE_OF_TEXT) && defined (MAP_SCROLL)
 	#error "Script text lines (LINE_OF_TEXT) print into the name table, which the vertical scroller uses as a ring of map rows. Use a text bar like Helmet's (my/extra_modules.h)."
 #endif
 #if defined (ACTIVATE_SCRIPTING) && defined (LINE_OF_TEXT)

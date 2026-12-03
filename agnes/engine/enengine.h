@@ -125,6 +125,19 @@
 		defb	0, EN_REC, 2 * EN_REC, 3 * EN_REC, 4 * EN_REC, 5 * EN_REC
 #endasm
 
+#ifdef MAP_SCROLL
+	// EN_T (gpit) without the 16 bit multiplication (the scroller loop
+	// checks 6 slots every frame)
+	unsigned char en_t_gpit (void) {
+		#asm
+				ld	a, (_gpit)
+				call	en_rec_hl
+				ld	l, (hl)
+				ld	h, 0
+		#endasm
+	}
+#endif
+
 // en_rec [gpit] -> _en_*
 void enems_load_vars (void) {
 	#asm
@@ -695,27 +708,202 @@ void enems_player_collision (void) {
 	}
 #endif
 
-#ifdef MAP_SCROLL_VERTICAL
+#ifdef MAP_SCROLL
 	// Load room n_pant's enemies into slots base .. base + 2
 
 	// Run as the player (between enemies, and after them)
 	void scroll_en_player_ctx (void) {
-		if (en_far) { pry = sv_pry; py = sv_py; en_far = 0; }
+		if (en_far) {
+			prx = sv_prx; px = sv_px; pry = sv_pry; py = sv_py;
+			en_far = 0;
+		}
 		map_attr = p_attr;
+	}
+
+	// Current enemy's room context (C enems_move; enems_move_asm.h does the
+	// same in asm): its half of the window, its offset on screen (en_dx /
+	// en_dy, scr_*, cs_d* for its shots), and the player as seen from its
+	// room along the axis (en_far)
+	void scroll_en_ctx (void) {
+		#asm
+				; if (rdb == cam_room) { map_attr = win_attr + 16; rds16 = win_d0; }
+				; else { map_attr = win_attr + 16 + 192; rds16 = win_d0 + SCROLL_EXT; }
+				ld	hl, (_win_d0)
+				ld	de, _win_attr + 16
+				ld	a, (_cam_room)
+				ld	b, a
+				ld	a, (_rdb)
+				cp	b
+				jr	z, sxc_near
+				ld	de, _win_attr + 16 + 192
+				ld	bc, 192
+				ld	a, (_sec_axis)
+				or	a
+				jr	z, sxc_ext
+				ld	bc, 256
+			.sxc_ext
+				add	hl, bc
+			.sxc_near
+				ld	(_map_attr), de
+				ld	(_rds16), hl
+
+				; if (sec_axis) { en_dx = rds16; en_dy = 0; } else { en_dy = rds16; en_dx = 0; }
+				; scr_dx = en_dx; scr_dy = en_dy;
+				; cs_dx = en_dx - pdx; cs_dy = en_dy - pdy;
+				ld	a, (_sec_axis)
+				or	a
+				jr	z, sxc_v
+				ld	(_en_dx), hl
+				ld	(_scr_dx), hl
+				ld	de, (_pdx)
+				or	a
+				sbc	hl, de
+				ld	(_cs_dx), hl
+				ld	hl, 0
+				ld	(_en_dy), hl
+				ld	(_scr_dy), hl
+				ld	de, (_pdy)
+				or	a
+				sbc	hl, de
+				ld	(_cs_dy), hl
+				jr	sxc_room
+			.sxc_v
+				ld	(_en_dy), hl
+				ld	(_scr_dy), hl
+				ld	de, (_pdy)
+				or	a
+				sbc	hl, de
+				ld	(_cs_dy), hl
+				ld	hl, 0
+				ld	(_en_dx), hl
+				ld	(_scr_dx), hl
+				ld	de, (_pdx)
+				or	a
+				sbc	hl, de
+				ld	(_cs_dx), hl
+
+			.sxc_room
+				; en_room = rdb;
+				ld	a, (_rdb)
+				ld	(_en_room), a
+
+				; if (rdb != n_pant) {
+				ld	b, a
+				ld	a, (_n_pant)
+				cp	b
+				jr	z, sxc_done
+
+				; sv_prx = prx; sv_px = px; sv_pry = pry; sv_py = py;
+				ld	a, (_prx)
+				ld	(_sv_prx), a
+				ld	a, (_pry)
+				ld	(_sv_pry), a
+				ld	hl, (_px)
+				ld	(_sv_px), hl
+				ld	hl, (_py)
+				ld	(_sv_py), hl
+
+				ld	a, (_sec_axis)
+				or	a
+				jr	z, sxc_pv
+
+				; rds16 = prx - cs_dx; prx = rds16 clamped to 0..255 (en_far);
+				; px = prx << FIXBITS;
+				ld	a, (_prx)
+				ld	de, (_cs_dx)
+				call	sxc_clamp
+				ld	(_prx), a
+				call	sxc_fix
+				ld	(_px), hl
+				jr	sxc_done
+
+			.sxc_pv
+				; rds16 = pry - cs_dy; pry = rds16 clamped to 0..255 (en_far);
+				; py = pry << FIXBITS;
+				ld	a, (_pry)
+				ld	de, (_cs_dy)
+				call	sxc_clamp
+				ld	(_pry), a
+				call	sxc_fix
+				ld	(_py), hl
+				jr	sxc_done
+
+			.sxc_clamp
+				; rds16 = A - DE. < 0: A = 0, en_far = 1; > 255: A = 255,
+				; en_far = 1; else A = rds16, en_far = 2.
+				ld	l, a
+				ld	h, 0
+				or	a
+				sbc	hl, de
+				ld	(_rds16), hl
+				ld	a, 1
+				bit	7, h
+				jr	nz, sxc_neg
+				inc	h
+				dec	h
+				jr	nz, sxc_big
+				inc	a
+				ld	(_en_far), a
+				ld	a, l
+				ret
+			.sxc_neg
+				ld	(_en_far), a
+				xor	a
+				ret
+			.sxc_big
+				ld	(_en_far), a
+				ld	a, 255
+				ret
+
+			.sxc_fix
+				; HL = A << FIXBITS
+				ld	l, a
+				ld	h, 0
+				ld	b, FIXBITS
+			.sxc_fix_loop
+				add	hl, hl
+				djnz	sxc_fix_loop
+				ret
+
+			.sxc_done
+		#endasm
+
+		/*
+		if (rdb == cam_room) { map_attr = win_attr + 16; rds16 = win_d0; }
+		else { map_attr = win_attr + 16 + 192; rds16 = win_d0 + SCROLL_EXT; }
+		if (sec_axis) { en_dx = rds16; en_dy = 0; } else { en_dy = rds16; en_dx = 0; }
+		scr_dx = en_dx; scr_dy = en_dy;
+		cs_dx = en_dx - pdx; cs_dy = en_dy - pdy;
+		en_room = rdb;
+		if (rdb != n_pant) {
+			sv_prx = prx; sv_px = px; sv_pry = pry; sv_py = py;
+			if (sec_axis) {
+				rds16 = prx - cs_dx;
+				if (rds16 < 0) { prx = 0; en_far = 1; }
+				else if (rds16 > 255) { prx = 255; en_far = 1; }
+				else { prx = rds16; en_far = 2; }
+				px = prx << FIXBITS;
+			} else {
+				rds16 = pry - cs_dy;
+				if (rds16 < 0) { pry = 0; en_far = 1; }
+				else if (rds16 > 255) { pry = 255; en_far = 1; }
+				else { pry = rds16; en_far = 2; }
+				py = pry << FIXBITS;
+			}
+		}
+		*/
 	}
 
 	#ifdef COCOS_ENABLE_AIMED
 		// An enemy shot from the current enemy, aimed at the player: with
 		// the player where he really is (not as seen from a far room) and
 		// the shooter's room offset, so the coco starts in the right place.
-		signed int es_py; unsigned char es_pry;
+		signed int es_py, es_px; unsigned char es_pry, es_prx;
 		void enems_shoot_aimed (void) {
-			es_pry = pry; es_py = py;
-			if (en_far) { pry = sv_pry; py = sv_py; }
-			coco_dy = en_dy - pdy;
+			es_pry = pry; es_py = py; es_prx = prx; es_px = px;
+			if (en_far) { pry = sv_pry; py = sv_py; prx = sv_prx; px = sv_px; }
 			cocos_shoot_aimed ();
-			coco_dy = 0;
-			pry = es_pry; py = es_py;
+			pry = es_pry; py = es_py; prx = es_prx; px = es_px;
 		}
 	#endif
 #endif
@@ -730,7 +918,7 @@ void enems_move (void) {
 
 	// Updates sprites
 	touched = 0;
-#ifdef MAP_SCROLL_VERTICAL
+#ifdef MAP_SCROLL
 	// Scroller: 6 slots, two rooms. The HAL rotates the sprite order already.
 	en_far = 0;
 	for (gpit = 0; gpit < EN_SLOTS; ++ gpit) {
@@ -741,24 +929,15 @@ void enems_move (void) {
 		// aim right and touching works across the boundary. Further away the
 		// player is "far above" (pry 0) or "far below" (pry 255) (en_far = 1).
 		scroll_en_player_ctx ();
-		if (EN_T (gpit) == 0) continue;
+		// if (EN_T (gpit) == 0) continue;
+		if (en_t_gpit () == 0) continue;
 		// SMS: not en_bank_room [gpit >= 3]: sccz80 miscompiles a comparison
 		// used as an array index (it indexes with gpit). docs/FINDINGS.md
 		rdb = en_bank_room [gpit < 3 ? 0 : 1];
-		if (rdb >= MAP_H) continue;
-		if (rdb == cam_room) { map_attr = win_attr + 16; en_dy = win_dy0; }
-		else { map_attr = win_attr + 16 + 192; en_dy = win_dy0 + 192; }
-		scr_dy = en_dy;
-		en_offs = rdb * 3 - (gpit >= 3 ? 3 : 0);
-		en_room = rdb;
-		if (rdb != n_pant) {
-			sv_pry = pry; sv_py = py;
-			rds16 = pry + pdy - en_dy;
-			if (rds16 < 0) { pry = 0; en_far = 1; }
-			else if (rds16 > 255) { pry = 255; en_far = 1; }
-			else { pry = rds16; en_far = 2; }
-			py = pry << FIXBITS;
-		}
+		if (rdb == 0xff) continue;
+		// en_offs = rdb * 3 - (gpit >= 3 ? 3 : 0);
+		en_offs = rdb + rdb + rdb - (gpit >= 3 ? 3 : 0);
+		scroll_en_ctx ();
 #else
 	++ en_initial; if (en_initial >= 3) en_initial = 0;
 	gpit = en_initial;
@@ -767,7 +946,9 @@ void enems_move (void) {
 #endif
 
 		// Copy arrays -> temporal vars (asm)
+	#ifndef MAP_SCROLL
 		if (EN_T (gpit) == 0) continue;
+	#endif
 		enems_load_vars ();
 
 		if (_en_t == 0) continue;
@@ -1090,7 +1271,7 @@ void enems_move (void) {
 					_en_t != 5 &&
 				#endif
 				touched == 0 &&
-				#ifdef MAP_SCROLL_VERTICAL
+				#ifdef MAP_SCROLL
 					en_far != 1 &&
 				#endif
 				collide ()
@@ -1150,7 +1331,7 @@ void enems_move (void) {
 			#ifdef PLAYER_CAN_FIRE
 				// Bullets
 				bi = MAX_BULLETS; while (bi --) if (bst [bi]
-					#ifdef MAP_SCROLL_VERTICAL
+					#ifdef MAP_SCROLL
 						&& broom [bi] == en_room		// bullets are local to their room
 					#endif
 				) {
@@ -1214,9 +1395,10 @@ skipdo:
 		enems_update_unsigned_char_arrays ();
 	}	
 
-	#ifdef MAP_SCROLL_VERTICAL
+	#ifdef MAP_SCROLL
 		scroll_en_player_ctx ();
-		scr_dy = pdy;
+		scr_dx = pdx; scr_dy = pdy;
+		cs_dx = cs_dy = 0;
 	#endif
 }
 #endif

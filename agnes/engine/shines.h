@@ -12,9 +12,19 @@ void shines_do (void) {
 	if (shine_active_ct) {
 		-- shine_active_ct;
 		if (shine_active_ct >= 48) {
+			#ifdef MAP_SCROLL
+				// The player's room on screen
+				scr_dx = pdx; scr_dy = pdy;
+				rdy = scr_yi (shine_active_y - SPRITE_ADJUST);
+				if (scr_vis)
+			#endif
 			oam_index = oam_spr (
 				shine_active_x, 
-				shine_active_y, 
+				#ifdef MAP_SCROLL
+					rdy,
+				#else
+					shine_active_y, 
+				#endif
 				SHINES_BASE_PATTERN + (rand8() & 1), 
 				SHINES_PALETTE, 
 				oam_index

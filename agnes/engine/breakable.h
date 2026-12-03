@@ -13,7 +13,7 @@
 				if (brkf [gpit] == BREAKABLE_MAX_FRAMES) {
 					brkf [gpit] = 0;
 					_x = brkx [gpit]; _y = brky [gpit]; _t = BREAKABLE_ERASE;
-					#ifdef MAP_SCROLL_VERTICAL
+					#ifdef MAP_SCROLL
 						// SMS scroller: finish it in the room where it broke
 						if (brkr [gpit] != n_pant) {
 							if (ROOM_IN_WINDOW (brkr [gpit])) {
@@ -33,7 +33,7 @@
 						tile_got [(_y << 1) | (_x > 7)] |= bits [_x & 7];
 					#endif
 					map_set ();
-					#ifdef MAP_SCROLL_VERTICAL
+					#ifdef MAP_SCROLL
 						if (ctx_on) scroll_room_back ();
 					#endif
 				} else {
@@ -62,7 +62,7 @@ void breakable_break (void) {
 				brkf [gpit] = 1;
 				brkx [gpit] = _x;
 				brky [gpit] = _y;
-				#ifdef MAP_SCROLL_VERTICAL
+				#ifdef MAP_SCROLL
 					brkr [gpit] = n_pant;	// the room being worked on (scroll_room_ctx)
 				#endif
 				_t = BREAKABLE_BREAKING;

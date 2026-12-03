@@ -13,7 +13,7 @@
 	#error "BULLETS_MOVE_ASM: PLAYER_BULLET_FLICKERS and PLAYER_BULLET_LIFE are not in the asm bullets_move yet. Remove BULLETS_MOVE_ASM (the C version is used) or extend engine/playermods/bullets_move_asm.h."
 #endif
 
-#ifdef MAP_SCROLL_VERTICAL
+#ifdef MAP_SCROLL
 	#asm
 			defc BM_SCROLL = 1
 	#endasm
@@ -69,40 +69,46 @@ void bullets_move (void) {
 				; by is local to the bullet room, broom. At the top or bottom of the
 				; room it goes on in the next one; out of the two rooms on screen it
 				; is gone. Rooms other than the player room: scroll_room_ctx ().
-				; if (by [bi] < 16) { -- broom [bi]; by [bi] += 192; }
-				; else if (by [bi] >= 208) { ++ broom [bi]; by [bi] -= 192; }
+				; (vertical sections)
+				; if (by [bi] < 16) { broom [bi] -= sec_step; by [bi] += 192; }
+				; else if (by [bi] >= 208) { broom [bi] += sec_step; by [bi] -= 192; }
 				ex	de, hl				; DE = &by [bi]
 				ld	hl, _broom
 				call	bm_idx				; HL = &broom [bi]
+				ld	a, (_sec_step)
+				ld	c, a
 				ld	a, (de)
 				cp	16
 				jr	nc, bm_s1
 				add	a, 192
 				ld	(de), a
-				dec	(hl)
+				ld	a, (hl)
+				sub	c
+				ld	(hl), a
 				jr	bm_s2
 			.bm_s1
 				cp	208
 				jr	c, bm_s2
 				sub	192
 				ld	(de), a
-				inc	(hl)
+				ld	a, (hl)
+				add	a, c
+				ld	(hl), a
 			.bm_s2
 				; if (!ROOM_IN_WINDOW (broom [bi])) {
 				;	bst [bi] = 0; b_slots [b_slots_i] = bi; ++ b_slots_i; continue;
 				; }
-				;	(ROOM_IN_WINDOW (r): (unsigned char) (r - cam_room) < 2 && r < c_map_size)
+				;	(ROOM_IN_WINDOW (r): r == cam_room || (r == cam_room2 && r != 0xff))
+				ld	a, (hl)
+				ld	b, a
 				ld	a, (_cam_room)
-				ld	b, a
-				ld	a, (hl)
-				sub	b
-				cp	2
-				jr	nc, bm_gone
-				ld	a, (_c_map_size)
-				ld	b, a
-				ld	a, (hl)
 				cp	b
-				jr	c, bm_inwin
+				jr	z, bm_inwin
+				ld	a, (_cam_room2)
+				cp	b
+				jr	nz, bm_gone
+				inc	a
+				jr	nz, bm_inwin
 			.bm_gone
 				ld	hl, _bst
 				call	bm_idx
@@ -119,7 +125,7 @@ void bullets_move (void) {
 				jp	bm_next
 			.bm_inwin
 				; if (broom [bi] != n_pant) { ctx_room = broom [bi]; scroll_room_ctx (); }
-				; else scr_dy = pdy;
+				; else { scr_dx = pdx; scr_dy = pdy; }
 				ld	a, (_n_pant)
 				ld	b, a
 				ld	a, (hl)
@@ -129,6 +135,8 @@ void bullets_move (void) {
 				call	_scroll_room_ctx
 				jr	bm_draw
 			.bm_here
+				ld	hl, (_pdx)
+				ld	(_scr_dx), hl
 				ld	hl, (_pdy)
 				ld	(_scr_dy), hl
 		ENDIF

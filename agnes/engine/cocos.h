@@ -59,16 +59,19 @@ void cocos_init (void) {
 
 
 		#else
-		#ifdef MAP_SCROLL_VERTICAL
-			// SMS scroller: rdy is in the shooter's room (coco_dy away from
-			// the player's); the coco lives in the player's room, where its y
-			// can be above 0 or below 255. Too far to aim (more than 200 px
-			// away vertically): no shot. distance () as ints.
-			coco_yi = rdy + coco_dy;
+		#ifdef MAP_SCROLL
+			// SMS scroller: (rdx, rdy) are in the shooter's room (cs_dx /
+			// cs_dy away from the player's); the coco lives in the player's
+			// room, where it can be past 0 or 255 on the section's axis. Too
+			// far to aim (more than 200 px away): no shot. distance () as ints.
+			coco_xi = rdx + cs_dx;
+			coco_yi = rdy + cs_dy;
 			rds16 = pry - coco_yi;
 			if (rds16 < -200 || rds16 > 200) return;
-			rda = DELTA (prx, rdx);
 			rdb = rds16 < 0 ? -rds16 : rds16;
+			rds16 = prx - coco_xi;
+			if (rds16 < -200 || rds16 > 200) return;
+			rda = rds16 < 0 ? -rds16 : rds16;
 			rdc = MIN (rda, rdb);
 			rds16 = rda + rdb - (rdc >> 1) - (rdc >> 2) + (rdc >> 4);
 			rdct = rds16 > 255 ? 255 : rds16;
@@ -84,10 +87,11 @@ void cocos_init (void) {
 			{
 				-- coco_slots_i; coco_it = coco_slots [coco_slots_i];
 	
-				coco_x [coco_it] = rdx << 6;
-				#ifdef MAP_SCROLL_VERTICAL
+				#ifdef MAP_SCROLL
+					coco_x [coco_it] = coco_xi << 6;
 					coco_y [coco_it] = coco_yi << 6;
 				#else
+					coco_x [coco_it] = rdx << 6;
 					coco_y [coco_it] = rdy << 6;
 				#endif
 	
@@ -111,8 +115,14 @@ void cocos_init (void) {
 
 		-- coco_slots_i; coco_it = coco_slots [coco_slots_i];
 
-		coco_x [coco_it] = rdx << 6;
-		coco_y [coco_it] = rdy << 6;
+		#ifdef MAP_SCROLL
+			// From the shooter's room to the player's (cs_dx / cs_dy)
+			coco_x [coco_it] = (rdx + cs_dx) << 6;
+			coco_y [coco_it] = (rdy + cs_dy) << 6;
+		#else
+			coco_x [coco_it] = rdx << 6;
+			coco_y [coco_it] = rdy << 6;
+		#endif
 
 		coco_vx [coco_it] = coco_dx [rda];
 		coco_vy [coco_it] = coco_dy [rda];
@@ -137,38 +147,58 @@ void cocos_do (void) {
 		coco_x [coco_it] += coco_vx [coco_it];
 		coco_y [coco_it] += coco_vy [coco_it];
 
+		#ifndef MAP_SCROLL
 			rdx = coco_x [coco_it] >> FIXBITS;
+		#endif
 
-		#ifdef MAP_SCROLL_VERTICAL
-			// SMS scroller: y in the player's room, as an int. It may be in the
-			// other room on screen: the window, in the player's room, starts
-			// at 16 (player's room on top) or 16 - 192 (player's room below).
+		#ifdef MAP_SCROLL
+			// SMS scroller: the position in the player's room, as ints. It may
+			// be in the other room on screen: along the section's axis the
+			// window, in the player's room, starts at 0 (V: 16) or one room
+			// before.
+			coco_xi = coco_x [coco_it] >> FIXBITS; rdx = coco_xi;
 			coco_yi = coco_y [coco_it] >> FIXBITS;
-			rds16 = (n_pant == cam_room) ? 16 : 16 - 192;
-			if (rdx > 248 || coco_yi < rds16 || coco_yi > rds16 + 384 - 8) {
-				cocos_destroy (); continue;
+			if (sec_axis) {
+				rds16 = (n_pant == cam_room) ? 0 : -256;
+				if (coco_xi < rds16 || coco_xi > rds16 + 496 || (unsigned int) coco_yi > 208) {
+					cocos_destroy (); continue;
+				}
+			} else {
+				rds16 = (n_pant == cam_room) ? 16 : 16 - 192;
+				if ((unsigned int) coco_xi > 248 || coco_yi < rds16 || coco_yi > rds16 + 384 - 8) {
+					cocos_destroy (); continue;
+				}
 			}
 
-			// Render
-			scr_dy = pdy;
+			// Render: X past 0..255 through the HAL's sprite offset
+			scr_dx = pdx + (coco_xi & 0xff00); scr_dy = pdy;
 			rdm = scr_yi (coco_yi);
 			if (scr_vis) oam_index = oam_spr (
-				rdx, rdm, 
+				coco_xi, rdm, 
 				COCO_PATTERN, 
 				COCO_PALETTE, 
 				oam_index
 			);
+			scr_dx = pdx;
 
 			#ifdef COCO_COLLIDES
-				// map_attr rows below 0 / past 11 are the other room of the window
-				rdm = map_attr [((rdx + 4) >> 4) + (((coco_yi + 4 - 16) >> 4) << 4)];
+				// The window: rows past the player's room (V) or columns (H)
+				// are the other room
+				if (sec_axis) {
+					rds16 = (coco_xi + 4) >> 4;		// -16 .. 31
+					rda = (n_pant == cam_room ? 0 : 1) + (rds16 >> 4);
+					if (rda > 1 || (rda && cam_room2 == 0xff)) { cocos_destroy (); continue; }
+					rdm = win_attr [16 + (rda ? 192 : 0) + ((((unsigned char) coco_yi + 4 - 16) >> 4) << 4) + (rds16 & 15)];
+				} else {
+					rdm = map_attr [((coco_xi + 4) >> 4) + (((coco_yi + 4 - 16) >> 4) << 4)];
+				}
 				if (rdm & 8) {
 					cocos_destroy (); continue;
 				}
 			#endif
 
 			// The player can only be hit inside his room 8-bit range
-			if (coco_yi < 0 || coco_yi > 255) continue;
+			if (coco_xi < 0 || coco_xi > 255 || coco_yi < 0 || coco_yi > 255) continue;
 			rdy = coco_yi;
 		#else
 			rdy = coco_y [coco_it] >> FIXBITS;

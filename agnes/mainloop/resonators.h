@@ -6,12 +6,22 @@ if (res_on) {
 
 	// Resonator on screen, paint countdown
 	if (hrt == HOTSPOT_TYPE_RESONATOR) {
+		#ifdef MAP_SCROLL
+			scr_dx = pdx; scr_dy = pdy;
+			oam_index = oam_spr (
+				hrx + RESONATOR_COUNTER_OFFS_X, 
+				scr_y (hry + RESONATOR_COUNTER_OFFS_Y), 
+				RESONATOR_BASE_PATTERN + res_ct, 
+				RESONATOR_PALETTE, 
+				oam_index);
+		#else
 		oam_index = oam_spr (
 			hrx + RESONATOR_COUNTER_OFFS_X, 
 			hry + RESONATOR_COUNTER_OFFS_Y + SPRITE_ADJUST, 
 			RESONATOR_BASE_PATTERN + res_ct, 
 			RESONATOR_PALETTE, 
 			oam_index);
+		#endif
 	} 
 
 	// Resonator logic

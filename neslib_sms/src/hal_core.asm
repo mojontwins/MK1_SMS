@@ -59,7 +59,7 @@
         PUBLIC  _hal_irq
         PUBLIC  _hal_slot2, _hal_frame, _hal_upd_buf, _hal_upd_len
         PUBLIC  _ppu_waitnmi, _ppu_off, _ppu_on_all, _ppu_on_bg, _ppu_on_spr, _ppu_mask, _ppu_system
-        PUBLIC  _oam_rotate, _oam_fix
+        PUBLIC  _oam_rotate, _oam_fix, _hal_spr_dx, _nt_col_upload, _hal_left_mask
         PUBLIC  _oam_clear, _oam_size, _oam_spr, _oam_meta_spr, _oam_hide_rest
         PUBLIC  _pal_all, _pal_bg, _pal_spr, _pal_col, _pal_clear, _pal_bright
         PUBLIC  _pad_poll, _pad_trigger, _pad_state
@@ -282,6 +282,38 @@ irq_row:
         jp      nz, irq_row
 irq_norow:
 
+        ; --- 3b'. name table column: nt_col_upload () leaves one column (a
+        ;     word per character row, 64 bytes apart) for a horizontal scroller.
+        ld      a, (hal_col_len)
+        or      a
+        jr      z, irq_nocol
+        ld      b, a
+        xor     a
+        ld      (hal_col_len), a
+        ld      hl, (hal_col_src)
+        ld      de, (hal_col_vram)
+        ld      c, VDP_DATA
+irq_col:
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        ld      a, (hl)
+        inc     hl
+        out     (c), a
+        ld      a, e                    ; (time between the two data writes)
+        add     a, 64
+        ld      e, a
+        ld      a, (hl)
+        inc     hl
+        out     (c), a
+        jr      nc, irq_col_nc
+        inc     d
+irq_col_nc:
+        djnz    irq_col
+irq_nocol:
+
         ; --- 3c. VRAM jobs: blocks queued with vram_job () (the engine's
         ;     streamed sprite cells), records {vram, src, tiles}. Copied at the
         ;     safe pace like the row above, so a long one may go on past the
@@ -496,6 +528,8 @@ oc_loop:
         xor     a
         ld      (hal_oam_n), a
         ld      (hal_oam_fix), a
+        ld      (_hal_spr_dx), a
+        ld      (_hal_spr_dx + 1), a
         ret
 
 ; void oam_fix (unsigned char sprid) __z88dk_fastcall: the sprites before
@@ -551,6 +585,20 @@ _oam_spr:
         pop     hl                      ; x
         push    de
         ld      e, a                    ; E = sprid
+        ; hal_spr_dx (a horizontal scroller's room offset): X = x + dx, the
+        ; sprite left out when that is not in 0..255
+        push    de
+        ld      h, 0
+        ld      de, (_hal_spr_dx)
+        add     hl, de
+        pop     de
+        ld      a, h
+        or      a
+        jr      z, os_in
+        ld      l, e                    ; off screen: sprid back, unchanged
+        ld      h, 0
+        ret
+os_in:
         rrca
         rrca
         and     $3f
@@ -598,6 +646,14 @@ _oam_meta_spr:
         ld      h, hal_sat_hi
         cp      64
         jr      nc, oms_done
+        ; hal_spr_dx != 0 (a horizontal scroller's room offset): the slower
+        ; loop below, which leaves out pieces whose X is not in 0..255
+        ld      a, (_hal_spr_dx)
+        or      a
+        jr      nz, oms_dx
+        ld      a, (_hal_spr_dx + 1)
+        or      a
+        jr      nz, oms_dx
 oms_loop:
         ld      a, (de)                 ; dx
         cp      $80
@@ -640,6 +696,134 @@ oms_done:
         ld      l, a
         ld      h, 0
         ret
+
+oms_dx:
+        ; base = x + hal_spr_dx. A piece is drawn when base + dx is in
+        ; 0..255, that is, when dx is in lo..hi, with lo = max (-128, -base)
+        ; and hi = min (127, 255 - base). Then its screen X is just
+        ; dx + (base & 255), so the loop below is oms_loop plus a range test
+        ; on dx: dx ^ $80 - lo ^ $80 < hi - lo + 1 (IXL = lo ^ $80, IXH =
+        ; hi - lo + 1; IX is saved, the C code does not expect it to change).
+        push    ix
+        push    hl
+        ld      l, c
+        ld      h, 0
+        push    de
+        ld      de, (_hal_spr_dx)
+        add     hl, de                  ; HL = base
+        ld      c, l                    ; C = base & 255
+        ex      de, hl                  ; DE = base
+        ; lo = -base, at least -128 (base < -127: none visible)
+        ld      hl, 0
+        or      a
+        sbc     hl, de                  ; HL = -base
+        ld      a, h
+        or      a
+        jr      z, oms_dx_lo_pos
+        inc     a
+        jr      z, oms_dx_lo_neg
+        bit     7, h
+        jp      z, oms_dx_none          ; -base >= 256
+        jr      oms_dx_lo_min           ; -base < -256
+oms_dx_lo_neg:
+        bit     7, l
+        jr      nz, oms_dx_lo_ok        ; -128..-1
+oms_dx_lo_min:
+        ld      l, $80
+        jr      oms_dx_lo_ok
+oms_dx_lo_pos:
+        bit     7, l
+        jp      nz, oms_dx_none         ; -base 128..255
+oms_dx_lo_ok:
+        ld      a, l
+        xor     $80
+        ld      ixl, a                  ; IXL = lo ^ $80
+        ; hi = 255 - base, at most 127 (below -128: none visible)
+        ld      hl, 255
+        or      a
+        sbc     hl, de                  ; HL = 255 - base
+        ld      a, h
+        or      a
+        jr      z, oms_dx_hi_pos
+        inc     a
+        jr      z, oms_dx_hi_neg
+        bit     7, h
+        jp      nz, oms_dx_none         ; < -256
+        jr      oms_dx_hi_max           ; >= 256
+oms_dx_hi_neg:
+        bit     7, l
+        jp      z, oms_dx_none          ; -256..-129
+        jr      oms_dx_hi_ok            ; -128..-1
+oms_dx_hi_pos:
+        bit     7, l
+        jr      z, oms_dx_hi_ok
+oms_dx_hi_max:
+        ld      l, 127                  ; 128 or more: 127
+oms_dx_hi_ok:
+        ld      a, l
+        xor     $80
+        sub     ixl
+        inc     a                       ; hi - lo + 1 (0: all 256)
+        ld      ixh, a
+        pop     de
+        pop     hl
+        or      a
+        jr      nz, oms_dx_loop
+        pop     ix
+        jp      oms_loop                ; every dx visible
+oms_dx_loop:
+        ld      a, (de)                 ; dx
+        cp      $80
+        jp      z, oms_dx_end
+        cp      $81
+        jp      z, oms_dx_end
+        inc     de
+        xor     $80
+        sub     ixl
+        cp      ixh
+        jr      nc, oms_dx_skip
+        add     a, ixl
+        xor     $80                     ; dx again
+        add     a, c
+        ex      af, af'                 ; A' = screen x
+        ld      a, (de)                 ; dy
+        inc     de
+        add     a, b
+        dec     a
+        cp      $d0
+        jr      nz, oms_dx_y
+        inc     a
+oms_dx_y:
+        ld      (hl), a                 ; Y[n]
+        ld      a, l
+        add     a, a
+        or      $80
+        ld      l, a
+        ex      af, af'
+        ld      (hl), a                 ; X
+        inc     l
+        ld      a, (de)                 ; tile
+        inc     de
+        ld      (hl), a
+        ld      a, l
+        inc     a
+        and     $7f
+        rrca
+        ld      l, a
+        cp      64
+        jr      c, oms_dx_loop
+oms_dx_end:
+        pop     ix
+        jp      oms_done
+oms_dx_skip:
+        inc     de                      ; dy, tile: not drawn
+        inc     de
+        jr      oms_dx_loop
+oms_dx_none:
+        pop     de
+        pop     hl
+        pop     ix
+        jp      oms_done
 
 ; ============================================================================
 ; Palettes: hal_pal_base holds the game's 32 colours, hal_pal_out the
@@ -851,6 +1035,38 @@ _nt_row_upload:
         ld      (hal_row_src), de
         ld      a, c
         ld      (hal_row_len), a
+        ret
+
+; void nt_col_upload (unsigned int vram, const unsigned char *src, unsigned char rows) __z88dk_callee
+; A name-table column: rows words from src, to vram, vram + 64, ... at the
+; next vblank (before the scroll registers, like nt_row_upload). One column
+; per frame; a second call replaces the first. src must stay valid until then.
+_nt_col_upload:
+        pop     hl                      ; return
+        pop     bc                      ; C = rows
+        pop     de                      ; src
+        ex      (sp), hl                ; HL = vram, return back on the stack
+        ld      (hal_col_vram), hl
+        ld      (hal_col_src), de
+        ld      a, c
+        ld      (hal_col_len), a
+        ret
+
+; void hal_left_mask (unsigned char on) __z88dk_fastcall: VDP register 0 bit 5,
+; the leftmost 8 pixels in the border colour (a horizontal scroller draws the
+; incoming column there)
+_hal_left_mask:
+        ld      a, l
+        or      a
+        ld      a, $06
+        jr      z, hlm_set
+        ld      a, $26
+hlm_set:
+        di
+        out     (VDP_CTRL), a
+        ld      a, $80
+        out     (VDP_CTRL), a
+        ei
         ret
 
 ; void vram_job (unsigned int vram, const unsigned char *src, unsigned char tiles)
@@ -1196,6 +1412,10 @@ hal_pal_dirty:  defb    0
 hal_row_vram:   defw    0
 hal_row_src:    defw    0
 hal_row_len:    defb    0
+hal_col_vram:   defw    0
+hal_col_src:    defw    0
+hal_col_len:    defb    0
+_hal_spr_dx:    defw    0               ; added to sprite X (oam_spr, oam_meta_spr)
 hal_scroll_x:   defb    0
 hal_scroll_y:   defb    0
 _hal_upd_buf:   defw    0

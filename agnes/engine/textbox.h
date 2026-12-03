@@ -24,10 +24,69 @@ const unsigned char box_buff [] = {
 	0xff, 0xff, 0x06, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x08, 0xff, 0xff,
 };
 
+#ifdef MAP_SCROLL
+	// SMS scroller (fixed banks: the code bank is full): textbox_frame and
+	// textbox_draw_text, through the name-table rings
+	void scroll_textbox_frame (void) {
+		// SMS scroller: the frame goes where the screen shows those rows and
+		// columns now (scroll_screen_tile); clearing it rebuilds the rows it
+		// covered from the window (a whole name-table row a frame)
+		if (rdm) {
+			rdct = 0; rdx = 0; rdy = TEXTBOX_Y; gp_ram = (unsigned char *) box_buff;
+			gpit = 64; while (gpit --) {
+				rdt = *gp_ram ++;
+				if (rdct == 0) clear_update_list ();
+				if (rdt != 0xff) { _t = rdt + rdm; _x = rdx; _y = rdy; scroll_screen_tile (); }
+				rdx = (rdx + 2) & 0x1f; if (rdx == 0) rdy += 2;
+				++ rdct; if (rdct == 4) { ppu_waitnmi (); rdct = 0; }
+			}
+		} else {
+			if (sec_axis) {
+				// H: name-table metatile rows TEXTBOX_Y / 2 .. + 3
+				for (gpit = 0; gpit < 4; ++ gpit) {
+					sr_row = (TEXTBOX_Y >> 1) + gpit; scroll_row_send (); ppu_waitnmi ();
+				}
+			} else {
+				// V: the world rows under screen rows TEXTBOX_Y .. + 7
+				for (gpit = 0; gpit < 5; ++ gpit) {
+					sr_row = ((cam + (TEXTBOX_Y << 3)) >> 4) + gpit; scroll_row_send (); ppu_waitnmi ();
+				}
+			}
+		}
+	}
+
+	void scroll_textbox_text (void) {
+		// SMS scroller: each character at its own name-table address (the
+		// rings wrap round)
+		#ifdef TEXT_BOX_WITH_PORTRAITS
+			rdx = rdm;
+		#else
+			rdx = 6;
+		#endif
+		clear_update_list ();
+		while (rdt = *gp_gen ++) {
+			if (rdt == '%') {
+				ppu_waitnmi (); clear_update_list (); ++ rdy;
+				#ifdef TEXT_BOX_WITH_PORTRAITS
+					rdx = rdm;
+				#else
+					rdx = 6;
+				#endif
+			} else {
+				gp_addr = scroll_screen_nt_addr (rdx ++, rdy); _n = rdt - 32; ul_putc ();
+			}
+		}
+		ppu_waitnmi ();
+	}
+#endif
+
 #include "engine/bank_code.h"
 
 void textbox_frame (void) BANKED {
 	// Draws or clears the frame upon the value of rdm
+	#ifdef MAP_SCROLL
+		scroll_textbox_frame (); return;
+	#endif
 	rdct = 0; _x = 0; _y = TEXTBOX_Y;
 	gp_ram = rdm ? ((unsigned char *) box_buff) : (map_buff + (((_y - TOP_ADJUST) >> 1) << 4));
 	gpit = 64; while (gpit --) {
@@ -51,6 +110,9 @@ void textbox_draw_text (void) BANKED {
 
 	rda = 1; // New line marker!
 	rdy = TEXTBOX_Y + 1;
+	#ifdef MAP_SCROLL
+		scroll_textbox_text (); return;
+	#endif
 	while (rdt = *gp_gen ++) {
 		// SMS: NT_ADDR (sms_runtime/engine_sms.h), 2 bytes a cell
 		#ifdef TEXT_BOX_WITH_PORTRAITS
@@ -82,6 +144,9 @@ void textbox_do (void) BANKED {
 		// portrait goes first and the game's sprites hide while the box is up.
 		#ifdef SPR_STREAM_RES
 			spr_stream (spr_hs [rdd]);
+		#endif
+		#ifdef MAP_SCROLL
+			hal_spr_dx = 0;
 		#endif
 		oam_hide_rest (oam_meta_spr (
 			44, (TEXTBOX_Y << 3) + 7,

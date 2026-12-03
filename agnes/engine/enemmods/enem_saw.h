@@ -77,7 +77,7 @@ if (rda) {
 }
 
 oam_index = oam_meta_spr (
-	rdx, rdy + SPRITE_ADJUST,
+	rdx, scr_y (rdy),
 	oam_index,
 	spr_enems [ENEMS_OCCLUDING_CELL]
 );

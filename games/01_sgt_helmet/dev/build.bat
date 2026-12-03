@@ -8,7 +8,7 @@ set VARIANT=
 set OUT=helmet
 set ROM=sgt_helmet.sms
 if "%1"=="scroll" (
-	set VARIANT=-DMAP_SCROLL_VERTICAL -Ca-DMAP_SCROLL_VERTICAL
+	set VARIANT=-DMAP_SCROLL_VERTICAL -Ca-DMAP_SCROLL
 	set OUT=helmet_scroll
 	set ROM=sgt_helmet_scroll.sms
 )

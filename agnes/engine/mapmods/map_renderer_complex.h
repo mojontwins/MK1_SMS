@@ -8,7 +8,7 @@
 
 // Between 1 and 2 you can stuff whatever modifications you like.
 
-#ifdef MAP_SCROLL_VERTICAL
+#ifdef MAP_SCROLL
 	void scroll_unrle (void);
 	void scroll_blit (void);
 #endif
@@ -124,7 +124,7 @@ void draw_scr (void) BANKED {
 		}
 	#endif
 
-	#if (defined (MAP_FORMAT_RLE44_CHRROM) || defined (MAP_FORMAT_RAW_CHRROM)) && defined (MAP_SCROLL_VERTICAL)
+	#if (defined (MAP_FORMAT_RLE44_CHRROM) || defined (MAP_FORMAT_RAW_CHRROM)) && defined (MAP_SCROLL)
 		scroll_unrle ();			// asm, engine/scroller_early.h
 	#elif defined (MAP_FORMAT_RAW_CHRROM)
 		// SMS: the screen is stored unpacked: 192 bytes straight into map_buff
@@ -236,10 +236,33 @@ void draw_scr (void) BANKED {
 
 	// Now blit the buffer
 
-	#ifdef MAP_SCROLL_VERTICAL
+	#ifdef MAP_SCROLL
 		// Behaviours, tile_got, breakable lives: asm (engine/scroller_early.h).
-		// No map_detectors here: none of them is used with the scroller yet.
 		scroll_blit ();
+		// Map detectors: what changes the room's behaviours is done for
+		// every room decoded (propellers: "floaty" above them); the lists of
+		// things animated in the player's room (propellers, shines) are made
+		// when he enters it (scroll_room_lists, engine/scroller.h).
+		#ifdef ENABLE_PROPELLERS
+			if (propellers_on) {
+				rdm = 192; while (rdm --) if (map_buff [rdm] == PROPELLER_TILE) {
+					rda = rdm;
+					#ifdef PROPELLERS_MAX_LENGTH
+						rdc = PROPELLERS_MAX_LENGTH;
+						while (rda >= 16 && rdc --)
+					#else
+						while (rda >= 16)
+					#endif
+					{
+						rda -= 16;
+						if (map_attr [rda]) break; else map_attr [rda] = 64;
+					}
+				}
+			}
+		#endif
+		#ifdef ENABLE_TILE_CHAC_CHAC
+			#error "The scroller does not do tile chac-chacs yet"
+		#endif
 	#else
 	#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET)
 		rdd = 0;
@@ -262,7 +285,7 @@ void draw_scr (void) BANKED {
 		#endif
 
 		map_attr [rdm] = c_behs [rdt];
-		#ifdef MAP_SCROLL_VERTICAL
+		#ifdef MAP_SCROLL
 			map_buff [rdm] = rdt;		// the window keeps what is drawn (rows are built from it)
 		#endif
 
@@ -272,7 +295,7 @@ void draw_scr (void) BANKED {
 
 		#include "engine/mapmods/map_detectors.h"
 
-		#ifndef MAP_SCROLL_VERTICAL
+		#ifndef MAP_SCROLL
 			_t = rdt; draw_tile ();
 			_x = (_x + 2) & 0x1f; if (!_x) _y += 2;
 		#endif

@@ -20,4 +20,5 @@ rem -p . : look for libpng.dll.a here
 "%FBC%" -w all ftxt2dmf.bas || exit /b 1
 "%FBC%" rle44mapchrrom.bas cmdlineparser.bas mtparser.bas || exit /b 1
 "%FBC%" rawmapchrrom.bas cmdlineparser.bas mtparser.bas || exit /b 1
-echo OK: vgm2psg.exe ftxt2vgm.exe ftsfx2vgm.exe cstr2bin.exe agnes_lib.exe smsgfx.exe cpcmap2sms.exe rle44mapMK1.exe eneexp3.exe wyz2vgm.exe rle44mapchrrom.exe rawmapchrrom.exe ftxt2dmf.exe
+"%FBC%" -w all sections.bas cmdlineparser.bas -x sections.exe || exit /b 1
+echo OK: vgm2psg.exe ftxt2vgm.exe ftsfx2vgm.exe cstr2bin.exe agnes_lib.exe smsgfx.exe cpcmap2sms.exe rle44mapMK1.exe eneexp3.exe wyz2vgm.exe rle44mapchrrom.exe rawmapchrrom.exe ftxt2dmf.exe sections.exe

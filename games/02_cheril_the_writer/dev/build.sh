@@ -1,10 +1,16 @@
 #!/bin/sh
 # Cheril the Writer SMS: assets + compile + 128 KB ROM.
 # Needs: z88dk (zcc on PATH, ZCCCFG set), the MK1_SMS tools built (tools/build_tools.sh).
+# build.sh scroll: the scrolling version (sections from ../sections.txt),
+# cheril_the_writer_scroll.sms.
 # Extra arguments go to the compiler, e.g. a test start (assets/levelset.h):
 #   build.sh -DTEST_SCR_INI=4 -DTEST_INI_X=7 -DTEST_INI_Y=8
 set -e
-OUT=cheril; ROM=cheril_the_writer.sms
+OUT=cheril; ROM=cheril_the_writer.sms; VARIANT=""
+if [ "$1" = "scroll" ]; then
+	shift
+	OUT=cheril_scroll; ROM=cheril_the_writer_scroll.sms; VARIANT="-DMAP_SCROLL_SECTIONS -Ca-DMAP_SCROLL"
+fi
 cd "$(dirname "$0")"
 R=../../..
 T=$R/tools; NL=$R/neslib_sms; RT=$R/sms_runtime
@@ -26,6 +32,8 @@ grep -i warning data/maps.log || true
 # Backgrounds of levels 2 and 3 (my/bgs.h): screen after screen, the same way
 printf "../map/level0_bg.MAP,1,1,99,nodecos,prefix=BG_0\n../map/level3_bg.MAP,2,1,99,nodecos,prefix=BG_3\n" > data/bgs.txt
 "$T/rawmapchrrom" in=data/bgs.txt bin=data/bgs.bin out=data/bgs.h > data/bgs.log
+# Scroll sections (build.sh scroll): ../sections.txt -> assets/sections.h
+"$T/sections" in=../sections.txt maps=data/maps.txt out=assets/sections.h
 # Enemies + hotspots: eneexp3 bin -> data/enemsN.bin (assets/enemsN.h: offsets, counts)
 for e in 0 1 2 3 4; do
 	"$T/eneexp3" ../enems/level$e.ene assets/enems$e.h $e 1 gencounter bin > /dev/null
@@ -69,7 +77,7 @@ echo "== librarian"
 echo "== compile"
 [ -f $NL/lib/neslib_sms.lib ] || $NL/build_lib.sh > /dev/null
 zcc +sms -O3 -custom-copt-rules=../../../toolchain/sccz80_shifts.rules -m -crt0=$RT/crt0_agnes.asm -I. -I$R/agnes -I$RT -I$NL/include -Ca-I$RT \
-    "$@" game.c $RT/printer_sms.asm $RT/general_sms.asm assets/res_index.asm \
+    $VARIANT "$@" game.c $RT/printer_sms.asm $RT/general_sms.asm assets/res_index.asm \
     -L$NL/lib -lneslib_sms_psglib -lneslib_sms \
     -o $OUT -create-app
 

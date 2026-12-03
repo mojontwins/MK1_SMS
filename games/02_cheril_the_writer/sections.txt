@@ -1,0 +1,34 @@
+# Cheril the Writer: scroll sections, one block per map file (data/maps.txt).
+# Same letter = one section (a straight row or column of rooms); "." = a room
+# on its own (flick-screen).
+#
+# Game level -> map: 0 level4, 1 level1, 2 level3, 3 level0, 4 level2
+
+map level4.MAP
+AAAAAA
+CCCCCB
+
+map level1.MAP
+ABBBBBBC
+ADDDEFFF
+AGHIIIII
+
+map level3.map
+AAAA
+BBBB
+CEFG
+CHII
+CJJJ
+DDDD
+
+map level0.map
+AABBBC
+DEEEFI
+DGGGFI
+DHHHFJ
+
+map level2.map
+ABCDEE
+ABCDFG
+HHCDFI
+JJKKKI

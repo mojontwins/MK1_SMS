@@ -1,12 +1,27 @@
 @echo off
 rem Cheril the Writer SMS: assets + compile + 128 KB ROM.
 rem Needs: z88dk (zcc on PATH, ZCCCFG set), the MK1_SMS tools built (tools\build_tools.bat).
+rem build.bat scroll: the scrolling version (sections from ..\sections.txt),
+rem cheril_the_writer_scroll.sms.
 rem Extra arguments go to the compiler, e.g. a test start (assets\levelset.h):
 rem   build.bat -DTEST_SCR_INI=4 -DTEST_INI_X=7 -DTEST_INI_Y=8
 setlocal
 cd /d "%~dp0"
 set OUT=cheril
 set ROM=cheril_the_writer.sms
+set VARIANT=
+set ARGS=
+if /i not "%~1"=="scroll" goto argloop
+set OUT=cheril_scroll
+set ROM=cheril_the_writer_scroll.sms
+set VARIANT=-DMAP_SCROLL_SECTIONS -Ca-DMAP_SCROLL
+shift
+:argloop
+if "%~1"=="" goto argdone
+set ARGS=%ARGS% %1
+shift
+goto argloop
+:argdone
 set R=..\..\..
 set T=%R%\tools
 set NL=%R%\neslib_sms
@@ -42,6 +57,8 @@ echo ../map/level0_bg.MAP,1,1,99,nodecos,prefix=BG_0
 echo ../map/level3_bg.MAP,2,1,99,nodecos,prefix=BG_3
 ) > data\bgs.txt
 "%T%\rawmapchrrom.exe" in=data\bgs.txt bin=data\bgs.bin out=data\bgs.h > data\bgs.log || exit /b 1
+rem Scroll sections (build.bat scroll): ..\sections.txt -^> assets\sections.h
+"%T%\sections.exe" in=..\sections.txt maps=data\maps.txt out=assets\sections.h || exit /b 1
 rem Enemies + hotspots: eneexp3 bin -^> data\enemsN.bin (assets\enemsN.h: offsets, counts)
 for %%e in (0 1 2 3 4) do (
 	"%T%\eneexp3.exe" ..\enems\level%%e.ene assets\enems%%e.h %%e 1 gencounter bin > nul || exit /b 1
@@ -59,7 +76,7 @@ for %%f in (data\fx_*.vgm) do call :sfx %%~nf || exit /b 1
 
 rem Spanish texts: build.bat -DSPANISH (cstr2bin gets it too)
 set TXTDEF=
-echo %* | find "-DSPANISH" > nul && set TXTDEF=-D SPANISH
+echo %ARGS% | find "-DSPANISH" > nul && set TXTDEF=-D SPANISH
 
 echo == texts (-^> data bank)
 rem texts\custom_texts.h: the strings go to data\texts.bin, assets\custom_texts.h
@@ -71,7 +88,7 @@ echo == librarian
 
 echo == compile
 if not exist %NL%\lib\neslib_sms.lib call %NL%\build_lib.bat > nul
-zcc +sms -O3 -custom-copt-rules=..\..\..\toolchain\sccz80_shifts.rules -m -crt0=%RT%\crt0_agnes.asm -I. -I..\..\..\agnes -I%RT% -I%NL%\include -Ca-I%RT% %* game.c %RT%\printer_sms.asm %RT%\general_sms.asm assets\res_index.asm -L%NL%\lib -lneslib_sms_psglib -lneslib_sms -o %OUT% -create-app || exit /b 1
+zcc +sms -O3 -custom-copt-rules=..\..\..\toolchain\sccz80_shifts.rules -m -crt0=%RT%\crt0_agnes.asm -I. -I..\..\..\agnes -I%RT% -I%NL%\include -Ca-I%RT% %VARIANT% %ARGS% game.c %RT%\printer_sms.asm %RT%\general_sms.asm assets\res_index.asm -L%NL%\lib -lneslib_sms_psglib -lneslib_sms -o %OUT% -create-app || exit /b 1
 
 echo == ROM
 "%T%\agnes_lib.exe" rom %OUT%.sms assets\res %ROM% kb=128 || exit /b 1

@@ -55,6 +55,9 @@
 	#include "assets/interactives.h"
 #endif
 #ifdef MULTI_LEVEL
+	#ifdef MAP_SCROLL_SECTIONS
+		#include "assets/sections.h"
+	#endif
 	#include "assets/levelset.h"
 #endif
 
@@ -112,6 +115,9 @@
 	#include "assets/mscnes.h"
 #endif
 #include "mainloop/flickscreen.h"
+#ifdef MAP_SCROLL
+	#include "engine/scroller.h"
+#endif
 #include "mainloop.h"
 
 // *************

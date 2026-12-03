@@ -28,13 +28,13 @@
         EXTERN  __x, __y, __n, __t, _gp_addr, _gp_gen, _rdit
         EXTERN  _update_list, _update_index
         EXTERN  _c_ts_tmaps, _c_behs
-        IFNDEF  MAP_SCROLL_VERTICAL
+        IFNDEF  MAP_SCROLL
         EXTERN  _map_buff, _map_attr
         ENDIF
         EXTERN  _vram_adr
 
-        PUBLIC  _ul_putc, _clear_update_list, _p_t, _draw_tile, _update_list_tile
-        IFNDEF  MAP_SCROLL_VERTICAL
+        PUBLIC  _ul_putc, _clear_update_list, _p_t, _draw_tile, _update_list_tile, _update_list_tile_h
+        IFNDEF  MAP_SCROLL
         PUBLIC  _map_set
         ENDIF
         PUBLIC  _get_byte, _pr_str, _pr_ul_str_raw, _cls
@@ -209,8 +209,47 @@ _update_list_tile:
         inc     hl
         jp      ul_word
 
+; void update_list_tile_h (void): update_list_tile for a horizontal scroller:
+; the right column of the metatile wraps round to column 0 when _x is 31
+; (the name table is a ring of 32 columns)
+_update_list_tile_h:
+        call    tmap_t
+        ex      de, hl                  ; DE = data
+        call    nt_xy                   ; HL = address
+        call    ul_word                 ; TL
+        call    ulh_right
+        call    ul_word                 ; TR
+        call    ulh_left
+        ld      bc, 64
+        add     hl, bc
+        call    ul_word                 ; BL
+        call    ulh_right
+        jp      ul_word                 ; BR
+ulh_right:                              ; HL: the next column, wrapping round
+        ld      a, l
+        and     $3e
+        cp      $3e
+        jr      z, ulh_wrap
+        inc     hl
+        inc     hl
+        ret
+ulh_wrap:
+        ld      a, l
+        sub     62
+        ld      l, a
+        ret
+ulh_left:                               ; HL: back to the column of _x
+        ld      a, (__x)
+        add     a, a
+        ld      c, a
+        ld      a, l
+        and     $c0
+        or      c
+        ld      l, a
+        ret
+
 ; ---------------------------------------------------------------------------
-        IFNDEF  MAP_SCROLL_VERTICAL     ; the scroller has its own (engine/scroller.h)
+        IFNDEF  MAP_SCROLL              ; the scroller has its own (engine/scroller_early.h)
 ; void map_set (void): metatile (_x, _y) := _t, update buffers and screen.
 ; Destroys _x, _y (they become char coords), like the NES version.
 _map_set:
@@ -241,7 +280,7 @@ _map_set:
         add     a, a
         add     a, TOP_ADJUST
         ld      (__y), a
-        jr      _update_list_tile
+        jp      _update_list_tile
         ENDIF
 
 ; ---------------------------------------------------------------------------

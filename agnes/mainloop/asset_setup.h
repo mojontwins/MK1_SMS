@@ -43,6 +43,10 @@
 
 	c_map_w = 		l_map_w [level];
 	c_map_h = 		l_map_h [level];
+	#ifdef MAP_SCROLL_SECTIONS
+		c_sec_room = 	l_sec_room [level];
+		c_sec_info = 	l_sec_info [level];
+	#endif
 
 	#if defined (ENABLE_INTERACTIVES) && defined (INTERACTIVES_FROM_CODE)
 		c_interactives = 

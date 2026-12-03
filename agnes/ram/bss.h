@@ -23,7 +23,7 @@ unsigned char fade_delay;               // # of frames per brightness level in f
 
 // Current screen
 
-#ifdef MAP_SCROLL_VERTICAL
+#ifdef MAP_SCROLL
 	// Scroller: a window of the two rooms on screen (top = cam_room, bottom =
 	// cam_room + 1), back to back, with walls around it. map_attr / map_buff
 	// point at the player's room in the window (or at the room being decoded),
@@ -107,7 +107,7 @@ unsigned char oam_index_player;         // Index copy
     unsigned char by [MAX_BULLETS];     // Bullets, Y coordinates.
     signed char bmx [MAX_BULLETS];      // Bullets, direction + speed in the X axis.
     signed char bmy [MAX_BULLETS];      // Bullets, direction + speed in the Y axis.
-    #ifdef MAP_SCROLL_VERTICAL
+    #ifdef MAP_SCROLL
         unsigned char broom [MAX_BULLETS];  // SMS scroller: the room each bullet is in (by is local to it)
     #endif
 
@@ -139,7 +139,7 @@ unsigned char oam_index_player;         // Index copy
 
 #ifdef ENABLE_BREAKABLE
     #ifndef BREAKABLES_SOFT
-        #ifdef MAP_SCROLL_VERTICAL
+        #ifdef MAP_SCROLL
             unsigned char win_brk [384];
             unsigned char *brk_buff;    // Player's room in the window
         #else
@@ -150,7 +150,7 @@ unsigned char oam_index_player;         // Index copy
         unsigned char brkf [BREAKABLE_MAX];
         unsigned char brkx [BREAKABLE_MAX];
         unsigned char brky [BREAKABLE_MAX];
-        #ifdef MAP_SCROLL_VERTICAL
+        #ifdef MAP_SCROLL
             unsigned char brkr [BREAKABLE_MAX];    // SMS scroller: room of each breaking tile
         #endif
                                         // List of tiles to update when BREAKABLE_ANIM is set
@@ -405,7 +405,7 @@ unsigned char en_spr_id [EN_SLOTS];
 
 #ifdef ENABLE_TILE_GET
     #ifdef PERSISTENT_TILE_GET
-        #ifdef MAP_SCROLL_VERTICAL
+        #ifdef MAP_SCROLL
             // Scroller: every room's bits in RAM (the window decodes rooms
             // while the player is in another one). tile_got = the room n_pant.
             unsigned char tg_all [MAP_SIZE * 24];

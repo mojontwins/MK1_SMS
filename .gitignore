@@ -72,3 +72,6 @@ games/02_cheril_the_writer/dev/assets/enems*.h
 games/*/dev/cheril
 !games/02_cheril_the_writer/dev/assets/behs.h
 games/*/dev/assets/res_code.txt
+games/*/dev/assets/sections.h
+games/*/dev/cheril_scroll
+tools/sections

@@ -32,14 +32,23 @@
         PUBLIC  _cm_two_points, _cm_three_points, _collide, _collide_in
         PUBLIC  _saturate, _add_sign
 
-        IFDEF   MAP_SCROLL_VERTICAL
-; Scroller: map_attr is a pointer into the two-room window, which has a row
-; of walls above it and the next room (or walls) below, so cy - 1 = -1 and
-; cy - 1 = 12 are real rows.
+        IFDEF   MAP_SCROLL
+        EXTERN  _sec_axis, _p_seam
+; Scroller, vertical section: map_attr is a pointer into the two-room window,
+; which has a row of walls above it and the next room (or walls) below, so
+; cy - 1 = -1 and cy - 1 = 12 are real rows.
 ; A = cy (0..13), C = cx  ->  A = map_attr [cx + ((cy - 1) << 4)]
+; Horizontal section: rows as in a flick-screen game (cy 0 is row 0, cy 13
+; reads nothing: 0), and cx = 16 is column 0 of the room on the right
+; (p_seam; walls if it is not in the window).
 ; destroys HL
         defc    ATTR_ROWS = 14
 attr_at:
+        ld      l, a
+        ld      a, (_sec_axis)
+        or      a
+        ld      a, l
+        jr      nz, aa_h
         add     a, a
         add     a, a
         add     a, a
@@ -54,6 +63,44 @@ attr_at:
         add     hl, de
         pop     de
         ld      a, (hl)
+        ret
+aa_h:
+        cp      13
+        jr      nc, aa_none
+        or      a
+        jr      z, aa_h0
+        dec     a
+aa_h0:
+        add     a, a
+        add     a, a
+        add     a, a
+        add     a, a                    ; row * 16
+        push    de
+        ld      e, a
+        ld      d, 0
+        ld      a, c
+        cp      16
+        jr      nc, aa_seam
+        ld      hl, (_map_attr)
+aa_read:
+        add     hl, de
+        ld      e, a
+        ld      d, 0
+        add     hl, de
+        pop     de
+        ld      a, (hl)
+        ret
+aa_seam:
+        sub     16
+        ld      hl, (_p_seam)
+        inc     h
+        dec     h
+        jr      nz, aa_read
+        pop     de
+        ld      a, 8                    ; no room there: a wall
+        ret
+aa_none:
+        xor     a
         ret
         ELSE
 ; A = cy (0..12), C = cx  ->  A = map_attr [cx | ((cy ? cy - 1 : 0) << 4)]

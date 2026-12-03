@@ -5,7 +5,7 @@
 
 // Set occluding sprite @ origin
 oam_index = oam_meta_spr (
-	_en_x1, _en_y1 + SPRITE_ADJUST, 
+	_en_x1, scr_y (_en_y1), 
 	oam_index, 
 	spr_enems [ENEMS_OCCLUDING_CELL]
 );

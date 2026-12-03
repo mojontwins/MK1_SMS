@@ -94,8 +94,8 @@ void player_init (void) {
 void player_render (void) {
 	if (0 == pflickering || half_life) 
 	{
-		#ifdef MAP_SCROLL_VERTICAL
-			scr_dy = pdy;
+		#ifdef MAP_SCROLL
+			scr_dx = pdx; scr_dy = pdy;
 		#endif
 		#ifdef SPR_STREAM_RES
 			spr_stream (spr_player [psprid]);
@@ -107,6 +107,15 @@ void player_render (void) {
 		);
 	}
 }
+
+// Pushed out of a wall horizontally, to x = rda. A horizontal scroller: a wall
+// in column 15 hit from the right (going left) puts the player at x 256: the
+// start of the next room.
+#ifdef MAP_SCROLL
+	#define PLAYER_PUSH_X()	{ if (rds16 < 0 && cx1 == 15) { px = 256 << FIXBITS; scroll_player_hwrap (); } else { prx = rda; px = prx << FIXBITS; } }
+#else
+	#define PLAYER_PUSH_X()	{ prx = rda; px = prx << FIXBITS; }
+#endif
 
 void player_to_pixels (void) {
 	prx = px >> FIXBITS;
@@ -704,6 +713,16 @@ void player_move (void) {
 		if (pgotten) px += pgtmx;
 	#endif
 		
+	#ifdef MAP_SCROLL
+		// Horizontal section: on to the next / previous room at once, and
+		// the edges only at the section's ends
+		if (sec_axis == SCROLL_H) {
+			scroll_player_hwrap ();
+			if (n_pant == sec_first && px < (4<<FIXBITS)) { px = 4 << FIXBITS; prx = 4; }
+			else if (n_pant == sec_last && px > (244<<FIXBITS)) { px = 244 << FIXBITS; prx = 244; }
+			else player_to_pixels ();
+		} else
+	#endif
 	if (px < (4<<FIXBITS)) { px = 4 << FIXBITS; prx = 4;}
 	else if (px > (244<<FIXBITS)) { px = 244 << FIXBITS; prx = 244; }
 	else player_to_pixels ();
@@ -729,7 +748,7 @@ void player_move (void) {
 		#if PLAYER_COLLISION_VSTRETCH_BG > 0
 			cm_three_points ();
 			if ((at1 & 8) || (at2 & 8) || (at3 & 8)) {
-				pvx = 0; prx = rda; px = prx << FIXBITS; pfiring = 1;
+				pvx = 0; PLAYER_PUSH_X (); pfiring = 1;
 
 				// Special obstacles
 				#if (defined(PLAYER_PUSH_BOXES) || !defined(DEACTIVATE_KEYS))
@@ -742,7 +761,7 @@ void player_move (void) {
 		#else
 			cm_two_points ();
 			if ((at1 & 8) || (at2 & 8)) {
-				pvx = 0; prx = rda; px = prx << FIXBITS; pfiring = 1;
+				pvx = 0; PLAYER_PUSH_X (); pfiring = 1;
 
 				// Special obstacles
 				#if (defined(PLAYER_PUSH_BOXES) || !defined(DEACTIVATE_KEYS))

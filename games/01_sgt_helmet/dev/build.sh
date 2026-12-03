@@ -4,7 +4,7 @@
 # "build.sh scroll" builds the vertical scroller instead: sgt_helmet_scroll.sms
 set -e
 if [ "$1" = "scroll" ]; then
-	VARIANT="-DMAP_SCROLL_VERTICAL -Ca-DMAP_SCROLL_VERTICAL"; OUT=helmet_scroll; ROM=sgt_helmet_scroll.sms
+	VARIANT="-DMAP_SCROLL_VERTICAL -Ca-DMAP_SCROLL"; OUT=helmet_scroll; ROM=sgt_helmet_scroll.sms
 else
 	VARIANT=""; OUT=helmet; ROM=sgt_helmet.sms
 fi

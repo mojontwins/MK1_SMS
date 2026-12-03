@@ -43,10 +43,16 @@ void oam_hide_rest (unsigned char sprid) __z88dk_fastcall;
 // frame, so more than 8 sprites on a line flicker instead of vanishing.
 // Needs oam_hide_rest (or oam_clear) every frame: it gives the sprite count.
 void oam_rotate (unsigned char on) __z88dk_fastcall;
+// Leftmost 8 pixels in the border colour (VDP register 0 bit 5)
+void hal_left_mask (unsigned char on) __z88dk_fastcall;
 // The sprites before sprid (byte offset, 4 per sprite, as oam_spr returns)
 // are sent first and kept out of the rotation: they always have priority and
 // never flicker. oam_clear resets it to 0.
 void oam_fix (unsigned char sprid) __z88dk_fastcall;
+// Added to the X of every sprite oam_spr / oam_meta_spr draw (a horizontal
+// scroller's room offset); pieces whose X is not in 0..255 are left out.
+// oam_clear sets it to 0.
+extern signed int hal_spr_dx;
 
 void music_play (unsigned char id) __z88dk_fastcall;
 void music_stop (void);
@@ -62,6 +68,7 @@ void split (unsigned int x, unsigned int y) __z88dk_callee;
 // SMS: copy len bytes (1..255) from src to VRAM at the next vblank, before the
 // scroll registers are written (a scroller's incoming name-table row).
 void nt_row_upload (unsigned int vram, const unsigned char *src, unsigned char len) __z88dk_callee;
+void nt_col_upload (unsigned int vram, const unsigned char *src, unsigned char rows) __z88dk_callee;
 // VRAM jobs: tiles * 32 bytes from src to VRAM at the next vblank (up to 4 a
 // frame). src must not change before then: hal_job_n is 0 again when done.
 void vram_job (unsigned int vram, const unsigned char *src, unsigned char tiles) __z88dk_callee;

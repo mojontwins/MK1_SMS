@@ -90,9 +90,6 @@
 #endif
 #include "engine/player.h"
 #include "engine/enengine.h"
-#ifdef MAP_SCROLL_VERTICAL
-	#include "engine/scroller.h"
-#endif
 #if (defined (ACTIVATE_SCRIPTING) && defined (ENABLE_EXTERN_CODE)) || defined (ENABLE_COMPILED_ENEMS)
 	#include "my/extern.h"
 #endif
@@ -102,6 +99,9 @@
 	#include "assets/mscnes.h"
 #endif
 #include "mainloop/flickscreen.h"
+#ifdef MAP_SCROLL
+	#include "engine/scroller.h"
+#endif
 #include "mainloop.h"
 
 // *************

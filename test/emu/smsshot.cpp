@@ -7,7 +7,8 @@
 //        (writes prefix_ram.bin and prefix_vram.bin at the end)
 //        [--sync PC]  (hex: frames are game frames, counted each time the CPU reaches PC)
 //        [--pcs file]  (PC and SP at the end of every frame: where a hung game is)
-//        [--satlog file]  (the visible sprite list in VRAM at the end of every frame: n, then y,x,tile each)
+//        [--satlog file]  (the visible sprite list in VRAM at the end of every frame, or every game frame with --sync: n, then y,x,tile each)
+//        [--hist F file]  (with --sync: cycles per PC from game frame F on, for profiling)
 //        [--poke ADDR=VAL@frame ...]  (hex ADDR and VAL: write RAM before that frame, for tests)
 #include "gearsystem.h"
 #include "Profiler.h"
@@ -30,12 +31,14 @@ int main(int argc,char**argv){
   fc.region=Cartridge::CartridgePAL; fc.system=Cartridge::CartridgeSMS;
   if(!core->LoadROM(argv[1], pal ? &fc : NULL)){fprintf(stderr,"load failed\n");return 1;}
   int frames=atoi(argv[2]); std::string pre=argv[3];
-  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; struct Fill{unsigned a,b,v; int f0,f1;}; std::vector<Fill> fills; int profFrom=-1, profTo=-1; std::string profOut; unsigned trA=0,trB=0; std::string trOut; FILE*trF=0; int syncPC=-1; int watchPC=-1; u16 prevPC=0; unsigned vwA=0,vwB=0; FILE*vwF=0; std::vector<u8> vwLast; unsigned wA=0,wB=0; FILE*wF=0; FILE*pcF=0; FILE*satF=0;
+  std::vector<int> shots; std::vector<Hold> holds; struct Poke{unsigned a,v; int f;}; std::vector<Poke> pokes; struct Fill{unsigned a,b,v; int f0,f1;}; std::vector<Fill> fills; int profFrom=-1, profTo=-1; std::string profOut; unsigned trA=0,trB=0; std::string trOut; FILE*trF=0; int syncPC=-1; int watchPC=-1; u16 prevPC=0; int mwA=-1; int mwLast=-1; FILE*mwF=0; unsigned vwA=0,vwB=0; FILE*vwF=0; std::vector<u8> vwLast; unsigned wA=0,wB=0; FILE*wF=0; FILE*pcF=0; FILE*satF=0; int histFrom=-1; std::string histOut; std::vector<unsigned long long> hist(65536,0);
   for(int i=4;i<argc;i++){ if(!strcmp(argv[i],"--profile")&&i+2<argc){ sscanf(argv[++i],"%d-%d",&profFrom,&profTo); profOut=argv[++i]; continue; }
     if(!strcmp(argv[i],"--vwatch")&&i+2<argc){ sscanf(argv[++i],"%x-%x",&vwA,&vwB); vwF=fopen(argv[++i],"w"); continue; }
+    if(!strcmp(argv[i],"--mwatch")&&i+2<argc){ sscanf(argv[++i],"%x",&mwA); mwF=fopen(argv[++i],"w"); continue; }
     if(!strcmp(argv[i],"--watch")&&i+3<argc){ sscanf(argv[++i],"%x",&watchPC); sscanf(argv[++i],"%x-%x",&wA,&wB); wF=fopen(argv[++i],"w"); continue; }
     if(!strcmp(argv[i],"--pcs")&&i+1<argc){ pcF=fopen(argv[++i],"w"); continue; }
     if(!strcmp(argv[i],"--satlog")&&i+1<argc){ satF=fopen(argv[++i],"w"); continue; }
+    if(!strcmp(argv[i],"--hist")&&i+2<argc){ histFrom=atoi(argv[++i]); histOut=argv[++i]; continue; }
     if(!strcmp(argv[i],"--sync")&&i+1<argc){ sscanf(argv[++i],"%x",&syncPC); continue; }
     if(!strcmp(argv[i],"--trace")&&i+2<argc){ sscanf(argv[++i],"%x-%x",&trA,&trB); trOut=argv[++i]; continue; }
     if(!strcmp(argv[i],"--pal")) continue;
@@ -54,7 +57,9 @@ int main(int argc,char**argv){
     static s16 snd2[GS_AUDIO_BUFFER_SIZE]; int sc2=0; int f=0; long vb=0; int shotPending=0;
     Processor* cpu=core->GetProcessor();
     while(f<frames && vb<(long)frames*40){
+      u16 pcBefore=cpu->GetState()->PC->GetValue();
       unsigned int cyc; bool v=core->RunCycle(fb.data(),cyc,true);
+      if(histFrom>=0 && f>=histFrom) hist[pcBefore]+=cyc;
       if(v){ core->EndFrame(snd2,&sc2); ++vb;
         if(shotPending){ core->RenderFrameBuffer(fb.data()); GS_RuntimeInfo ri; core->GetRuntimeInfo(ri);
           char fn[512]; snprintf(fn,sizeof fn,"%s_f%04d.ppm",pre.c_str(),shotPending); FILE*o=fopen(fn,"wb");
@@ -62,19 +67,22 @@ int main(int argc,char**argv){
       if(vwF){ u8*vr=core->GetVideo()->GetVRAM(); if(vwLast.empty()) vwLast.assign(vr+vwA,vr+vwB+1);
         else if(memcmp(vwLast.data(),vr+vwA,vwB-vwA+1)){ fprintf(vwF,"%d %04X ",f,cpu->GetState()->PC->GetValue()); for(unsigned a=vwA;a<=vwB;a++) fprintf(vwF,"%02x",vr[a]); fputc(10,vwF); vwLast.assign(vr+vwA,vr+vwB+1);} }
       if(wF && cpu->GetState()->PC->GetValue()==(u16)watchPC){ u16 sp=cpu->GetState()->SP->GetValue(); fprintf(wF,"%d prev=%04X sp=%04X ret=%02X%02X ",f,prevPC,sp,core->GetMemory()->Retrieve(sp+1),core->GetMemory()->Retrieve(sp)); for(unsigned a=wA;a<=wB;a++) fprintf(wF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,wF); }
+      if(mwF){ int v=core->GetMemory()->Retrieve((u16)mwA); if(v!=mwLast){ if(mwLast>=0) fprintf(mwF,"%d pc=%04X prev=%04X %02X->%02X\n",f,cpu->GetState()->PC->GetValue(),prevPC,mwLast,v); mwLast=v; } }
       prevPC=cpu->GetState()->PC->GetValue();
       if(cpu->GetState()->PC->GetValue()!=(u16)syncPC) continue;
       ++f;
       for(auto&h:holds){ if(f==h.a){ if(h.pause) core->KeyPressed(Joypad_1,Key_Start); else core->KeyPressed(Joypad_1,h.k);}
                          if(f==h.b+1){ if(h.pause) core->KeyReleased(Joypad_1,Key_Start); else core->KeyReleased(Joypad_1,h.k);} }
       for(auto&p:pokes) if(f==p.f) core->GetMemory()->Write((u16)p.a,(u8)p.v);
-    for(auto&q:fills) if(f>=q.f0&&f<=q.f1) for(unsigned a=q.a;a<=q.b;a++) core->GetMemory()->Write((u16)a,(u8)q.v);
       for(auto&q:fills) if(f>=q.f0&&f<=q.f1) for(unsigned a=q.a;a<=q.b;a++) core->GetMemory()->Write((u16)a,(u8)q.v);
       if(trF){ fprintf(trF,"%d ",f); for(unsigned a=trA;a<=trB;a++) fprintf(trF,"%02x",core->GetMemory()->Retrieve((u16)a)); fputc(10,trF); }
+      if(satF){ u8*vr=core->GetVideo()->GetVRAM(); int n=0; while(n<64 && vr[0x3F00+n]!=0xD0) n++;
+        fprintf(satF,"%d %d",f,n); for(int k=0;k<n;k++) fprintf(satF," %d,%d,%d",vr[0x3F00+k],vr[0x3F80+2*k],vr[0x3F81+2*k]); fputc(10,satF); }
       for(int sh:shots) if(sh==f) shotPending=f;   // written at the next vblank, when the frame is complete
       unsigned int c2; if(core->RunCycle(fb.data(),c2,true)){ core->EndFrame(snd2,&sc2); ++vb; }   // step off syncPC
     }
     if(trF) fclose(trF);
+    if(histFrom>=0){ FILE*o=fopen(histOut.c_str(),"w"); for(int a=0;a<65536;a++) if(hist[a]) fprintf(o,"%04X %llu\n",a,hist[a]); fclose(o); }
     std::string rf=pre+"_ram.bin"; FILE*r=fopen(rf.c_str(),"wb");
     for(int a=0xC000;a<0xE000;a++){ u8 v=core->GetMemory()->Retrieve(a); fwrite(&v,1,1,r);} fclose(r); { std::string vf=pre+"_vram.bin"; FILE*vv=fopen(vf.c_str(),"wb"); fwrite(core->GetVideo()->GetVRAM(),1,0x4000,vv); fclose(vv); }
     printf("game frames %d, video frames %ld\n",f,vb);

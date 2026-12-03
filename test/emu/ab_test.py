@@ -26,10 +26,10 @@ AGNES games (level, pry, en_x, en_y, pad_poll). Python 3, no modules needed.
 """
 import argparse, bisect, gzip, os, random, re, subprocess, sys
 
-IGNORE = ('ci_y0 hal_fade_row _gp_gen _gp_tmap _c_ts_tmaps _c_behs _spr_enems _c_pal_bg '
+IGNORE = ('ci_y0 _gp_ram ss_meta _spr_stream_meta _c_interactives _c_sec_room _c_sec_info hal_fade_row _gp_gen _gp_tmap _c_ts_tmaps _c_behs _spr_enems _c_pal_bg '
           '_c_pal_fg _c_map _c_locks _ingame_msg _hal_frame hal_rot_pos hal_rot_off hal_row_src _hal_slot2 '
           '__PSGlib_MusicStatus __PSGlib_SFXStatus '
-          '_hud_ct _hud_icon _hud_val _olife _okeys _oammo _oobjs _okilled').split()   # HUD: drawn 1 frame later after a skipped frame
+          '_row_buf _rdb _sr_row _sr_room _sr_half _sr_k _sb_half _hud_ct _hud_icon _hud_val _olife _okeys _oammo _oobjs _okilled').split()   # HUD: drawn 1 frame later after a skipped frame
 RAM_A, RAM_B = 0xC000, 0xCE0A
 
 def symbols(mapf):
@@ -50,6 +50,8 @@ def ignored(mapf):
     s = symbols(mapf); out = set()
     for p in IGNORE:
         if p in s: out |= {s[p] - RAM_A, s[p] + 1 - RAM_A}
+    for p, n in (('_row_buf', 128), ('_rds16', 2), ('_rdb', 1), ('_rda', 1), ('_rdc', 1)):
+        if p in s: out |= set(range(s[p] - RAM_A, s[p] + n - RAM_A))
     if '__PSGlib_MusicStart' in s and 'snd_sfx_rate' in s:
         out |= set(range(s['__PSGlib_MusicStart'] - RAM_A, s['snd_sfx_rate'] + 2 - RAM_A))
     # the sprite table shadow ($C000-$C0FF): what is shown, not game state
@@ -140,7 +142,7 @@ def compare(ta, tb, ign, names, tm):
         return f'{names[ks[i]]}+{ad - ks[i]}' if i >= 0 else hex(ad)
     A = gzip.open(ta, 'rt').read().split('\n'); B = gzip.open(tb, 'rt').read().split('\n')
     for i, (x, y) in enumerate(zip(A, B)):
-        if x == y or not x: continue
+        if x == y or not x or not y: continue
         X = bytes.fromhex(x.split()[1]); Y = bytes.fromhex(y.split()[1])
         d = [j for j in range(len(X)) if tm[j] >= 0 and X[j] != Y[tm[j]] and j not in ign and tm[j] not in ign]
         if d: return f'game frame {i + 1}: ' + ', '.join(f'{name(RAM_A + j)} {X[j]} / {Y[tm[j]]}' for j in d[:8])

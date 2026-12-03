@@ -1,46 +1,86 @@
-# The vertical scroller (MAP_SCROLL_VERTICAL)
+# The scroller (MAP_SCROLL)
 
-A compile-time option of the AGNES engine on SMS for maps **one room wide** (16 metatiles = 256 px) and `MAP_H` rooms tall. The flick-screen engine is unchanged when it is off. Sgt. Helmet builds both: `build.bat` (flick-screen, `sgt_helmet.sms`) and `build.bat scroll` (`sgt_helmet_scroll.sms`).
+A compile-time option of the AGNES engine on SMS. The flick-screen engine is unchanged when it is off. Two ways to turn it on:
 
-The design follows `SCROLLER_STUDY.md`. This file describes what was built.
+- `MAP_SCROLL_VERTICAL`: the whole map is one vertical section (maps one room wide). Sgt. Helmet: `build.bat scroll` (`sgt_helmet_scroll.sms`).
+- `MAP_SCROLL_SECTIONS`: each map is cut into **sections** in `games/<game>/sections.txt`. A section is a straight row of rooms (horizontal scrolling) or a straight column (vertical scrolling); a room in no section is a flick-screen room. Cheril the Writer: `build.bat scroll` (`cheril_the_writer_scroll.sms`).
+
+Both define `MAP_SCROLL`, which is what the engine tests. The design follows `SCROLLER_STUDY.md`. This file describes what was built.
+
+## sections.txt
+
+One block per map file, in any order:
+
+```
+# comment
+map level1.MAP
+ABBBBBBC
+ADDDEFFF
+AGHIIIII
+```
+
+- `map <file>`: the map file as it is named in `data/maps.txt` (path and case don't matter). Levels pick their map in `assets/levelset.h`, so the block goes with the map, not with the level number.
+- Then one line per row of rooms, one character per room, as the rooms are laid out in the map (`MAP_W` × `MAP_H`).
+- The same letter marks one section. Its rooms must be a straight row (horizontal) or a straight column (vertical), with no gaps. Letters can be reused in another block.
+- `.` or a letter used for a single room: a flick-screen room.
+
+`tools/sections` (`sections.bas`) checks the file and writes `assets/sections.h`: `MAP_nn_sec_room []` (the section of each room) and `MAP_nn_sec_info []` (first room, length, axis of each section). The game's build script runs it; `levelset.h` lists the arrays per level (`l_sec_room`, `l_sec_info`).
+
+Entering a section, or moving to another one, is a flick: the screen is redrawn (`prepare_scr`) and the camera is placed on the player's room. Inside a section the player walks from room to room with no redraw.
 
 ## Model
 
-- **Room-local coordinates.** Every object keeps the engine's own coordinates inside its room (y with the 16 px offset, `py` in 10.6 fixed point) and a room. The player's room is `n_pant`. A 24-room world is 4,608 px tall and wouldn't fit the engine's 8-bit pixel coordinates; this way nothing in the engine's movement code changes.
-- **Camera.** `cam_y` is the world pixel at the top of the screen; `cam_room = cam_y / 192`. The vertical scroll register is `cam_y % 224`.
-- **Dead zone.** The camera doesn't move while the player's screen y is between `SCROLL_ZONE_TOP` (64) and `SCROLL_ZONE_BOTTOM` (104). Past them it catches up at up to `SCROLL_MAX_SPEED` (3) px per frame. It stops at the top of room 0 and the bottom of the last room. All three can be set in `config.h`.
-- **Window.** The rooms on screen are always `cam_room` and `cam_room + 1`. They are decoded back to back: `win_map` (tiles, 384 bytes), `win_attr` (behaviours, with a row of walls above and four below) and `win_brk` (breakable lives). `map_attr`, `map_buff` and `brk_buff` become pointers to the player's room in the window. So `map_attr [COORDS (x, 12)]` is row 0 of the room below, and the collision code sees across the boundary without knowing about it.
-- **Window shift.** When the camera enters another room, the window slides one room (`ldir`) and the incoming room is decoded with the map renderer in asm (`scroll_unrle`, the game's `map_renderer_customization.h`, the locks, `scroll_blit`), under one frame.
-- **Name table ring.** 14 metatile rows (224 px): world row R lives in character rows `(R % 14) * 2` and `+ 1`. When the camera crosses a row, that row is built from the window (`scroll_row_build`, ~3,000 cycles) and copied in the next vblank by the HAL (`nt_row_upload`, 128 bytes), together with the scroll register.
-- **Enemies.** 6 slots, 3 per room, by room parity: room r uses slots `(r & 1) * 3 ..`. The incoming room takes the bank of the room that left, after its enemies are saved (`PERSISTENT_ENEMIES`). In `enems_move`, each enemy runs with its room's `map_attr` and screen offset (`en_room`, `en_dy`). For an enemy in the other room, `pry` / `py` are the player as seen from that room (`pry + pdy - en_dy`): near the boundary that fits in 8 bits and is the real place (`en_far` 2), so chasers aim right and the player can be touched across the boundary; further away the player is "far above" (`pry` 0) or "far below" (255) (`en_far` 1), so chasers still head the right way and nothing touches.
-- **Bullets.** Each bullet has a room (`broom`) and a y local to it. At the top or bottom of its room it goes on in the next one; it is gone only when it leaves the two rooms on screen. Walls and breakable fences are tested in the bullet's room (`scroll_room_ctx`: `map_attr`, `map_buff`, `brk_buff`, `n_pant` and `scr_dy` of another room of the window, so `breakable_break` and `map_set` work there; `scroll_room_back` returns to the player's). Enemies are hit by bullets in their room. A breaking fence remembers its room (`brkr`); if that room leaves the screen before the animation ends, it is only marked broken (`tg_all`).
-- **Enemy shots** live in the player's room frame with a 16-bit y, so they can be anywhere in the window (below 0: the room above; past 255: the room below). An enemy in the other room can shoot (`enems_shoot_aimed`: aims with the player's real position, from the shooter's room offset `coco_dy`; no shot if the player is more than 200 px away vertically). Shots collide with walls in either room (rows of `map_attr` below 0 or past 11 are the other room), and hit the player in his room. When the player changes room, their y moves by 192.
-- **Hotspots.** Both rooms on screen show their item (`hotspots_paint`): the player's room's is the active one (`hrt`), the other room's is drawn from the hotspot arrays in RAM (`ht`, `hyx`, `hact`). When the player changes room, `scroll_enter_room` makes the new room's item the active one.
-- **Player between rooms.** No redraw: `scroll_player_room` moves `n_pant` and `py` by one room (where `flickscreen.h` ran), and `scroll_enter_room` does the rest of `prepare_scr`'s job: the hotspot, enemy shots moved to the new room's frame, and the game's `on_entering_screen` hook.
-- **tile_got** (hostages, broken walls) is kept for every room in RAM (`tg_all`, 24 bytes a room), instead of VRAM: rooms are decoded while the display is on.
-- **Sprites.** `scr_y (y)` turns a room-local y into a screen y for the room being drawn (`scr_dy`), and says whether it is on screen.
-- **Messages.** Helmet shows them in a modal text box (`my/extra_modules.h`): the game stops, the box is drawn in three character rows of the ring around the middle of the screen (up to 7 px off centre, which does not show), and after the button its metatile rows are rebuilt from the window (`scroll_row_send`). Nothing moves meanwhile, so nothing needs freezing (`scroll_frozen` remains for games that want a timed bar). In Helmet, the level's message shows once (not on every room), and the computer room's every time.
+- **Room-local coordinates.** Every object keeps the engine's own coordinates inside its room (8-bit pixels, `px` / `py` in fixed point) and a room. The player's room is `n_pant`. Nothing in the engine's movement code changes.
+- **Camera.** `cam` is the world pixel along the section's axis (`sec_axis`: 0 vertical, 1 horizontal) at the top or left of the screen. `cam_k` is the room of the section under it, `cam_room` its map room, `cam_room2` the next room (0xff past the end of the section).
+- **Dead zone.** The camera doesn't move while the player is between `SCROLL_ZONE_TOP` / `BOTTOM` (64 / 104) or `SCROLL_ZONE_LEFT` / `RIGHT` (96 / 144) on screen. Past them it catches up at up to `SCROLL_MAX_SPEED` (3) px per frame. It stops at the ends of the section. All can be set in `config.h`.
+- **Window.** The rooms on screen are always `cam_room` and `cam_room2`. They are decoded back to back: `win_map` (tiles), `win_attr` (behaviours, with walls around) and `win_brk` (breakable lives). `map_attr`, `map_buff` and `brk_buff` point to the player's room in the window, so collision code sees across the boundary without knowing about it. Horizontally, the next room's column 0 is 192 bytes on; `attr_at` follows the seam (`p_seam`).
+- **Window shift.** When the camera enters another room, the window slides one room and the incoming room is decoded in asm (`scroll_unrle`, the game's renderer customisation, locks, `scroll_blit`), under one frame.
+- **Name table ring.** Vertical: 14 metatile rows (224 px), a row built when the camera crosses it (`scroll_row_build`) and copied in the next vblank (`nt_row_upload`). Horizontal: 32 character columns, a column built when the camera crosses it (`scroll_col_build`) and copied in vblank (`nt_col_upload`); the leftmost 8 pixels are masked (`hal_left_mask`, VDP register 0) because the incoming column is drawn there.
+- **Offsets.** `pdx` / `pdy` place the player's room on screen, `scr_dx` / `scr_dy` the room being drawn now. `scr_y ()` turns a room-local position into a screen one; sprites get `scr_dx` through the HAL (`hal_spr_dx`: added to sprite X in `oam_spr` / `oam_meta_spr`, pieces outside 0..255 left out).
+- **Enemies.** 6 slots, 3 per room, by the parity of the room's place in the section. The incoming room takes the bank of the room that left, after its enemies are saved (`PERSISTENT_ENEMIES`). In `enems_move`, each enemy runs in its room's context (`scroll_en_ctx`: its half of the window, `en_dx` / `en_dy`, `cs_dx` / `cs_dy` for its shots). For an enemy in the other room the player is seen from that room along the axis: near the boundary that is the real place (`en_far` 2), so chasers aim right and touching works across it; further away he is "far" (`en_far` 1: coordinate 0 or 255), and nothing touches.
+- **Bullets** (vertical sections): each bullet has a room (`broom`) and goes on into the next room of the section; walls and breakables are tested in its room (`scroll_room_ctx`).
+- **Enemy shots** live in the player's room frame with 16-bit coordinates, so they can be anywhere in the window. A shooter in the other room shoots from its room offset. Shots collide with walls in either room. When the player changes room they move by 192 (vertical) or 256 (horizontal).
+- **Hotspots, interactives, propellers, shines.** Both rooms show their items; the player's room's hotspot is the active one. Propeller columns and their "floaty" attribute effect are set up for every decoded room.
+- **Player between rooms.** No redraw: `scroll_player_room` moves `n_pant` and the coordinate by one room, and `scroll_enter_room` does the rest of `prepare_scr`'s job (hotspot, room lists, interactives, shots, the game's `on_entering_screen`).
+- **tile_got** (broken walls, collected tiles) is kept for every room in RAM (`tg_all`), not in VRAM: rooms are decoded while the display is on.
+- **Text box.** Drawn on the ring around the middle of the screen, from fixed-bank code (`scroll_textbox_frame`, `scroll_textbox_text`); afterwards the rows or columns under it are rebuilt from the window.
 
 ## Code
 
 | File | What |
 |---|---|
-| `engine/scroller_early.h` | Variables; `scr_y`, the window pointers, `scroll_row_build`, `map_set`, `scroll_unrle`, `scroll_blit`. Z80 |
-| `engine/scroller.h` | Window load and shifts, enemy banks, ring, camera, player between rooms, level start. Z80, except `scroll_enter_room` (game hook) |
-| `neslib_sms` HAL | `nt_row_upload` (a block copied to VRAM in vblank, before the scroll registers); `scroll ()` takes a 16-bit y |
-| `sms_runtime/general_sms.asm` | `attr_at` reads through the `map_attr` pointer, rows -1..12 (`-Ca-DMAP_SCROLL_VERTICAL`) |
-| `sms_runtime/printer_sms.asm` | its `map_set` is left out (the scroller has its own) |
-| engine, `#ifdef MAP_SCROLL_VERTICAL` | `mainloop.h` (level start, room changes, camera), `enengine.h` (6 slots, room context, rendering), `map_renderer_complex.h`, `player.h`, `hotspots.h`, `bullets.h`, `cocos.h`, `enem_pursuers.h`, `ram/*.h` (`EN_SLOTS`) |
+| `engine/scroller_early.h` | Variables; `scr_y`, window pointers, row and column builders, `map_set`, `scroll_unrle`, `scroll_blit`. Z80 |
+| `engine/scroller.h` | Window load and shifts, enemy banks, ring, camera, player between rooms, section start. Z80, except `scroll_enter_room` (game hooks) |
+| `engine/enengine.h` | `scroll_en_ctx` (Z80), the 6-slot loop of the C `enems_move` |
+| `neslib_sms` HAL | `nt_row_upload`, `nt_col_upload`, `hal_left_mask`, `hal_spr_dx`; `scroll ()` takes 16-bit values |
+| `sms_runtime/general_sms.asm` | `attr_at` reads through the `map_attr` pointer, across the seam (`-Ca-DMAP_SCROLL`) |
+| `sms_runtime/printer_sms.asm` | its `map_set` is left out (the scroller has its own); `update_list_tile_h` for the column ring |
+| `tools/sections.bas` | `sections.txt` → `assets/sections.h` |
+| engine, `#ifdef MAP_SCROLL` | `mainloop.h`, `player.h`, `hotspots.h`, `cocos.h`, `bullets.h`, `interactives.h`, `propellers.h`, `shines.h`, `textbox.h`, `map_renderer_complex.h`, `enem_*`, `ram/*.h` |
 
-## Cost (Helmet, NTSC, 400 frames scrolling through rooms 23 → 22)
+## Tests (`test/emu`)
 
-- About 60 % of the frame; one frame in 400 ran long (the room decode).
-- `enems_move` is now Z80 (`engine/enems_move_asm.h`, `ENEMS_MOVE_ASM`). On level 8 with 4 live enemies it takes 34 % of a frame; the C takes 56 % (with the slot bug below fixed: the earlier "37 %" was the buggy C, which skipped some enemies).
-- **Fixed:** sccz80 miscompiled `en_bank_room [gpit >= 3]` (FINDINGS §17): slots 1–5 used the wrong room, and some enemies never moved. Pursuers also sometimes spawned with speed 0 (`rand8`, same section).
-- **Fixed:** a black band (one character row) at a fixed place in the map: `prepare_scr` cleared the script text line (`LINE_OF_TEXT`, row 26), which in the scroller is a row of the ring (FINDINGS §19).
-- The scroller itself (camera, ring, rows): ~1.5 % on average.
+- `ab_test.py`: game-frame A/B of two builds (all game RAM, every frame).
+- `nt_check.py`: the visible name table against the map, during random walks.
+- `spr_check.py`: sprites missing or left over, against the objects in RAM.
+- `smsshot --hist F file`: cycles per PC from game frame F (profiling).
+
+## Cost
+
+Helmet (vertical, `ENEMS_MOVE_ASM`): about 60 % of an NTSC frame; the scroller itself ~1.5 %.
+
+Cheril (C `enems_move`): two rooms of enemies run every frame instead of one, so enemy work doubles. Frames that took more than one vblank during 2,100 game frames of random walking per level (PAL / NTSC):
+
+| Level | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| scroll, PAL | 2 | 0 | 85 | 4 | 59 |
+| scroll, NTSC | 5 | 8 | 347 | 4 | 1305 |
+| flick, NTSC | 5 | 6 | 5 | 4 | 0 |
+
+Levels 2 and 4 have many fanties. Done so far: no 16-bit multiplies in the slot loop (`en_t_gpit`), `scroll_en_ctx` in Z80, a faster `oam_meta_spr` path for `hal_spr_dx` (a range test on dx instead of 16-bit sums). The next step would be the Z80 `enems_move` (`ENEMS_MOVE_ASM`) extended to Cheril's enemy set (platformer, fanties, saws, steady shooters, compiled enemies).
 
 ## Not done yet
 
-- Maps more than one room wide (horizontal scrolling) are not supported.
+- Horizontal sections: player bullets don't cross rooms (Cheril doesn't shoot).
+- Tile chac-chacs (`ENABLE_TILE_CHAC_CHAC`) are not supported in a scroll build (`#error`).
 - Level design: the rooms were designed as separate screens; some enemy placements may need a look now that two rooms are visible at once.

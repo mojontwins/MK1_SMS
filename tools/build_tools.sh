@@ -17,4 +17,5 @@ $FBC -w all $FBCOPT wyz2vgm.bas || exit 1
 $FBC -w all $FBCOPT ftxt2dmf.bas || exit 1
 $FBC $FBCOPT rle44mapchrrom.bas cmdlineparser.bas mtparser.bas || exit 1
 $FBC -w all $FBCOPT rawmapchrrom.bas cmdlineparser.bas mtparser.bas || exit 1
-echo "OK: vgm2psg ftxt2vgm ftsfx2vgm cstr2bin agnes_lib smsgfx cpcmap2sms rle44mapMK1 eneexp3 wyz2vgm rle44mapchrrom rawmapchrrom ftxt2dmf"
+$FBC -w all $FBCOPT sections.bas cmdlineparser.bas -x sections || exit 1
+echo "OK: vgm2psg ftxt2vgm ftsfx2vgm cstr2bin agnes_lib smsgfx cpcmap2sms rle44mapMK1 eneexp3 wyz2vgm rle44mapchrrom rawmapchrrom ftxt2dmf sections"

@@ -49,8 +49,8 @@ unsigned char hotspot_frame (unsigned char t) {
 void hotspots_paint (void) {
 	// The player's room
 	if (hrt) {
-		#ifdef MAP_SCROLL_VERTICAL
-			scr_dy = pdy;
+		#ifdef MAP_SCROLL
+			scr_dx = pdx; scr_dy = pdy;
 		#endif
 		rdy = scr_y (hry);
 		if (scr_vis) oam_index = oam_meta_spr (
@@ -60,13 +60,13 @@ void hotspots_paint (void) {
 		);
 	}
 
-	#ifdef MAP_SCROLL_VERTICAL
+	#ifdef MAP_SCROLL
 		// SMS scroller: the other room on screen shows its hotspot too. It is
 		// only drawn: the player takes hotspots in his own room (hrt), and when
 		// he changes room scroll_enter_room makes that room the active one.
-		rdb = (n_pant == cam_room) ? cam_room + 1 : cam_room;
-		if (rdb < c_map_size && ht [rdb] && hact [rdb]) {
-			scr_dy = room_dy (rdb);
+		rdb = (n_pant == cam_room) ? cam_room2 : cam_room;
+		if (rdb != 0xff && ht [rdb] && hact [rdb]) {
+			scroll_scr_room (rdb);
 			rdy = scr_y (hyx [rdb] & 0xf0);
 			if (scr_vis) oam_index = oam_meta_spr (
 				hyx [rdb] << 4, rdy,

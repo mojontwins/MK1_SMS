@@ -50,14 +50,14 @@ void hud_show (unsigned char icon, unsigned char val);
 //   - puts the map back under the box (whole metatile rows) and returns:
 //     the game goes on, and the sprites come back on the next frame.
 // In the scroller the box rows are rows of the name-table ring; they may be
-// up to 7 px off the centre of the screen (cam_y is not a multiple of 8),
+// up to 7 px off the centre of the screen (cam is not a multiple of 8),
 // which does not show while the game is stopped.
 
 #define TBX_ROW			10		// first screen character row of the box (rows 10-12)
 
 const unsigned char *ingame_msg;
 unsigned char tb_len, tb_col, tb_w, tb_i, tb_j;
-#ifdef MAP_SCROLL_VERTICAL
+#ifdef MAP_SCROLL
 	unsigned int tb_cy;		// map character row of the box top
 #endif
 
@@ -85,11 +85,11 @@ void textbox_do (void) {
 	tb_frame ();
 
 	// The box: one character row a frame (the update list takes 32)
-	#ifdef MAP_SCROLL_VERTICAL
-		tb_cy = (cam_y >> 3) + TBX_ROW;
+	#ifdef MAP_SCROLL
+		tb_cy = (cam >> 3) + TBX_ROW;
 	#endif
 	for (tb_j = 0; tb_j < 3; ++ tb_j) {
-		#ifdef MAP_SCROLL_VERTICAL
+		#ifdef MAP_SCROLL
 			gp_addr = 0x3800 + (((tb_cy + tb_j) % 28) << 6) + (tb_col << 1);
 		#else
 			gp_addr = 0x3800 + ((TBX_ROW + TOP_ADJUST + tb_j) << 6) + (tb_col << 1);
@@ -107,7 +107,7 @@ void textbox_do (void) {
 	while (!(pad_poll (0) & (PAD_A | PAD_B))) tb_frame ();
 
 	// The map under the box: the metatile rows it covers, whole
-	#ifdef MAP_SCROLL_VERTICAL
+	#ifdef MAP_SCROLL
 		// rows tb_cy .. tb_cy + 2 are in metatile rows tb_cy / 2 .. (tb_cy + 2) / 2
 		for (tb_j = 0; tb_j < 2; ++ tb_j) {
 			sr_row = (tb_cy >> 1) + tb_j;

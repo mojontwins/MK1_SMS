@@ -101,7 +101,7 @@ void game_init (void) BANKED {
 
 	#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET)
 		// Clear tile_got persistence
-		#ifdef MAP_SCROLL_VERTICAL
+		#ifdef MAP_SCROLL
 			memfill (tg_all, 0, MAP_SIZE * 24);
 		#else
 		vram_adr (MAP_CLEAR_LIST_ADDRESS);
@@ -120,14 +120,18 @@ void game_init (void) BANKED {
 }
 
 void prepare_scr (void) BANKED {
-	#ifdef MAP_SCROLL_VERTICAL
-		// Scroller: only the level start draws; a room change just updates state
-		if (on_pant != 99) { scroll_enter_room (); return; }
+	#ifdef MAP_SCROLL
+		// Scroller: a room of the same section just updates state. The level
+		// start, or a room in another section (a screen flip), draws below.
+		if (on_pant != 99) {
+			if (ROOM_IN_SECTION (n_pant)) { scroll_enter_room (); return; }
+			scroll_enems_save ();	// the window's enemies, before they go
+		}
 	#endif
 	if (!ft) {
 		fade_out (); 
 		ppu_off ();
-		#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET) && !defined (MAP_SCROLL_VERTICAL)
+		#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET) && !defined (MAP_SCROLL)
 			// Update tile_got persistence
 			rda = on_pant << 3;
 			vram_write (tile_got, MAP_CLEAR_LIST_ADDRESS + (rda << 1) + rda, 24);
@@ -144,7 +148,7 @@ void prepare_scr (void) BANKED {
 		prp_idx = 0;
 	#endif
 
-	#ifndef MAP_SCROLL_VERTICAL
+	#ifndef MAP_SCROLL
 	#ifdef PERSISTENT_ENEMIES
 		// Preserve enems
 		enems_persistent_update ();
@@ -173,14 +177,15 @@ void prepare_scr (void) BANKED {
 		max_chac_chacs = 0;
 	#endif
 
-	#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET) && !defined (MAP_SCROLL_VERTICAL)
+	#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET) && !defined (MAP_SCROLL)
 		// Read tile_got persistence
 		rda = n_pant << 3;
 		vram_read (tile_got, MAP_CLEAR_LIST_ADDRESS + (rda << 1) + rda, 24);
 	#endif
 
-	#ifdef MAP_SCROLL_VERTICAL
-		scroll_level_start ();		// camera, window (rooms + enemies), name table
+	#ifdef MAP_SCROLL
+		scroll_section_start ();	// section, camera, window (rooms + enemies), name table
+		scroll_room_lists ();		// propellers, shines of the player's room
 	#else
 		draw_scr ();
 	#endif
@@ -192,7 +197,7 @@ void prepare_scr (void) BANKED {
 
 	// SMS scroller: the name table is a ring of map rows, there is no fixed
 	// text line to clear (this cleared row 26 of the ring: a black band).
-	#if defined (LINE_OF_TEXT) && !defined (MAP_SCROLL_VERTICAL)
+	#if defined (LINE_OF_TEXT) && !defined (MAP_SCROLL)
 		_x = LINE_OF_TEXT_X; _y = LINE_OF_TEXT;
 		pr_str ("                              ");
 	#endif
@@ -240,7 +245,7 @@ void prepare_scr (void) BANKED {
 
 	#include "my/on_entering_screen.h"
 
-	#ifndef MAP_SCROLL_VERTICAL
+	#ifndef MAP_SCROLL
 	gpit = 3; while (gpit --) en_spr_id [gpit] = EN_S (gpit);
 	#endif
 
@@ -337,7 +342,7 @@ void game_loop (void) {
 		if (!pkill) 
 		#endif
 		{
-		#ifdef MAP_SCROLL_VERTICAL
+		#ifdef MAP_SCROLL
 			scroll_player_room ();
 		#else
 		flick_override = 0;
@@ -356,7 +361,7 @@ void game_loop (void) {
 			on_pant = n_pant;
 		}
 
-		#ifdef MAP_SCROLL_VERTICAL
+		#ifdef MAP_SCROLL
 			// SMS: on a frame the NTSC speed fix skips, the last frame's
 			// sprites stay on screen, so the camera must not move either.
 			if (!frame_skipped) scroll_camera ();

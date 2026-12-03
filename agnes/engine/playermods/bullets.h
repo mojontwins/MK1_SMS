@@ -22,7 +22,7 @@ void fire_bullet (void) {
 		pfirereload = PLAYER_FIRE_RELOAD;
 	#endif
 
-	#ifdef MAP_SCROLL_VERTICAL
+	#ifdef MAP_SCROLL
 		broom [bi] = n_pant;
 	#endif
 	
@@ -104,19 +104,20 @@ void bullets_move (void) {
 			bx [bi] += bmx [bi];
 			by [bi] += bmy [bi];
 
-			#ifdef MAP_SCROLL_VERTICAL
+			#ifdef MAP_SCROLL
 				// SMS scroller: by is local to the bullet's room, broom. Crossing
 				// the top or bottom of the room it goes on in the next one; it
 				// is gone only when it leaves the two rooms on screen. Rooms
 				// other than the player's are worked on with scroll_room_ctx ().
-				if (by [bi] < 16) { -- broom [bi]; by [bi] += 192; }
-				else if (by [bi] >= 208) { ++ broom [bi]; by [bi] -= 192; }
+				// (vertical sections; horizontal ones: not yet)
+				if (by [bi] < 16) { broom [bi] -= sec_step; by [bi] += 192; }
+				else if (by [bi] >= 208) { broom [bi] += sec_step; by [bi] -= 192; }
 				if (!ROOM_IN_WINDOW (broom [bi])) {
 					bst [bi] = 0; b_slots [b_slots_i] = bi; ++ b_slots_i; continue;
 				}
 				if (broom [bi] != n_pant) {
 					ctx_room = broom [bi]; scroll_room_ctx ();
-				} else scr_dy = pdy;
+				} else { scr_dx = pdx; scr_dy = pdy; }
 			#endif
 
 			#ifdef PLAYER_BULLET_FLICKERS
@@ -149,14 +150,14 @@ void bullets_move (void) {
 			if (
 				bx [bi] < PLAYER_BULLET_SPEED ||
 				bx [bi] > 255 - PLAYER_BULLET_SPEED ||
-				#ifndef MAP_SCROLL_VERTICAL
+				#ifndef MAP_SCROLL
 					by [bi] < PLAYER_BULLET_SPEED ||
 					by [bi] > 207 - PLAYER_BULLET_SPEED ||
 				#endif
 				(rdm & 8)
 			) bullets_destroy (); 
 
-			#ifdef MAP_SCROLL_VERTICAL
+			#ifdef MAP_SCROLL
 				if (ctx_on) scroll_room_back ();
 			#endif
 		}

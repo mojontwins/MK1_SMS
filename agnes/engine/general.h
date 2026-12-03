@@ -75,4 +75,7 @@ void update_cycle (void) {
 	ppu_waitnmi ();
 	clear_update_list ();
 	oam_index = 4;
+	#ifdef MAP_SCROLL
+		hal_spr_dx = 0;		// world objects set it (scr_y); the HUD is drawn first
+	#endif
 }

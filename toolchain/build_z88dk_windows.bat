@@ -39,9 +39,14 @@ if not exist "%PATCH%" ( echo patch not found: %PATCH% & popd & exit /b 1 )
 git apply --ignore-whitespace --check "%PATCH%" 2>nul && git apply --ignore-whitespace "%PATCH%"
 git apply --ignore-whitespace --reverse --check "%PATCH%" 2>nul || ( echo patch 0003 did not apply & popd & exit /b 1 )
 
+rem src\config.h is written by z88dk's Makefile; sccz80 only needs the version
+if not exist src\config.h (
+  > src\config.h echo #define Z88DK_VERSION "%REV%-mk1sms"
+)
+
 pushd src\sccz80
 gcc -O2 -std=gnu99 -I..\common -I..\..\ext\uthash\src -o z88dk-sccz80.exe ^
-    callfunc.c cdbfile.c codegen.c const.c data.c declinit.c error.c expr.c goto.c io.c ^
+    callfunc.c cdbfile.c codegen.c const.c cpp_invoke.c data.c declinit.c error.c expr.c goto.c io.c ^
     lex.c main.c misc.c plunge.c preproc.c primary.c stmt.c sym.c while.c declparse.c ^
     ..\common\option.c -lm || ( popd & popd & exit /b 1 )
 if exist "%Z88DK%\bin\z88dk-sccz80.exe" if not exist "%Z88DK%\bin\z88dk-sccz80.orig.exe" ^

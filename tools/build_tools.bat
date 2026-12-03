@@ -10,7 +10,9 @@ if "%FBC%"=="" set FBC=fbc
 "%FBC%" -w all ftsfx2vgm.bas || exit /b 1
 "%FBC%" -w all cstr2bin.bas || exit /b 1
 "%FBC%" -w all agnes_lib.bas || exit /b 1
-"%FBC%" -w all smsgfx.bas pnginterface.bas -x smsgfx.exe || exit /b 1
+if not exist libpng.dll.a ( echo smsgfx needs libpng.dll.a, libpng3.dll and zlib1.dll from MK1_NES\src\utils in this folder & exit /b 1 )
+rem -p . : look for libpng.dll.a here
+"%FBC%" -w all -p . smsgfx.bas pnginterface.bas -x smsgfx.exe || exit /b 1
 "%FBC%" -w all cpcmap2sms.bas || exit /b 1
 "%FBC%" rle44mapMK1.bas || exit /b 1
 "%FBC%" eneexp3.bas || exit /b 1

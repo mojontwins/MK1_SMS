@@ -28,17 +28,22 @@
 //   preprocessor reads #asm blocks too).
 
 #if defined (ENEMS_MOVE_ASM) && ( \
-	!defined (PLAYER_TOP_DOWN) || !defined (ENEMS_MAY_DIE) || \
-	defined (ENABLE_RESONATORS) || defined (ENABLE_SIMPLE_WARPERS) || \
+	!defined (ENEMS_MAY_DIE) || \
+	defined (ENABLE_SIMPLE_WARPERS) || \
 	defined (ENEMS_INVINCIBILITY) || defined (ENEMS_CAN_RESPAWN) || \
 	defined (PLAYER_PUNCHES) || defined (PLAYER_KICKS) || \
 	defined (ENABLE_SHOOTIES) || defined (ENABLE_PUNCHIES) || \
-	defined (ENABLE_STEADY_SHOOTERS) || defined (ENABLE_HOMING_FANTY) || \
-	defined (ENABLE_TIMED_FANTY) || defined (ENABLE_SAW) || \
+	defined (ENABLE_HOMING_FANTY) || \
+	defined (ENABLE_TIMED_FANTY) || \
 	defined (ENABLE_PEZONS) || defined (ENABLE_CHAC_CHAC) || \
 	defined (ENABLE_MONOCOCOS) || defined (ENABLE_CATACROCKS) || \
-	defined (ENABLE_BOIOIONG) || defined (ENABLE_COMPILED_ENEMS) || \
-	!defined (WALLS_STOP_ENEMIES) || defined (PLAYER_SAFE_LANDING) || \
+	defined (ENABLE_BOIOIONG) || defined (SPR_STREAM_ENEMS) || \
+	defined (PLAYER_SAFE_LANDING) || \
+	(!defined (PLAYER_TOP_DOWN) && ( \
+		!defined (PLAYER_HAS_JUMP) || defined (PLAYER_AUTO_JUMP) || \
+		defined (PLAYER_SPINS) || defined (PLAYER_STEPS_STRICT) || \
+		defined (PLAYER_STEPS_MIN_KILLABLE))) || \
+	(defined (PLAYER_STEPS_ON_ENEMS) && ENEMS_COLLISION_VSTRETCH_FG < 0) || \
 	(defined (ENABLE_FANTY) && (!defined (FANTY_COLLIDES) || !defined (FANTY_WITH_FACING) || defined (FANTY_FAST_ANIM))) \
 	)
 	#error "ENEMS_MOVE_ASM: this configuration uses enemy features the asm enems_move does not have yet. Remove ENEMS_MOVE_ASM from config.h (the C version is used), or extend engine/enems_move_asm.h."
@@ -100,8 +105,100 @@
 	#endasm
 #endif
 
+#if defined (PLAYER_TOP_DOWN)
+	#asm
+			defc EM_TOP_DOWN = 1
+	#endasm
+#else
+	#asm
+			defc EM_TOP_DOWN = 0
+	#endasm
+#endif
+#if defined (WALLS_STOP_ENEMIES)
+	#asm
+			defc EM_WALLS = 1
+	#endasm
+#else
+	#asm
+			defc EM_WALLS = 0
+	#endasm
+#endif
+#if defined (ENABLE_RESONATORS)
+	#asm
+			defc EM_RESONATORS = 1
+	#endasm
+#else
+	#asm
+			defc EM_RESONATORS = 0
+	#endasm
+#endif
+#if !defined (PLAYER_TOP_DOWN) && defined (PLAYER_STEPS_ON_ENEMS)
+	#asm
+			defc EM_STEPS = 1
+	#endasm
+#else
+	#asm
+			defc EM_STEPS = 0
+	#endasm
+#endif
+#if defined (ENABLE_STEADY_SHOOTERS)
+	#asm
+			defc EM_STEADY = 1
+	#endasm
+#else
+	#asm
+			defc EM_STEADY = 0
+	#endasm
+#endif
+#if defined (ENABLE_STEADY_SHOOTERS) && defined (STEADY_SHOOTERS_HARMLESS)
+	#asm
+			defc EM_STEADY_HARMLESS = 1
+	#endasm
+#else
+	#asm
+			defc EM_STEADY_HARMLESS = 0
+	#endasm
+#endif
+#if defined (STEADY_SHOOTER_KILLABLE)
+	#asm
+			defc EM_STEADY_KILLABLE = 1
+	#endasm
+#else
+	#asm
+			defc EM_STEADY_KILLABLE = 0
+	#endasm
+#endif
+#if defined (ENABLE_SAW)
+	#asm
+			defc EM_SAW = 1
+	#endasm
+#else
+	#asm
+			defc EM_SAW = 0
+	#endasm
+#endif
+#if defined (ENABLE_COMPILED_ENEMS)
+	#asm
+			defc EM_COMPILED = 1
+	#endasm
+#else
+	#asm
+			defc EM_COMPILED = 0
+	#endasm
+#endif
+
 void enems_move (void) {
 	#asm
+		IF !EM_TOP_DOWN
+				; pgotten = pgtmx = pgtmy = 0;
+				xor	a
+				ld	(_pgotten), a
+				ld	h, a
+				ld	l, a
+				ld	(_pgtmx), hl
+				ld	(_pgtmy), hl
+		ENDIF
+
 			; touched = 0;
 			xor	a
 			ld	(_touched), a
@@ -293,16 +390,51 @@ void enems_move (void) {
 			and	1
 			ld	(_en_fr), a
 
+		IF EM_RESONATORS
+				; if (res_on && _en_t != 4 && _en_t != 5 && _en_t != 8) {
+				;	(4: not top-down only; 5: steady shooters only; 8: saws only)
+				;	en_spr = en_spr_id [gpit];
+				; } else {
+				ld	a, (_res_on)
+				or	a
+				jr	z, em_rs1
+				ld	a, (__en_t)
+			IF !EM_TOP_DOWN
+					cp	4
+					jr	z, em_rs1
+			ENDIF
+			IF EM_STEADY
+					cp	5
+					jr	z, em_rs1
+			ENDIF
+			IF EM_SAW
+					cp	8
+					jr	z, em_rs1
+			ENDIF
+				ld	hl, _en_spr_id
+				call	em_idx
+				ld	a, (hl)
+				ld	(_en_spr), a
+				jp	em_stored
+			.em_rs1
+		ENDIF
+
 			; switch (_en_t & 63) {
 			;	case 1: case 2: case 3: case 4: enem_linear.h
+			;	case 5: enem_steady_shooter.h
 			;	case 6: enem_fanty.h
 			;	case 7: enem_pursuers.h
+			;	case 8: enem_saw.h
+			;	case 20: enem_compiled.h
 			; }
 			ld	a, (__en_t)
 			and	63
 			jr	z, em_switched
 			cp	5
 			jp	c, em_linear
+		IF EM_STEADY
+				jp	z, em_steady
+		ENDIF
 		IF EM_FANTY
 				cp	6
 				jp	z, em_fanty
@@ -310,6 +442,14 @@ void enems_move (void) {
 		IF EM_PURSUERS
 				cp	7
 				jp	z, em_pursuer
+		ENDIF
+		IF EM_SAW
+				cp	8
+				jp	z, em_saw
+		ENDIF
+		IF EM_COMPILED
+				cp	20
+				jp	z, em_compiled
 		ENDIF
 
 		.em_switched
@@ -319,15 +459,91 @@ void enems_move (void) {
 			call	em_idx
 			ld	a, (_en_spr)
 			ld	(hl), a
+			; }
+
+		.em_stored
 
 			; If player is dead no interaction is possible
 			; if (!pkill) {
 			ld	a, (_pkill)
 			or	a
-			jr	nz, em_bullets
+			jp	nz, em_bullets
+
+		IF !EM_TOP_DOWN
+				; Moving platforms
+				; if (_en_t == 4 && pregotten && !pgotten && !pj) {
+				ld	a, (__en_t)
+				cp	4
+				jp	nz, em_pl_end
+				ld	a, (_pregotten)
+				or	a
+				jp	z, em_pl_end
+				ld	a, (_pgotten)
+				or	a
+				jp	nz, em_pl_end
+				ld	a, (_pj)
+				or	a
+				jp	nz, em_pl_end
+
+				;	Horizontal moving platforms
+				;	if (_en_mx) {
+				;		if (pry + 16 >= _en_y && pry + 12 <= _en_y) {
+				;			pgotten = 1;
+				;			pgtmx = _en_mx << (6 - en_status [gpit]);
+				;			py = (_en_y - 16) << 6; pry = py >> 6;
+				;		}
+				;	}
+				ld	a, (__en_mx)
+				or	a
+				jr	z, em_pl_v
+				ld	b, 16
+				call	em_pl_ge			; pry + 16 >= _en_y ?
+				jr	nc, em_pl_v
+				call	em_pl_le12			; pry + 12 <= _en_y ?
+				jr	nc, em_pl_v
+				ld	a, (__en_mx)
+				call	em_pl_vel
+				ld	(_pgtmx), hl
+				call	em_pl_snap
+
+			.em_pl_v
+				;	Vertical moving platforms
+				;	if (
+				;		(_en_my < 0 && pry + 17 >= _en_y && pry + 12 <= _en_y) ||
+				;		(_en_my > 0 && pry + 16 + _en_my >= _en_y && pry + 12 <= _en_y)
+				;	) {
+				;		pgotten = 1;
+				;		pgtmy = _en_my << (6 - en_status [gpit]);
+				;		py = (_en_y - 16) << 6; pry = py >> 6;
+				;		pvy = 0;
+				;	}
+				; }
+				ld	a, (__en_my)
+				or	a
+				jr	z, em_pl_end
+				jp	p, em_pl_v1
+				ld	b, 17
+				jr	em_pl_v2
+			.em_pl_v1
+				add	a, 16
+				ld	b, a				; 16 + _en_my (positive, fits)
+			.em_pl_v2
+				call	em_pl_ge
+				jr	nc, em_pl_end
+				call	em_pl_le12
+				jr	nc, em_pl_end
+				ld	a, (__en_my)
+				call	em_pl_vel
+				ld	(_pgtmy), hl
+				call	em_pl_snap
+				ld	hl, 0
+				ld	(_pvy), hl
+			.em_pl_end
+		ENDIF
 
 			; Is enemy collidable? If not, exit
-			; if (en_is_alive == 0 || en_cttouched [gpit] || (_en_t == 7 && _en_state != 2)) goto skipdo;
+			; if (en_is_alive == 0 || en_cttouched [gpit] || _en_t == 4 (not top-down) ||
+			;	(_en_t == 7 && _en_state != 2) || (_en_t == 8 && _en_state != 2)) goto skipdo;
 			ld	a, (_en_is_alive)
 			or	a
 			jp	z, em_render
@@ -336,6 +552,11 @@ void enems_move (void) {
 			ld	a, (hl)
 			or	a
 			jp	nz, em_render
+		IF !EM_TOP_DOWN
+				ld	a, (__en_t)
+				cp	4
+				jp	z, em_render
+		ENDIF
 		IF EM_PURSUERS
 				ld	a, (__en_t)
 				cp	7
@@ -345,11 +566,137 @@ void enems_move (void) {
 				jp	nz, em_render
 			.em_k1
 		ENDIF
+		IF EM_SAW
+				ld	a, (__en_t)
+				cp	8
+				jr	nz, em_k1s
+				ld	a, (__en_state)
+				cp	2
+				jp	nz, em_render
+			.em_k1s
+		ENDIF
+
+		IF EM_STEPS
+				; Step over enemy?
+				; if (
+				;	pregotten && pry < _en_y &&
+				;	pry + 15 + ENEMS_COLLISION_VSTRETCH_FG >= _en_y &&
+				;	pgotten == 0 && ppossee == 0
+				;	&& pvy > 0 (resonators)
+				;	&& _en_t != 5 (unless STEADY_SHOOTER_KILLABLE) && _en_t != 8 (saws)
+				; ) {
+				ld	a, (_pregotten)
+				or	a
+				jp	z, em_st_no
+				ld	a, (__en_y)
+				ld	b, a
+				ld	a, (_pry)
+				cp	b
+				jp	nc, em_st_no			; pry >= _en_y
+				ld	b, 15 + ENEMS_COLLISION_VSTRETCH_FG
+				call	em_pl_ge
+				jp	nc, em_st_no
+				ld	a, (_pgotten)
+				or	a
+				jp	nz, em_st_no
+				ld	a, (_ppossee)
+				or	a
+				jp	nz, em_st_no
+			IF EM_RESONATORS
+					ld	hl, (_pvy)		; pvy > 0
+					bit	7, h
+					jp	nz, em_st_no
+					ld	a, h
+					or	l
+					jp	z, em_st_no
+			ENDIF
+			IF !EM_STEADY_KILLABLE
+					ld	a, (__en_t)
+					cp	5
+					jp	z, em_st_no
+			ENDIF
+			IF EM_SAW
+					ld	a, (__en_t)
+					cp	8
+					jp	z, em_st_no
+			ENDIF
+
+				;	if (res_on || res_disable) (resonators)
+				;	enems_hit ();
+			IF EM_RESONATORS
+					ld	a, (_res_on)
+					ld	b, a
+					ld	a, (_res_disable)
+					or	b
+					jr	z, em_st1
+			ENDIF
+				call	_enems_hit
+			.em_st1
+
+				;	if (pad0 & PAD_A) {
+				;		jump_start ();
+				;	} else {
+				;		pvy = -PLAYER_VY_JUMP_INITIAL << 1;
+				;	}
+				ld	a, (_pad0)
+				and	PAD_A
+				jr	z, em_st2
+				call	_jump_start
+				jr	em_st3
+			.em_st2
+				ld	hl, -PLAYER_VY_JUMP_INITIAL * 2
+				ld	(_pvy), hl
+			.em_st3
+
+				;	sfx_play (SFX_STEPON, 1);
+				ld	hl, SFX_STEPON
+				push	hl
+				ld	hl, 1
+				push	hl
+				call	_sfx_play
+
+				;	if (pry > _en_y - ENEMS_UPPER_COLLISION_BOUND) {
+				;		pry = _en_y - ENEMS_UPPER_COLLISION_BOUND; py = pry << FIXBITS;
+				;	}
+				;	(ints: _en_y - BOUND can be negative, then pry is always above)
+				ld	a, (__en_y)
+				sub	ENEMS_UPPER_COLLISION_BOUND
+				jr	c, em_st4			; negative: pry > it
+				ld	b, a
+				ld	a, (_pry)
+				cp	b
+				jr	z, em_st5
+				jr	c, em_st5
+			.em_st4
+				ld	a, (__en_y)
+				sub	ENEMS_UPPER_COLLISION_BOUND
+				ld	(_pry), a
+				ld	l, a
+				ld	h, 0
+				ld	b, FIXBITS
+			.em_st6
+				add	hl, hl
+				djnz	em_st6
+				ld	(_py), hl
+			.em_st5
+
+				;	touched = 1;
+				; } else
+				ld	a, 1
+				ld	(_touched), a
+				jp	em_k2
+			.em_st_no
+		ENDIF
 
 			; Collide with player
-			; if (touched == 0 && en_far != 1 && collide ()) {
+			; if (_en_t != 5 (harmless steady shooters) && touched == 0 && en_far != 1 && collide ()) {
 			;	enems_player_collision ();
 			; }
+		IF EM_STEADY_HARMLESS
+				ld	a, (__en_t)
+				cp	5
+				jr	z, em_k2
+		ENDIF
 			ld	a, (_touched)
 			or	a
 			jr	nz, em_k2
@@ -366,10 +713,20 @@ void enems_move (void) {
 		.em_k2
 
 			; Is enemy killable? If not, exit
-			; if (touched) goto skipdo;
+			; if (touched || _en_t == 5 (unless STEADY_SHOOTER_KILLABLE) || _en_t == 8 (saws)) goto skipdo;
 			ld	a, (_touched)
 			or	a
 			jp	nz, em_render
+		IF !EM_STEADY_KILLABLE
+				ld	a, (__en_t)
+				cp	5
+				jp	z, em_render
+		ENDIF
+		IF EM_SAW
+				ld	a, (__en_t)
+				cp	8
+				jp	z, em_render
+		ENDIF
 			; }
 
 		.em_bullets
@@ -552,119 +909,157 @@ void enems_move (void) {
 			ld	a, (__en_x)
 			add	a, b
 			ld	(__en_x), a
+		IF !EM_WALLS
+				; Vertical
+				; _en_y += _en_my;
+				ld	a, (__en_my)
+				ld	b, a
+				ld	a, (__en_y)
+				add	a, b
+				ld	(__en_y), a
 
-			; cy1 = _en_y >> 4;
-			; cy2 = (_en_y + 15) >> 4;
-			ld	a, (__en_y)
-			ld	b, 0
-			call	em_sh4
-			ld	(_cy1), a
-			ld	a, (__en_y)
-			ld	b, 15
-			call	em_sh4
-			ld	(_cy2), a
+				; Change direction ?
+				; if (_en_x == _en_x1 || _en_x == _en_x2) _en_mx = -_en_mx;
+				ld	a, (__en_x)
+				ld	hl, __en_x1
+				cp	(hl)
+				jr	z, em_ln1
+				ld	hl, __en_x2
+				cp	(hl)
+				jr	nz, em_ln2
+			.em_ln1
+				ld	a, (__en_mx)
+				neg
+				ld	(__en_mx), a
+			.em_ln2
+				; if (_en_y == _en_y1 || _en_y == _en_y2) _en_my = -_en_my;
+				ld	a, (__en_y)
+				ld	hl, __en_y1
+				cp	(hl)
+				jr	z, em_ln3
+				ld	hl, __en_y2
+				cp	(hl)
+				jr	nz, em_l_face
+			.em_ln3
+				ld	a, (__en_my)
+				neg
+				ld	(__en_my), a
+		ELSE
+				; WALLS_STOP_ENEMIES
 
-			; if (_en_mx < 0) {
-			;	cx1 = cx2 = _en_x >> 4;
-			; } else {
-			;	cx1 = cx2 = (_en_x + 15) >> 4;
-			; }
-			ld	a, (__en_mx)
-			ld	b, 0
-			or	a
-			jp	m, em_l2
-			ld	b, 15
-		.em_l2
-			ld	a, (__en_x)
-			call	em_sh4
-			ld	(_cx1), a
-			ld	(_cx2), a
+				; cy1 = _en_y >> 4;
+				; cy2 = (_en_y + 15) >> 4;
+				ld	a, (__en_y)
+				ld	b, 0
+				call	em_sh4
+				ld	(_cy1), a
+				ld	a, (__en_y)
+				ld	b, 15
+				call	em_sh4
+				ld	(_cy2), a
 
-			; cm_two_points ();
-			; en_collx = at1 | at2;
-			call	_cm_two_points
-			ld	a, (_at1)
-			ld	b, a
-			ld	a, (_at2)
-			or	b
-			ld	(_en_collx), a
+				; if (_en_mx < 0) {
+				;	cx1 = cx2 = _en_x >> 4;
+				; } else {
+				;	cx1 = cx2 = (_en_x + 15) >> 4;
+				; }
+				ld	a, (__en_mx)
+				ld	b, 0
+				or	a
+				jp	m, em_l2
+				ld	b, 15
+			.em_l2
+				ld	a, (__en_x)
+				call	em_sh4
+				ld	(_cx1), a
+				ld	(_cx2), a
 
-			; Vertical
-			; _en_y += _en_my;
-			ld	a, (__en_my)
-			ld	b, a
-			ld	a, (__en_y)
-			add	a, b
-			ld	(__en_y), a
+				; cm_two_points ();
+				; en_collx = at1 | at2;
+				call	_cm_two_points
+				ld	a, (_at1)
+				ld	b, a
+				ld	a, (_at2)
+				or	b
+				ld	(_en_collx), a
 
-			; cx1 = _en_x >> 4;
-			; cx2 = (_en_x + 15) >> 4;
-			ld	a, (__en_x)
-			ld	b, 0
-			call	em_sh4
-			ld	(_cx1), a
-			ld	a, (__en_x)
-			ld	b, 15
-			call	em_sh4
-			ld	(_cx2), a
+				; Vertical
+				; _en_y += _en_my;
+				ld	a, (__en_my)
+				ld	b, a
+				ld	a, (__en_y)
+				add	a, b
+				ld	(__en_y), a
 
-			; if (_en_my < 0) {
-			;	cy1 = cy2 = _en_y >> 4;
-			; } else {
-			;	cy1 = cy2 = (_en_y + 15) >> 4;
-			; }
-			ld	a, (__en_my)
-			ld	b, 0
-			or	a
-			jp	m, em_l3
-			ld	b, 15
-		.em_l3
-			ld	a, (__en_y)
-			call	em_sh4
-			ld	(_cy1), a
-			ld	(_cy2), a
+				; cx1 = _en_x >> 4;
+				; cx2 = (_en_x + 15) >> 4;
+				ld	a, (__en_x)
+				ld	b, 0
+				call	em_sh4
+				ld	(_cx1), a
+				ld	a, (__en_x)
+				ld	b, 15
+				call	em_sh4
+				ld	(_cx2), a
 
-			; cm_two_points ();
-			; en_colly = at1 | at2;
-			call	_cm_two_points
-			ld	a, (_at1)
-			ld	b, a
-			ld	a, (_at2)
-			or	b
-			ld	(_en_colly), a
+				; if (_en_my < 0) {
+				;	cy1 = cy2 = _en_y >> 4;
+				; } else {
+				;	cy1 = cy2 = (_en_y + 15) >> 4;
+				; }
+				ld	a, (__en_my)
+				ld	b, 0
+				or	a
+				jp	m, em_l3
+				ld	b, 15
+			.em_l3
+				ld	a, (__en_y)
+				call	em_sh4
+				ld	(_cy1), a
+				ld	(_cy2), a
 
-			; Change direction ?
-			; if (_en_x == _en_x1 || _en_x == _en_x2 || en_collx) _en_mx = -_en_mx;
-			ld	a, (__en_x)
-			ld	hl, __en_x1
-			cp	(hl)
-			jr	z, em_l4
-			ld	hl, __en_x2
-			cp	(hl)
-			jr	z, em_l4
-			ld	a, (_en_collx)
-			or	a
-			jr	z, em_l5
-		.em_l4
-			ld	a, (__en_mx)
-			neg
-			ld	(__en_mx), a
-		.em_l5
-			; if (_en_y == _en_y1 || _en_y == _en_y2 || en_colly) _en_my = -_en_my;
-			ld	a, (__en_y)
-			ld	hl, __en_y1
-			cp	(hl)
-			jr	z, em_l6
-			ld	hl, __en_y2
-			cp	(hl)
-			jr	z, em_l6
-			ld	a, (_en_colly)
-			or	a
-			jr	z, em_l_face
-		.em_l6
-			ld	a, (__en_my)
-			neg
-			ld	(__en_my), a
+				; cm_two_points ();
+				; en_colly = at1 | at2;
+				call	_cm_two_points
+				ld	a, (_at1)
+				ld	b, a
+				ld	a, (_at2)
+				or	b
+				ld	(_en_colly), a
+
+				; Change direction ?
+				; if (_en_x == _en_x1 || _en_x == _en_x2 || en_collx) _en_mx = -_en_mx;
+				ld	a, (__en_x)
+				ld	hl, __en_x1
+				cp	(hl)
+				jr	z, em_l4
+				ld	hl, __en_x2
+				cp	(hl)
+				jr	z, em_l4
+				ld	a, (_en_collx)
+				or	a
+				jr	z, em_l5
+			.em_l4
+				ld	a, (__en_mx)
+				neg
+				ld	(__en_mx), a
+			.em_l5
+				; if (_en_y == _en_y1 || _en_y == _en_y2 || en_colly) _en_my = -_en_my;
+				ld	a, (__en_y)
+				ld	hl, __en_y1
+				cp	(hl)
+				jr	z, em_l6
+				ld	hl, __en_y2
+				cp	(hl)
+				jr	z, em_l6
+				ld	a, (_en_colly)
+				or	a
+				jr	z, em_l_face
+			.em_l6
+				ld	a, (__en_my)
+				neg
+				ld	(__en_my), a
+		ENDIF
 			; }
 
 		.em_l_face
@@ -1401,6 +1796,367 @@ void enems_move (void) {
 				ld	a, c
 				ret	nc
 				neg
+				ret
+		ENDIF
+
+		IF EM_STEADY
+				; ----------------------------------------------------------------------------
+				; enem_steady_shooter.h - Steady shooters (type 5)
+				; ----------------------------------------------------------------------------
+			.em_steady
+				; if (ticker == 0) {
+				;	if (_en_ct) -- _en_ct; else {
+				;		_en_ct = _en_mx;	reset counter
+				;		rda = _en_my; 		direction
+				;		rdx = _en_x + 4;
+				;		rdy = _en_y + 4;
+				;		cocos_shoot_linear ();
+				;	}
+				; }
+				ld	a, (_ticker)
+				or	a
+				jr	nz, em_ss2
+				ld	a, (__en_ct)
+				or	a
+				jr	z, em_ss1
+				dec	a
+				ld	(__en_ct), a
+				jr	em_ss2
+			.em_ss1
+				ld	a, (__en_mx)
+				ld	(__en_ct), a
+				ld	a, (__en_my)
+				ld	(_rda), a
+				ld	a, (__en_x)
+				add	a, 4
+				ld	(_rdx), a
+				ld	a, (__en_y)
+				add	a, 4
+				ld	(_rdy), a
+				call	_cocos_shoot_linear
+			.em_ss2
+				; en_spr = _en_s;
+				ld	a, (__en_s)
+				ld	(_en_spr), a
+				jp	em_switched
+		ENDIF
+
+		IF EM_SAW
+				; ----------------------------------------------------------------------------
+				; enem_saw.h - Saws (type 8). mx: moving sense, my: emerging sense.
+				; ----------------------------------------------------------------------------
+			.em_saw
+				; rda = (_en_x1 == _en_x2);
+				ld	a, (__en_x2)
+				ld	b, a
+				ld	a, (__en_x1)
+				cp	b
+				ld	a, 0
+				jr	nz, em_sw0
+				inc	a
+			.em_sw0
+				ld	(_rda), a
+				ld	c, a				; C = rda
+
+				; switch (_en_state) {
+				ld	a, (__en_state)
+				or	a
+				jr	z, em_sw_s0
+				dec	a
+				jr	z, em_sw_s1
+				dec	a
+				jr	z, em_sw_s2
+				dec	a
+				jr	z, em_sw_s3
+				jp	em_sw_occ
+
+			.em_sw_s0
+				; case 0: Idling. Goes from 2->1 (backwards).
+				;	if (rda) {
+				;		_en_y -= _en_mx;
+				;		if (_en_y == _en_y1) { _en_state = 1; _en_ct = SAW_EMERGING_STEPS; }
+				;	} else {
+				;		_en_x -= _en_mx;
+				;		if (_en_x == _en_x1) { _en_state = 1; _en_ct = SAW_EMERGING_STEPS; }
+				;	}
+				ld	a, (__en_mx)
+				neg
+				ld	b, 1
+				ld	hl, __en_y1
+				ld	de, __en_x1
+				jr	em_sw_move
+
+			.em_sw_s2
+				; case 2: Moving 1->2 (onwards)
+				;	if (rda) {
+				;		_en_y += _en_mx;
+				;		if (_en_y == _en_y2) { _en_state = 3; _en_ct = SAW_EMERGING_STEPS; }
+				;	} else {
+				;		_en_x += _en_mx;
+				;		if (_en_x == _en_x2) { _en_state = 3; _en_ct = SAW_EMERGING_STEPS; }
+				;	}
+				ld	a, (__en_mx)
+				ld	b, 3
+				ld	hl, __en_y2
+				ld	de, __en_x2
+
+				; A = step, B = next state, HL = the y end, DE = the x end
+			.em_sw_move
+				inc	c
+				dec	c
+				jr	nz, em_sw_m1
+				ex	de, hl				; horizontal: the x end
+				push	hl
+				ld	hl, __en_x
+				jr	em_sw_m2
+			.em_sw_m1
+				push	hl
+				ld	hl, __en_y
+			.em_sw_m2
+				add	a, (hl)
+				ld	(hl), a
+				pop	hl
+				cp	(hl)
+				jr	nz, em_sw_occ
+				ld	a, b
+				ld	(__en_state), a
+				ld	a, SAW_EMERGING_STEPS
+				ld	(__en_ct), a
+				jr	em_sw_occ
+
+			.em_sw_s1
+				; case 1: Emerging.
+				;	if (half_life) {
+				;		if (_en_ct --) {
+				;			if (rda) _en_x += _en_my; else _en_y += _en_my;
+				;		} else _en_state = 2;
+				;	}
+				ld	a, (__en_my)
+				ld	b, 2
+				jr	em_sw_em
+
+			.em_sw_s3
+				; case 3: Sinking
+				;	if (half_life) {
+				;		if (_en_ct --) {
+				;			if (rda) _en_x -= _en_my; else _en_y -= _en_my;
+				;		} else _en_state = 0;
+				;	}
+				ld	a, (__en_my)
+				neg
+				ld	b, 0
+
+				; A = step, B = state when done
+			.em_sw_em
+				ld	e, a
+				ld	a, (_half_life)
+				or	a
+				jr	z, em_sw_occ
+				ld	hl, __en_ct
+				ld	a, (hl)
+				dec	(hl)				; post-decrement: always
+				or	a
+				jr	nz, em_sw_e1
+				ld	a, b
+				ld	(__en_state), a
+				jr	em_sw_occ
+			.em_sw_e1
+				ld	hl, __en_x
+				inc	c
+				dec	c
+				jr	nz, em_sw_e2
+				ld	hl, __en_y
+			.em_sw_e2
+				ld	a, e
+				add	a, (hl)
+				ld	(hl), a
+
+			.em_sw_occ
+				; Occlusion
+				; if (rda) { rdx = _en_x1; rdy = _en_y; } else { rdx = _en_x; rdy = _en_y1; }
+				; oam_index = oam_meta_spr (rdx, scr_y (rdy), oam_index, spr_enems [ENEMS_OCCLUDING_CELL]);
+				ld	a, (_rda)
+				or	a
+				jr	z, em_sw_o1
+				ld	a, (__en_x1)
+				ld	(_rdx), a
+				ld	a, (__en_y)
+				jr	em_sw_o2
+			.em_sw_o1
+				ld	a, (__en_x)
+				ld	(_rdx), a
+				ld	a, (__en_y1)
+			.em_sw_o2
+				ld	(_rdy), a
+				ld	a, (_rdx)
+				ld	l, a
+				ld	h, 0
+				push	hl				; x
+				ld	a, (_rdy)
+			IF EM_SCROLL
+					ld	l, a
+					call	_scr_y
+			ELSE
+					add	a, 0 + SPRITE_ADJUST
+					ld	l, a
+			ENDIF
+				ld	h, 0
+				push	hl				; y
+				ld	a, (_oam_index)
+				ld	l, a
+				push	hl				; sprid
+				ld	hl, (_spr_enems)
+				ld	de, ENEMS_OCCLUDING_CELL * 2
+				add	hl, de
+				ld	e, (hl)
+				inc	hl
+				ld	d, (hl)
+				push	de				; data
+				call	_oam_meta_spr
+				ld	a, l
+				ld	(_oam_index), a
+
+				; Frame selection
+				; en_spr = SAW_BASE_SPRID + half_life;
+				; _en_facing = 0;
+				ld	a, (_half_life)
+				add	a, SAW_BASE_SPRID
+				ld	(_en_spr), a
+				xor	a
+				ld	(__en_facing), a
+				jp	em_switched
+		ENDIF
+
+		IF EM_COMPILED
+				; ----------------------------------------------------------------------------
+				; enem_compiled.h - Compiled enemies (type 20). Choosing the next
+				; command is C (enems_compiled_choose (), enem_compiled_choose.h).
+				; ----------------------------------------------------------------------------
+			.em_compiled
+				; if (_en_ct) {
+				;	switch (_en_state) {
+				;		case 0: Idling
+				;		case 1: Moving
+				;			rdx = _en_x; _en_x += _en_mx;
+				;			rdy = _en_y; _en_y += _en_my;
+				;	}
+				;	-- _en_ct;
+				; } else {
+				;	(choose)
+				; }
+				ld	a, (__en_ct)
+				or	a
+				jr	z, em_cp_choose
+				dec	a
+				ld	(__en_ct), a
+				ld	a, (__en_state)
+				dec	a
+				jr	nz, em_cp_spr
+				ld	a, (__en_x)
+				ld	(_rdx), a
+				ld	b, a
+				ld	a, (__en_mx)
+				add	a, b
+				ld	(__en_x), a
+				ld	a, (__en_y)
+				ld	(_rdy), a
+				ld	b, a
+				ld	a, (__en_my)
+				add	a, b
+				ld	(__en_y), a
+				jr	em_cp_spr
+			.em_cp_choose
+				call	_enems_compiled_choose
+			.em_cp_spr
+				; en_spr = en_rawv [gpit];
+				; switch (_en_state) {
+				;	case 0: en_spr += ((frame_counter >> 3) & 1); break;
+				;	case 1: en_spr += en_fr; break;
+				; }
+				ld	hl, _en_rawv
+				call	em_idx
+				ld	b, (hl)
+				ld	a, (__en_state)
+				or	a
+				jr	nz, em_cp1
+				ld	a, (_frame_counter)
+				rrca
+				rrca
+				rrca
+				and	1
+				jr	em_cp3
+			.em_cp1
+				dec	a
+				ld	a, 0
+				jr	nz, em_cp3
+				ld	a, (_en_fr)
+			.em_cp3
+				add	a, b
+				ld	(_en_spr), a
+				jp	em_switched
+		ENDIF
+
+		IF !EM_TOP_DOWN
+				; Helpers for the platforms and stepping on enemies.
+				; B = k: carry = (pry + k >= _en_y), ints
+			.em_pl_ge
+				ld	a, (_pry)
+				add	a, b
+				ret	c				; >= 256
+				ld	b, a
+				ld	a, (__en_y)
+				cp	b				; carry: _en_y < pry + k
+				ret	c
+				scf
+				ret	z				; equal
+				ccf
+				ret
+				; carry = (pry + 12 <= _en_y), ints
+			.em_pl_le12
+				ld	a, (_pry)
+				add	a, 12
+				ccf
+				ret	nc				; >= 256: no
+				ld	b, a
+				ld	a, (__en_y)
+				cp	b				; carry if _en_y < pry + 12
+				ccf
+				ret
+				; A = _en_mx or _en_my: HL = A << (6 - en_status [gpit]), int
+			.em_pl_vel
+				ld	l, a
+				add	a, a
+				sbc	a, a
+				ld	h, a
+				push	hl
+				ld	hl, _en_status
+				call	em_idx
+				ld	a, 6
+				sub	(hl)
+				pop	hl
+				ret	z
+				ld	b, a
+			.em_pl_vel1
+				add	hl, hl
+				djnz	em_pl_vel1
+				ret
+				; pgotten = 1; py = (_en_y - 16) << 6; pry = py >> 6;
+			.em_pl_snap
+				ld	a, 1
+				ld	(_pgotten), a
+				ld	a, (__en_y)
+				sub	16
+				ld	(_pry), a
+				ld	l, a
+				sbc	a, a				; borrow: negative
+				ld	h, a
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				ld	(_py), hl
 				ret
 		ENDIF
 

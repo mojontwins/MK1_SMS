@@ -562,6 +562,7 @@ void scroll_col_vram (void) {
 
 // map_set for the window: metatile (_x, _y) of the player's room := _t.
 // Buffers, and the name table if it is there now. Destroys _x, _y.
+void update_list_tile_h (void);	// sms_runtime/printer_sms.asm: wraps at column 31
 void map_set (void) {
 	#asm
 			ld	a, (__y)
@@ -672,7 +673,7 @@ void map_set (void) {
 			ld	(__x), a		; name-table column
 			ld	hl, __y
 			sla	(hl)			; character row
-			jp	_update_list_tile
+			jp	_update_list_tile_h	; column 31: its right half in column 0
 	#endasm
 }
 
@@ -701,15 +702,20 @@ unsigned int scroll_screen_nt_addr (unsigned char x, unsigned char y) {
 
 // Metatile _t at screen character (_x, _y), through the update list (4
 // records). Each character's own address: the rings wrap round.
+// Keeps ul_attr and gp_gen (textbox_dialogue_do has the text pointer in
+// gp_gen while the frame is drawn).
 unsigned char sst_attr;
+const unsigned char *sst_gen;
 void scroll_screen_tile (void) {
 	sst_attr = ul_attr;
+	sst_gen = gp_gen;
 	gp_gen = (unsigned char *) c_ts_tmaps + (_t << 3);
 	for (rdc = 0; rdc < 4; ++ rdc) {
 		gp_addr = scroll_screen_nt_addr (_x + (rdc & 1), _y + (rdc >> 1));
 		_n = *gp_gen ++; ul_attr = *gp_gen ++; ul_putc ();
 	}
 	ul_attr = sst_attr;
+	gp_gen = sst_gen;
 }
 
 // Room decode, for the map renderer (map_renderer_complex.h) when the

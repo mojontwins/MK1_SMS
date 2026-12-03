@@ -121,6 +121,12 @@ void hud_update (void) {
 
 	// Draw
 
+	#ifdef MAP_SCROLL
+		// The HUD is fixed on screen: no sprite X offset (the last object
+		// drawn left hal_spr_dx set to its room)
+		hal_spr_dx = 0;
+	#endif
+
 	if (hud_ct) {
 		-- hud_ct;
 		hud_draw ();

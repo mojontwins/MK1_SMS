@@ -599,6 +599,7 @@ _oam_spr:
         ld      h, 0
         ret
 os_in:
+        ld      a, e                    ; sprid
         rrca
         rrca
         and     $3f

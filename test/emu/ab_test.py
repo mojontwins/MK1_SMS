@@ -50,7 +50,7 @@ def ignored(mapf):
     s = symbols(mapf); out = set()
     for p in IGNORE:
         if p in s: out |= {s[p] - RAM_A, s[p] + 1 - RAM_A}
-    for p, n in (('_row_buf', 128), ('_rds16', 2), ('_rdb', 1), ('_rda', 1), ('_rdc', 1)):
+    for p, n in (('_row_buf', 128), ('bc_stack', 24), ('_rds16', 2), ('_rdb', 1), ('_rda', 1), ('_rdc', 1)):
         if p in s: out |= set(range(s[p] - RAM_A, s[p] + n - RAM_A))
     if '__PSGlib_MusicStart' in s and 'snd_sfx_rate' in s:
         out |= set(range(s['__PSGlib_MusicStart'] - RAM_A, s['snd_sfx_rate'] + 2 - RAM_A))

@@ -316,6 +316,9 @@
 
 #define ENEMS_OCCLUDING_CELL			42	// If you use pezons or saws you need a flame for occlusion
 
+#define ENEMS_MOVE_ASM					// SMS: enems_move () in Z80 (engine/enems_move_asm.h).
+										// Undefine to use the C version in engine/enengine.h.
+
 // Beware: only activate this if enemies are killable by any means:
 //#define ENEMIES_SUFFER_ON_PLAYER_COLLISION
 

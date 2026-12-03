@@ -361,12 +361,6 @@ void game_loop (void) {
 			on_pant = n_pant;
 		}
 
-		#ifdef MAP_SCROLL
-			// SMS: on a frame the NTSC speed fix skips, the last frame's
-			// sprites stay on screen, so the camera must not move either.
-			if (!frame_skipped) scroll_camera ();
-		#endif
-
 		// Relocate player if spawned on a broken tile
 
 		#include "mainloop/relocate_player.h"
@@ -402,6 +396,14 @@ void game_loop (void) {
 			if (ticker) -- ticker; else ticker = 50;
 			half_life ^= 1;
 			++ frame_counter;
+
+			#ifdef MAP_SCROLL
+				// Camera first: every sprite of this frame is drawn with the
+				// scroll the next vblank sets, so nothing lags the background.
+				// (Not on a frame the NTSC speed fix skips: the last frame's
+				// sprites stay on screen, so the camera must not move either.)
+				scroll_camera ();
+			#endif
 
 			// Detect interactions
 

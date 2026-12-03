@@ -69,15 +69,15 @@ Entering a section, or moving to another one, is a flick: the screen is redrawn 
 
 Helmet (vertical, `ENEMS_MOVE_ASM`): about 60 % of an NTSC frame; the scroller itself ~1.5 %.
 
-Cheril (C `enems_move`): two rooms of enemies run every frame instead of one, so enemy work doubles. Frames that took more than one vblank during 2,100 game frames of random walking per level (PAL / NTSC):
+Cheril (`ENEMS_MOVE_ASM` since the platformer types were added to the Z80 `enems_move`): two rooms of enemies run every frame instead of one. Frames that took more than one vblank during 2,100 game frames of random walking per level (PAL / NTSC):
 
 | Level | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
-| scroll, PAL | 2 | 0 | 85 | 4 | 59 |
-| scroll, NTSC | 5 | 8 | 347 | 4 | 1305 |
+| scroll, PAL | 2 | 0 | 25 | 4 | 14 |
+| scroll, NTSC | 5 | 4 | 136 | 4 | 409 |
 | flick, NTSC | 5 | 6 | 5 | 4 | 0 |
 
-Levels 2 and 4 have many fanties. Done so far: no 16-bit multiplies in the slot loop (`en_t_gpit`), `scroll_en_ctx` in Z80, a faster `oam_meta_spr` path for `hal_spr_dx` (a range test on dx instead of 16-bit sums). The next step would be the Z80 `enems_move` (`ENEMS_MOVE_ASM`) extended to Cheril's enemy set (platformer, fanties, saws, steady shooters, compiled enemies).
+Levels 2 and 4 have many fanties. Done: the Z80 `enems_move` (linear without wall checks, moving platforms, stepping on enemies, resonators, steady shooters, saws, compiled enemies), no 16-bit multiplies in the C slot loop (`en_t_gpit`), `scroll_en_ctx` in Z80, a faster `oam_meta_spr` path for `hal_spr_dx`.
 
 ## Not done yet
 

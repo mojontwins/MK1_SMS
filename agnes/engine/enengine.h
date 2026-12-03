@@ -909,6 +909,13 @@ void enems_player_collision (void) {
 #endif
 
 #ifdef ENEMS_MOVE_ASM
+	#ifdef ENABLE_COMPILED_ENEMS
+		// The asm enems_move runs compiled enemies; choosing the next command
+		// stays in C.
+		void enems_compiled_choose (void) {
+			#include "engine/enemmods/enem_compiled_choose.h"
+		}
+	#endif
 	#include "engine/enems_move_asm.h"
 #else
 void enems_move (void) {

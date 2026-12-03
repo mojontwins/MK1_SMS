@@ -89,6 +89,7 @@ Like the NES, the SMS shows at most 8 sprites on a line; the 9th and later (in s
 
 - It needs `oam_hide_rest (sprid)` (or `oam_clear ()`) every frame. AGNES already does this. It tells the library how many sprites are in use, and only those are sent, so the upload is also shorter than sending all 64.
 - `oam_rotate (0)` turns rotation off; `oam_rotate (1)` turns it back on. It is on after reset.
+- `oam_fix (sprid)` keeps the sprites before `sprid` (byte offset, as `oam_spr` returns) out of the rotation: they are sent first, in order, every frame, so they always have priority and never flicker. AGNES calls it right after drawing the player. `oam_clear ()` resets it to 0.
 - Side effect: overlapping sprites swap which one is in front from frame to frame.
 
 ## Music and SFX data (PSGlib adapter)

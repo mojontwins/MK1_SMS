@@ -441,6 +441,14 @@ void game_loop (void) {
 				if (propellers_on) propellers_do ();
 			#endif
 
+			// Paint player. SMS: first, and kept out of the sprite rotation
+			// (oam_fix), so it always has priority over the rest and never
+			// flickers (sprites drawn before it, like a sprite HUD, too).
+
+			oam_index_player = oam_index; 
+			if (!warp_to_level)	player_render ();
+			oam_fix (oam_index);
+
 			// Update bullets
 
 			#ifdef PLAYER_CAN_FIRE
@@ -452,11 +460,6 @@ void game_loop (void) {
 			#ifdef ENABLE_COCOS
 				cocos_do ();
 			#endif
-
-			// Paint player
-
-			oam_index_player = oam_index; 
-			if (!warp_to_level)	player_render ();
 
 			// Update enemies
 		

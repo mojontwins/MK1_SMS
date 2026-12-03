@@ -43,6 +43,10 @@ void oam_hide_rest (unsigned char sprid) __z88dk_fastcall;
 // frame, so more than 8 sprites on a line flicker instead of vanishing.
 // Needs oam_hide_rest (or oam_clear) every frame: it gives the sprite count.
 void oam_rotate (unsigned char on) __z88dk_fastcall;
+// The sprites before sprid (byte offset, 4 per sprite, as oam_spr returns)
+// are sent first and kept out of the rotation: they always have priority and
+// never flicker. oam_clear resets it to 0.
+void oam_fix (unsigned char sprid) __z88dk_fastcall;
 
 void music_play (unsigned char id) __z88dk_fastcall;
 void music_stop (void);

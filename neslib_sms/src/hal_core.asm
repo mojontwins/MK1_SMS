@@ -59,7 +59,7 @@
         PUBLIC  _hal_irq
         PUBLIC  _hal_slot2, _hal_frame, _hal_upd_buf, _hal_upd_len
         PUBLIC  _ppu_waitnmi, _ppu_off, _ppu_on_all, _ppu_on_bg, _ppu_on_spr, _ppu_mask, _ppu_system
-        PUBLIC  _oam_rotate
+        PUBLIC  _oam_rotate, _oam_fix
         PUBLIC  _oam_clear, _oam_size, _oam_spr, _oam_meta_spr, _oam_hide_rest
         PUBLIC  _pal_all, _pal_bg, _pal_spr, _pal_col, _pal_clear, _pal_bright
         PUBLIC  _pad_poll, _pad_trigger, _pad_state
@@ -109,71 +109,103 @@ _hal_vblank:
 
         ; --- 1. sprite table ------------------------------------------------
         ; Only the n sprites in use are sent (n = last oam_hide_rest / 0 after
-        ; oam_clear), followed by the $D0 end marker. Sprite rotation (on by
-        ; default, oam_rotate (0) turns it off): the list is sent starting at
-        ; entry s and wrapping round, with s advancing by a prime every frame,
-        ; so when more than 8 sprites share a line a different set is dropped
-        ; each frame (flicker instead of permanently missing sprites).
+        ; oam_clear), followed by the $D0 end marker. The first F sprites
+        ; (oam_fix: the player's) always go first, in order, so they keep
+        ; priority and never drop out. Sprite rotation (on by default,
+        ; oam_rotate (0) turns it off) applies to the rest: they are sent
+        ; starting at entry s (F <= s < n) and wrapping round to F, with s
+        ; advancing by a prime every frame, so when more than 8 sprites share
+        ; a line a different set is dropped each frame (flicker instead of
+        ; permanently missing sprites).
+        ; Three segments: [0, F), [s, n), [F, s).
         ld      a, (hal_oam_n)
         ld      e, a                    ; E = n
         or      a
-        jr      z, irq_sat_empty
+        jp      z, irq_sat_empty
+        ld      a, (hal_oam_fix)
+        cp      e
+        jr      c, irq_sat_fix
+        ld      a, e                    ; F = min (fix, n)
+irq_sat_fix:
+        ld      (hal_seg_c0), a
+        ld      d, a                    ; D = F
+        ld      a, e
+        sub     d
+        jr      z, irq_sat_norot        ; nothing to rotate
+        ld      b, a                    ; B = n - F
         ld      a, (hal_rot_off)
         or      a
         ld      a, 0
-        jr      nz, irq_sat_s
+        jr      nz, irq_sat_r
         ld      a, (hal_rot_pos)
         add     a, HAL_ROT_STEP
 irq_sat_mod:
-        cp      e
-        jr      c, irq_sat_s
-        sub     e
+        cp      b
+        jr      c, irq_sat_r
+        sub     b
         jr      irq_sat_mod
-irq_sat_s:
-        ld      (hal_rot_pos), a
-        ld      d, a                    ; D = s (0 <= s < n)
-        ; Y table: Y[s..n-1], Y[0..s-1], $D0
+irq_sat_r:
+        ld      (hal_rot_pos), a        ; 0 <= r < n - F
+irq_sat_norot:
+        add     a, d                    ; s = F + r (F = n if nothing to rotate)
+        ld      (hal_seg_s1), a
+        ld      b, a
+        ld      a, e
+        sub     b
+        ld      (hal_seg_c1), a         ; n - s
+        ld      a, b
+        sub     d
+        ld      (hal_seg_c2), a         ; s - F
+        ; Y table
         xor     a
         out     (VDP_CTRL), a
         ld      a, $3f | $40
         out     (VDP_CTRL), a
         ld      h, hal_sat_hi
         ld      c, VDP_DATA
-        ld      l, d
-        ld      a, e
-        sub     d
-        ld      b, a                    ; n - s > 0
-        otir
         ld      l, 0
-        ld      a, d
-        or      a
-        jr      z, irq_saty_end
-        ld      b, a
-        otir
-irq_saty_end:
+        ld      a, (hal_seg_c0)
+        call    irq_sat_out
+        ld      a, (hal_seg_s1)
+        ld      l, a
+        ld      a, (hal_seg_c1)
+        call    irq_sat_out
+        ld      l, d
+        ld      a, (hal_seg_c2)
+        call    irq_sat_out
         ld      a, $d0
         out     (c), a                  ; end marker (harmless at $3F40 if n = 64)
-        ; X/tile pairs: XT[s..n-1], XT[0..s-1]
+        ; X/tile pairs, same segments
         ld      a, $80
         out     (VDP_CTRL), a
         ld      a, $3f | $40
         out     (VDP_CTRL), a
+        ld      l, $80
+        ld      a, (hal_seg_c0)
+        add     a, a
+        call    irq_sat_out
+        ld      a, (hal_seg_s1)
+        add     a, a
+        or      $80
+        ld      l, a
+        ld      a, (hal_seg_c1)
+        add     a, a
+        call    irq_sat_out
         ld      a, d
         add     a, a
         or      $80
         ld      l, a
-        ld      a, e
-        sub     d
+        ld      a, (hal_seg_c2)
         add     a, a
-        ld      b, a                    ; 2 (n - s), at most 128
-        otir
-        ld      l, $80
-        ld      a, d
-        add     a, a
-        jr      z, irq_sat_done
+        call    irq_sat_out
+        jr      irq_sat_done
+irq_sat_out:
+        ; A bytes from (HL) to the VDP; A = 0: nothing. 2 x 64 = 128 fits B.
+        or      a
+        ret     z
         ld      b, a
         otir
-        jr      irq_sat_done
+        ret
 irq_sat_empty:
         out     (VDP_CTRL), a           ; A = 0: $3F00
         ld      a, $3f | $40
@@ -463,6 +495,19 @@ oc_loop:
         djnz    oc_loop
         xor     a
         ld      (hal_oam_n), a
+        ld      (hal_oam_fix), a
+        ret
+
+; void oam_fix (unsigned char sprid) __z88dk_fastcall: the sprites before
+; sprid (NES byte offset, as oam_spr returns: 4 per sprite) are always sent
+; first and in order, out of the rotation: they keep priority over the rest
+; and never flicker. AGNES passes oam_index right after drawing the player.
+_oam_fix:
+        ld      a, l
+        rrca
+        rrca
+        and     $3f
+        ld      (hal_oam_fix), a
         ret
 
 ; void oam_rotate (unsigned char on) __z88dk_fastcall: sprite rotation on/off
@@ -1140,6 +1185,11 @@ hal_on:         defb    0
 hal_oam_n:      defb    0               ; sprites in use (oam_hide_rest)
 hal_rot_pos:    defb    0               ; rotation start
 hal_rot_off:    defb    0               ; 0 = rotation on
+hal_oam_fix:    defb    0               ; sprites sent first, out of the rotation (oam_fix)
+hal_seg_c0:     defb    0               ; IRQ: sprite table segments [0, F) [s, n) [F, s)
+hal_seg_s1:     defb    0
+hal_seg_c1:     defb    0
+hal_seg_c2:     defb    0
 hal_irq_ok:     defb    0
 hal_start:      defb    0
 hal_pal_dirty:  defb    0

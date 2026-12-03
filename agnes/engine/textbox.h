@@ -41,6 +41,10 @@ const unsigned char box_buff [] = {
 				++ rdct; if (rdct == 4) { ppu_waitnmi (); rdct = 0; }
 			}
 		} else {
+			// The text's last line is still in the update list, which the
+			// vblank sends again every frame: forget it first, or it is
+			// written back over the rebuilt rows
+			clear_update_list ();
 			if (sec_axis) {
 				// H: name-table metatile rows TEXTBOX_Y / 2 .. + 3
 				for (gpit = 0; gpit < 4; ++ gpit) {

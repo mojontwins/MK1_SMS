@@ -49,13 +49,15 @@ void scroll_room_decode (void) {
 			ld	(_n_pant), a
 			ret
 		.srd_walls
+			; past the section: walls, or empty (win_end) when the map goes on
+			; below a vertical section (the player falls into the room below)
 			ld	hl, (_map_buff)
 			ld	de, (_map_attr)
 			ld	b, 192
 		.srd_w
 			ld	(hl), 0
 			inc	hl
-			ld	a, 8
+			ld	a, (_win_end)
 			ld	(de), a
 			inc	de
 			djnz	srd_w
@@ -201,18 +203,24 @@ void scroll_cam_rooms (void) {
 
 // The whole window for cam_k (section start)
 void scroll_window_load (void) {
+	// Around the window: 1 row above, 4 below. Walls, except where a
+	// vertical section has a room above / below it in the map: empty, so the
+	// player can jump up / fall into it (a flick, flickscreen_do_vertical).
+	rda = (sec_axis == SCROLL_V && sec_first >= c_map_w) ? 0 : 8;
+	win_end = (sec_axis == SCROLL_V && sec_last + c_map_w < c_map_size) ? 0 : 8;
 	#asm
-			; Walls around the window: 1 row above, 4 below
 			ld	hl, _win_attr
 			ld	b, 16
+			ld	a, (_rda)
 		.swl_top
-			ld	(hl), 8
+			ld	(hl), a
 			inc	hl
 			djnz	swl_top
 			ld	hl, _win_attr + 16 + 384
 			ld	b, 64
+			ld	a, (_win_end)
 		.swl_bot
-			ld	(hl), 8
+			ld	(hl), a
 			inc	hl
 			djnz	swl_bot
 	#endasm

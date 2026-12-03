@@ -62,6 +62,7 @@ signed int win_d0;                      // Window's first room: its start - cam,
 unsigned char *p_attr;                  // map_attr of the player's room
 unsigned char *p_seam;                  // H: map_attr of the room right of the player's, if
                                         // it is in the window (0: walls). attr_at, cx = 16
+unsigned char win_end;                  // Behaviour past the section's end: 8 walls, 0 empty
 unsigned char sr_half;                  // Parameters of the routines below
 unsigned char sr_room;
 unsigned char sr_k;

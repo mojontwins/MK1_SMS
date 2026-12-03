@@ -303,6 +303,8 @@
 										// Undefine to use the C version in engine/playermods/bullets.h.
 #define ENEMS_MOVE_ASM					// SMS: enems_move () in Z80 (engine/enems_move_asm.h).
 										// Undefine to use the C version in engine/enengine.h.
+#define COCOS_DO_ASM					// SMS: cocos_do () in Z80 (engine/cocos_do_asm.h).
+										// Undefine to use the C version in engine/cocos.h.
 
 #define ENEMS_OCCLUDING_CELL			33	// If you use pezons or saws you need a flame for occlusion
 

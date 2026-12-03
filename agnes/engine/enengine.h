@@ -138,14 +138,115 @@
 	}
 #endif
 
+// SMS: the fixed-point fields (_enf_*, 8 bytes) are copied only for the
+// types that use them; the other 13 bytes always. LDI, unrolled. Types with
+// fixed point: fanties (6), pezons (9), catacrocks (12), boioiongs (13); every
+// type if enemies recoil (enems_recoiling.h writes _enf_x).
+#if defined (ENEMS_NEED_FP) && !defined (ENEMS_RECOIL_ON_HIT)
+	#asm
+			defc EN_FP_BY_TYPE = 1
+	#endasm
+#else
+	#asm
+			defc EN_FP_BY_TYPE = 0
+	#endasm
+#endif
+#if defined (ENABLE_FANTY) || defined (ENABLE_HOMING_FANTY) || defined (ENABLE_TIMED_FANTY)
+	#asm
+			defc EN_FP_6 = 1
+	#endasm
+#else
+	#asm
+			defc EN_FP_6 = 0
+	#endasm
+#endif
+#ifdef ENABLE_PEZONS
+	#asm
+			defc EN_FP_9 = 1
+	#endasm
+#else
+	#asm
+			defc EN_FP_9 = 0
+	#endasm
+#endif
+#ifdef ENABLE_CATACROCKS
+	#asm
+			defc EN_FP_12 = 1
+	#endasm
+#else
+	#asm
+			defc EN_FP_12 = 0
+	#endasm
+#endif
+#ifdef ENABLE_BOIOIONG
+	#asm
+			defc EN_FP_13 = 1
+	#endasm
+#else
+	#asm
+			defc EN_FP_13 = 0
+	#endasm
+#endif
+
+#asm
+		; HL -> DE: the 13 bytes, then the 8 fixed-point bytes if the type
+		; (A, the first byte of the record) has them.
+	.en_copy
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+	IF ENEMS_NEED_FP_ASM
+		IF EN_FP_BY_TYPE
+				and	63
+			IF EN_FP_6
+					cp	6
+					jr	z, en_copy_fp
+			ENDIF
+			IF EN_FP_9
+					cp	9
+					jr	z, en_copy_fp
+			ENDIF
+			IF EN_FP_12
+					cp	12
+					jr	z, en_copy_fp
+			ENDIF
+			IF EN_FP_13
+					cp	13
+					jr	z, en_copy_fp
+			ENDIF
+				ret
+		ENDIF
+	.en_copy_fp
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+		ldi
+	ENDIF
+		ret
+#endasm
+
 // en_rec [gpit] -> _en_*
 void enems_load_vars (void) {
 	#asm
 			ld	a, (_gpit)
 			call	en_rec_hl
 			ld	de, __en_t
-			ld	bc, EN_REC
-			ldir
+			ld	a, (hl)
+			jp	en_copy
 	#endasm
 }
 
@@ -156,8 +257,8 @@ void enems_update_unsigned_char_arrays (void) {
 			call	en_rec_hl
 			ex	de, hl
 			ld	hl, __en_t
-			ld	bc, EN_REC
-			ldir
+			ld	a, (hl)
+			jp	en_copy
 	#endasm
 }
 
@@ -713,11 +814,29 @@ void enems_player_collision (void) {
 
 	// Run as the player (between enemies, and after them)
 	void scroll_en_player_ctx (void) {
-		if (en_far) {
-			prx = sv_prx; px = sv_px; pry = sv_pry; py = sv_py;
-			en_far = 0;
-		}
-		map_attr = p_attr;
+		#asm
+				; if (en_far) {
+				;	prx = sv_prx; px = sv_px; pry = sv_pry; py = sv_py;
+				;	en_far = 0;
+				; }
+				ld	a, (_en_far)
+				or	a
+				jr	z, sepc_1
+				ld	a, (_sv_prx)
+				ld	(_prx), a
+				ld	hl, (_sv_px)
+				ld	(_px), hl
+				ld	a, (_sv_pry)
+				ld	(_pry), a
+				ld	hl, (_sv_py)
+				ld	(_py), hl
+				xor	a
+				ld	(_en_far), a
+			.sepc_1
+				; map_attr = p_attr;
+				ld	hl, (_p_attr)
+				ld	(_map_attr), hl
+		#endasm
 	}
 
 	// Current enemy's room context (C enems_move; enems_move_asm.h does the

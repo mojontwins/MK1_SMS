@@ -318,6 +318,8 @@
 
 #define ENEMS_MOVE_ASM					// SMS: enems_move () in Z80 (engine/enems_move_asm.h).
 										// Undefine to use the C version in engine/enengine.h.
+#define COCOS_DO_ASM					// SMS: cocos_do () in Z80 (engine/cocos_do_asm.h).
+										// Undefine to use the C version in engine/cocos.h.
 
 // Beware: only activate this if enemies are killable by any means:
 //#define ENEMIES_SUFFER_ON_PLAYER_COLLISION

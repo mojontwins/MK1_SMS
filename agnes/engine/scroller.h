@@ -798,6 +798,9 @@ void scroll_section_of (void) {
 // display off: the section, the camera on the player, the window, the name
 // table
 void scroll_section_start (void) {
+	#if defined (ENABLE_INTERACTIVES) && defined (INTERACTIVES_FROM_CODE)
+		io_room = 0xfe;		// interactives_paint looks the other room up again
+	#endif
 	scroll_section_of ();
 	player_to_pixels ();
 	// k = n_pant's index in the section; the camera centred on the player,

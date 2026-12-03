@@ -139,6 +139,9 @@ void cocos_destroy (void) {
 	sfx_play (SFX_DUMMY1, 2);
 }
 
+#ifdef COCOS_DO_ASM
+	#include "engine/cocos_do_asm.h"
+#else
 void cocos_do (void) {
 	coco_it = COCOS_MAX; while (coco_it) {
 		-- coco_it;
@@ -249,3 +252,4 @@ void cocos_do (void) {
 		}
 	}
 }
+#endif

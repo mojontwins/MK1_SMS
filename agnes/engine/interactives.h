@@ -3,6 +3,12 @@
 
 // Interactives definition
 
+#if defined (MAP_SCROLL) && defined (INTERACTIVES_FROM_CODE)
+	unsigned char io_room;				// The other room's interactives (interactives_paint)
+	unsigned char io_n;
+	unsigned char io_yx [INTERACTIVES_MAX], io_f [INTERACTIVES_MAX];
+#endif
+
 void interactives_paint (void) {
 	#ifdef MAP_SCROLL
 		scr_dx = pdx; scr_dy = pdy;
@@ -26,20 +32,30 @@ void interactives_paint (void) {
 	}
 	#if defined (MAP_SCROLL) && defined (INTERACTIVES_FROM_CODE)
 		// The other room on screen shows its interactives too (only drawn:
-		// the player deals with his room's, interactives_create on entering)
+		// the player deals with his room's, interactives_create on entering).
+		// Its list is looked up once, when the other room changes (io_room;
+		// scroll_section_start forgets it).
 		rdb = (n_pant == cam_room) ? cam_room2 : cam_room;
-		if (rdb != 0xff && (gp_gen = c_interactives)) {
+		if (rdb != io_room) {
+			io_room = rdb; io_n = 0;
+			if (rdb != 0xff && (gp_gen = c_interactives)) {
+				while ((rda = *gp_gen ++) != 0xff) {
+					if (rda == rdb && io_n < INTERACTIVES_MAX) {
+						io_yx [io_n] = 16 + *gp_gen ++; io_f [io_n ++] = *gp_gen ++;
+					} else gp_gen += 2;
+				}
+			}
+		}
+		if (io_n) {
 			scroll_scr_room (rdb);
-			while ((rda = *gp_gen ++) != 0xff) {
-				if (rda == rdb) {
-					rdm = 16 + *gp_gen ++; rda = *gp_gen ++;
-					rdy = scr_y (rdm & 0xf0);
-					if (scr_vis) oam_index = oam_meta_spr (
-						rdm << 4, rdy,
-						oam_index,
-						spr_hs [rda & 0x80 ? flags [rda & 0x7f] : rda]
-					);
-				} else gp_gen += 2;
+			for (rdc = 0; rdc < io_n; ++ rdc) {
+				rdm = io_yx [rdc]; rda = io_f [rdc];
+				rdy = scr_y (rdm & 0xf0);
+				if (scr_vis) oam_index = oam_meta_spr (
+					rdm << 4, rdy,
+					oam_index,
+					spr_hs [rda & 0x80 ? flags [rda & 0x7f] : rda]
+				);
 			}
 			scr_dx = pdx; scr_dy = pdy;
 		}

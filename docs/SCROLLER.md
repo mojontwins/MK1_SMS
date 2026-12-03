@@ -73,11 +73,13 @@ Cheril (`ENEMS_MOVE_ASM` since the platformer types were added to the Z80 `enems
 
 | Level | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
-| scroll, PAL | 2 | 0 | 25 | 4 | 14 |
-| scroll, NTSC | 5 | 4 | 136 | 4 | 409 |
+| scroll, PAL | 0 | 9 * | 15 | 4 * | 2 |
+| scroll, NTSC | 5 | 14 * | 92 | 4 * | 84 |
 | flick, NTSC | 5 | 6 | 5 | 4 | 0 |
 
-Levels 2 and 4 have many fanties. Done: the Z80 `enems_move` (linear without wall checks, moving platforms, stepping on enemies, resonators, steady shooters, saws, compiled enemies), no 16-bit multiplies in the C slot loop (`en_t_gpit`), `scroll_en_ctx` in Z80, a faster `oam_meta_spr` path for `hal_spr_dx`.
+(*: the long ones are text boxes, which wait for the button.)
+
+Levels 2 and 4 have many fanties. Done: `cocos_do` in Z80 (`COCOS_DO_ASM`), enemy records copied with unrolled LDIs and without the fixed-point bytes for types that do not use them, the other room's interactives looked up once, `scroll_en_player_ctx` in Z80, the Z80 `enems_move` (linear without wall checks, moving platforms, stepping on enemies, resonators, steady shooters, saws, compiled enemies), no 16-bit multiplies in the C slot loop (`en_t_gpit`), `scroll_en_ctx` in Z80, a faster `oam_meta_spr` path for `hal_spr_dx`.
 
 ## Not done yet
 

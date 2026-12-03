@@ -26,7 +26,7 @@ AGNES games (level, pry, en_x, en_y, pad_poll). Python 3, no modules needed.
 """
 import argparse, bisect, gzip, os, random, re, subprocess, sys
 
-IGNORE = ('ci_y0 _gp_ram ss_meta _spr_stream_meta _c_interactives _c_sec_room _c_sec_info hal_fade_row _gp_gen _gp_tmap _c_ts_tmaps _c_behs _spr_enems _c_pal_bg '
+IGNORE = ('ci_y0 bk_ret hal_seg_c0 hal_seg_s1 hal_seg_c1 hal_seg_c2 _gp_ram ss_meta _spr_stream_meta _c_interactives _c_sec_room _c_sec_info hal_fade_row _gp_gen _gp_tmap _c_ts_tmaps _c_behs _spr_enems _c_pal_bg '
           '_c_pal_fg _c_map _c_locks _ingame_msg _hal_frame hal_rot_pos hal_rot_off hal_row_src _hal_slot2 '
           '__PSGlib_MusicStatus __PSGlib_SFXStatus '
           '_row_buf _rdb _sr_row _sr_room _sr_half _sr_k _sb_half _hud_ct _hud_icon _hud_val _olife _okeys _oammo _oobjs _okilled').split()   # HUD: drawn 1 frame later after a skipped frame

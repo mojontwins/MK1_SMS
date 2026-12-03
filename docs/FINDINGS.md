@@ -781,3 +781,12 @@ The vertical scroller is now `MAP_SCROLL`, with sections (`docs/SCROLLER.md`): e
 - **`map_set` in a horizontal section** wrote a metatile in column 31 with `update_list_tile`, so its right half went to the start of the next row. It uses `update_list_tile_h` (wraps round).
 - **Stepping on an enemy in the other room, far away.** For an enemy in the other room with the player out of reach (`en_far` 1) the player's coordinate there is clamped to 0 / 255, so an enemy at the room's edge (x 240) still passed the `pregotten` test, and the player bounced off it from up to a screen away. `pregotten` is 0 then (C and Z80; A/B still identical).
 - **A ghost of the room's objects for one frame (horizontal sections).** `player_move` moves the player into the next room at once (`scroll_player_hwrap`), but the room was entered (`scroll_enter_room`: hotspot, interactives, enemy shots) only at the top of the next loop. Everything of "his room" drawn after `player_move` that frame used the old room's objects with the new room's offset: an NPC showed up a room-width away for one frame. The room is entered right after `player_move` now.
+
+## 27. Shaving cycles: enemy shots, enemy records, interactives
+
+Measured on Cheril level 4 (PAL, random walk), per game frame:
+- `cocos_do` in Z80 (`COCOS_DO_ASM`, `engine/cocos_do_asm.h`; the player-hit hook stays in C, `cocos_hit_player ()`): 5,100 -> 1,200 cycles. In the flick build `map_attr` is an array, not a pointer: the asm uses its address there.
+- Enemy records: copied in and out with 13 unrolled LDIs, plus 8 more only for the types with fixed point (fanties, pezons, catacrocks, boioiongs; every type if enemies recoil): 4,000 -> 2,100. The other types no longer get the last fixed-point enemy's values written into their unused bytes; A/B checked with those bytes masked.
+- The other room's interactives: looked up in the level list once, when that room changes (`io_*`), not every frame: 1,800 -> 960.
+- `scroll_en_player_ctx` in Z80: 750 -> 460.
+Frames that ran long in level 4: PAL 14 -> 2, NTSC 409 -> 84. A/B against the previous build: identical game RAM and sprite lists, Cheril and Helmet, flick and scroll. `ab_test.py` also ignores `bk_ret` (a return address) and the HAL's sprite-rotation segments (`hal_seg_*`, vblank timing).

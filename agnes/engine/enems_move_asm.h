@@ -372,6 +372,14 @@ void enems_move (void) {
 		.em_b31
 			inc	c
 		.em_b4
+		IF EM_SCROLL
+				; if (en_far == 1) pregotten = 0;  (the other room, out of reach)
+				ld	a, (_en_far)
+				dec	a
+				jr	nz, em_b41
+				ld	c, a
+			.em_b41
+		ENDIF
 			ld	a, c
 			ld	(_pregotten), a
 

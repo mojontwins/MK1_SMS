@@ -984,6 +984,12 @@ void enems_move (void) {
 
 			// Gotten preliminary:
 			pregotten = (prx + 7 >= _en_x && prx <= _en_x + 15);
+			#ifdef MAP_SCROLL
+				// An enemy in the other room with the player out of its reach
+				// (en_far 1: his coordinate there is clamped to 0 / 255): no
+				// platforms, no stepping on it
+				if (en_far == 1) pregotten = 0;
+			#endif
 
 			// Select frame upon screen position:
 			en_fr = ((((_en_mx) ? _en_x : _en_y)+4) >> 3) & 1;

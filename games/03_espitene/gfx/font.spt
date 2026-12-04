@@ -1,0 +1,18 @@
+# Espitene - SMS font (smsgfx script)
+# font.png: the letters of the NES font (nes/font.png), white on black. The
+# NES font bank also held tiles of the tilesets (rings, bricks...): those are
+# in the tileset pictures now. Loaded once at tile 256 (256..319, printed
+# with ul_attr = 1). The tilesets list the same BGPAL and CHARSET, so their
+# palettes have the font colours in entries 0, 1 and their tile numbers start
+# after it, but they don't carry a copy of it (BGSKIP 64).
+
+PREFIX font
+BGBASE 256
+BGPAL 0,0,0  255,255,255
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+OPEN font.png
+CHARSET font, 0, 0, 32, 2
+
+OUTPUT ../dev/assets/font_tiles.bin, ../dev/assets/spr_none.bin, ../dev/assets/gfx_font.h

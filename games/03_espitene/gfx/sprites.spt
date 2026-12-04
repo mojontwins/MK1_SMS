@@ -1,0 +1,109 @@
+# Espitene - SMS sprites (smsgfx script)
+# ss.png and ss_boss.png are the NES sheets (nes/), drawn in palss0 colours,
+# with the occlusion cell left empty (see below). Cell numbers are hex, like
+# mkts, so assets/metasprites.h keeps the NES names. Coordinates are pixels
+# (the NES script, nes/import_patterns0.spt, used characters).
+#
+# VRAM: sprite patterns at $0000 (tiles 0..255); background tiles from 256.
+# The common sprites stay loaded; each level loads one sprite set on top
+# (SPRSET). Espinete (sspl) is a STREAM sprite: one 6 tile slot, and the
+# engine uploads the cell it draws.
+#
+# Occlusion cell (ssoccl): on the NES a black sprite behind the background
+# hid the pezons below their origin. SMS sprites can not do that trick, so it
+# is empty for now (TODO: background priority on the water / lava tiles).
+
+# The NES sheet is drawn on light blue (NES colour $21)
+TRANSPARENT 63, 191, 255
+NAMES HEX
+
+OPEN ss.png
+
+# Bits, first so their tile numbers are the NES ones: 0, 1 = coco / bubble,
+# 2..11 = digits (underwater countdown: 2 + timer), 12, 13 = bubbles
+SPRCHARSET bits, 112, 0, 2, 1
+SPRCHARSET bits2, 0, 160, 12, 1
+
+# Espinete, 16x24, box 8x16 centred at the bottom. Streamed. Cells 00..03
+# (flipped: _a, _b), 04..06 the spin balls (16x16 on the NES: here 16x24 with
+# the empty row above, so every cell fits the same slot)
+SPRITES sspl, 0, 0, 2, 3, 4, 1, -4, -8 FLIPPED STREAM
+SPRITES sspl, 64, 0, 2, 3, 3, 1, -4, -8 STREAM
+
+# Items: ring frames, objects, emerald, timer, toggles (spr_hs, spr_ring)
+SPRITES ssit, 0, 40, 2, 2, 3, 1, 0, 0
+SPRITES ssit, 64, 112, 2, 2, 4, 1, 0, 0
+SPRITES ssit, 96, 96, 2, 2, 2, 1, 0, 0
+SPRITES ssit, 96, 128, 2, 2, 2, 1, 0, 0
+
+# Explosion, occlusion, falling bridge bit
+SPRITES ssexpl, 48, 40, 2, 2, 1, 1, 0, 0
+SPRITES ssoccl, 112, 8, 2, 2, 1, 1, 0, 0
+SPRITES ssbrk, 112, 88, 2, 1, 1, 1, 0, 0
+
+# Dynamic HUD: life, ring, '=', digits 0..9
+OPEN hud_spr.png
+SPRCHARSET hud, 0, 0, 13, 1
+
+OPEN ss.png
+
+# Sprite sets, one per level group (assets/levelset.h). Labels get the set
+# number (ssen1, ssplat1...) and keep the NES cell numbers (BASE).
+
+# Set 1: Benny Hill and Broken Fridge, acts 1 and 2 (NES spr_enems1)
+SPRSET sprset_1, ../dev/assets/sprset_1.bin
+SPRITES ssen1, 32, 168, 2, 2, 2, 1, 0, 0 FLIPPED BASE 8
+SPRITES ssen1, 32, 24, 2, 2, 4, 1, 0, 0 FLIPPED BASE 2
+SPRITES ssplat1, 96, 24, 2, 2, 2, 1, 0, 0
+SPRITES ssmc1, 64, 40, 2, 3, 2, 1, 0, -8 FLIPPED
+SPRITES ssfant1, 96, 40, 2, 2, 2, 1, 0, 0 FLIPPED
+SPRITES sspez1, 64, 128, 2, 2, 2, 1, 0, 0
+
+# Set 2: Bosque de Badajoz, acts 1 and 2 (NES spr_enems2)
+SPRSET sprset_2, ../dev/assets/sprset_2.bin
+SPRITES ssen2, 0, 24, 2, 2, 2, 1, 0, 0 FLIPPED
+SPRITES ssen2, 64, 24, 2, 2, 2, 1, 0, 0 FLIPPED BASE 4
+SPRITES ssen2, 0, 168, 2, 2, 2, 1, 0, 0 FLIPPED BASE 6
+SPRITES ssplat2, 96, 56, 2, 2, 2, 1, 0, 0 BASE 2
+SPRITES ssmc2, 64, 40, 2, 3, 2, 1, 0, -8 FLIPPED
+SPRITES sstrunk2, 80, 72, 2, 2, 3, 1, 0, 0
+SPRITES ssbomb2, 16, 64, 2, 2, 2, 1, 0, 0
+SPRITES sspez2, 64, 128, 2, 2, 2, 1, 0, 0
+
+# Set 3: Wet Ruins, acts 1 and 2 (NES spr_enems3)
+SPRSET sprset_3, ../dev/assets/sprset_3.bin
+SPRITES ssen3, 0, 168, 2, 2, 6, 1, 0, 0 FLIPPED BASE 6
+SPRITES ssplat3, 96, 56, 2, 2, 2, 1, 0, 0 BASE 2
+SPRITES sscan3, 64, 144, 2, 2, 4, 1, 0, 0
+
+# Set 4: Crap Brain and Ola K Ase, acts 1 and 2 (NES spr_enems4)
+SPRSET sprset_4, ../dev/assets/sprset_4.bin
+SPRITES ssen4, 32, 24, 2, 2, 2, 1, 0, 0 FLIPPED BASE 2
+SPRITES ssen4, 0, 168, 2, 2, 2, 1, 0, 0 FLIPPED BASE 6
+SPRITES ssen4, 64, 168, 2, 2, 2, 1, 0, 0 FLIPPED BASE 10
+SPRITES ssplat4, 48, 64, 2, 2, 1, 1, 0, 0 BASE 4
+SPRITES sscan4, 64, 144, 2, 2, 4, 1, 0, 0
+SPRITES ssfant4, 96, 40, 2, 2, 2, 1, 0, 0 FLIPPED
+
+# Set 5: the bosses of worlds 0..4 (and the boioiongs of world 2)
+SPRSET sprset_5, ../dev/assets/sprset_5.bin
+SPRITES ssboss5, 0, 128, 4, 4, 2, 1, -8, -12 FLIPPED
+SPRITES ssbomb5, 16, 64, 2, 2, 2, 1, 0, 0
+
+# Set 6: the final boss (NES spr_enems5): orb with rays, Somari, monitors
+SPRSET sprset_6, ../dev/assets/sprset_6.bin
+OPEN ss_boss.png
+SPRITES ssray6, 0, 0, 2, 12, 3, 1, 0, 0
+SPRITES sssom6, 48, 0, 2, 3, 2, 2, 0, -8
+SPRITES sssom6, 48, 48, 2, 3, 1, 1, 0, -8 BASE 4
+SPRITES ssmon6, 48, 72, 2, 2, 2, 1, 0, 0
+
+STREAMOUT ../dev/assets/spr_stream.bin
+
+# Sprite palette variants (NES palss0a: underwater, palss1: Broken Fridge,
+# palss2: Crap Brain boss). Row 0 = palss0 colour, row 1 = the variant.
+PALVARIANT 0a, remap_spr_0a.png
+PALVARIANT 1, remap_spr_1.png
+PALVARIANT 2, remap_spr_2.png
+
+OUTPUT ../dev/assets/bg_none.bin, ../dev/assets/spr_tiles.bin, ../dev/assets/gfx_spr.h

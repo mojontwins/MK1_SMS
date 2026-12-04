@@ -97,6 +97,9 @@ While Not Eof (fListIn)
 	Next nPant
 	locksI = 0: tooBig = 0
 	fIn = FreeFile
+	' Binary mode would create a missing file: check first (and say so)
+	If Open (mapFile For Input As #fIn) <> 0 Then Print "rawmapchrrom: can't open " & mapFile: End 1
+	Close #fIn
 	Open mapFile For Binary As #fIn
 	i = 0
 	While Not Eof (fIn) And i < maxPants * SCR_SIZE

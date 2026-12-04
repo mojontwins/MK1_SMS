@@ -1,0 +1,96 @@
+# Espitene SMS - librarian resources (agnes_lib pack), 256 KB cartridge
+@rom 256
+# The first bytes of bank 2 hold code (CODE_BANK in config.h, engine/banked.h)
+@codebank 2 8192
+# SFX first: their resource ids are the engine's SFX numbers (config.h).
+# ogt/sounds.s (FamiTone2, from sounds.ftm) -> ftsfx2vgm -> vgm2psg -sfx 23.
+sfx_00      data/fx_00.psg     group=sfx    # START
+sfx_01      data/fx_01.psg     group=sfx    # TILE
+sfx_02      data/fx_02.psg     group=sfx    # OBJECT
+sfx_03      data/fx_03.psg     group=sfx    # USE, TRAMPOLINE
+sfx_04      data/fx_04.psg     group=sfx    # PHIT
+sfx_05      data/fx_05.psg     group=sfx    # DUMMY1
+sfx_06      data/fx_06.psg     group=sfx    # ENHIT
+sfx_07      data/fx_07.psg     group=sfx    # DUMMY2
+sfx_08      data/fx_08.psg     group=sfx    # JUMP
+sfx_09      data/fx_09.psg     group=sfx    # BULLET
+sfx_10      data/fx_10.psg     group=sfx    # COCO
+sfx_11      data/fx_11.psg     group=sfx    # SPRING
+sfx_12      data/fx_12.psg     group=sfx    # COUNT
+sfx_13      data/fx_13.psg     group=sfx    # BREAKH
+sfx_14      data/fx_14.psg     group=sfx    # HITTER
+sfx_15      data/fx_15.psg     group=sfx    # STEPON
+sfx_16      data/fx_16.psg     group=sfx    # FLOAT
+sfx_17      data/fx_17.psg     group=sfx    # BREAKB
+sfx_18      data/fx_18.psg     group=sfx    # RING
+sfx_19      data/fx_19.psg     group=sfx    # FANFARE
+# Level data: maps (rawmapchrrom list fragment, each map in any bank) and
+# enemies + hotspots (the engine reads them from their bank)
+@include    data/maps.bin.lst
+enems_00    data/enems00.bin    group=levels
+enems_01    data/enems01.bin    group=levels
+enems_02    data/enems02.bin    group=levels
+enems_10    data/enems10.bin    group=levels
+enems_11    data/enems11.bin    group=levels
+enems_12    data/enems12.bin    group=levels
+enems_20    data/enems20.bin    group=levels
+enems_21    data/enems21.bin    group=levels
+enems_22    data/enems22.bin    group=levels
+enems_30    data/enems30.bin    group=levels
+enems_31    data/enems31.bin    group=levels
+enems_32    data/enems32.bin    group=levels
+enems_40    data/enems40.bin    group=levels
+enems_41    data/enems41.bin    group=levels
+enems_42    data/enems42.bin    group=levels
+enems_50    data/enems50.bin    group=levels
+enems_51    data/enems51.bin    group=levels
+enems_52    data/enems52.bin    group=levels
+# Music: ogt/music.txt (FamiTracker text export) -> ftxt2vgm -> vgm2psg
+mus_cheril      data/mus_00.psg     # Wet Ruins
+mus_de_mentira  data/mus_01.psg     # Bosque de Badajoz, Ola K Ase
+mus_ana         data/mus_02.psg     # Broken Fridge
+mus_trogloditas data/mus_03.psg     # Benny Hill, Crap Brain
+mus_bossed      data/mus_04.psg     # the bosses
+mus_title       data/mus_05.psg
+mus_cuts        data/mus_06.psg
+# Graphics: the font, one background set per tileset, the common sprites,
+# one sprite set per level group, and the streamed cells (Espinete)
+font_tiles  assets/font_tiles.bin
+ts0_tiles   assets/ts0_tiles.bin
+ts1_tiles   assets/ts1_tiles.bin
+ts2_tiles   assets/ts2_tiles.bin
+ts3_tiles   assets/ts3_tiles.bin
+ts4_tiles   assets/ts4_tiles.bin
+ts4b_tiles  assets/ts4b_tiles.bin
+ts5_tiles   assets/ts5_tiles.bin
+ts5b_tiles  assets/ts5b_tiles.bin
+spr_tiles   assets/spr_tiles.bin
+sprset_1    assets/sprset_1.bin
+sprset_2    assets/sprset_2.bin
+sprset_3    assets/sprset_3.bin
+sprset_4    assets/sprset_4.bin
+sprset_5    assets/sprset_5.bin
+sprset_6    assets/sprset_6.bin
+spr_stream  assets/spr_stream.bin
+# Metatiles of each tileset (copied to RAM at the level start)
+ts0_tmaps   assets/ts0_tmaps.bin
+ts1_tmaps   assets/ts1_tmaps.bin
+ts2_tmaps   assets/ts2_tmaps.bin
+ts3_tmaps   assets/ts3_tmaps.bin
+ts4_tmaps   assets/ts4_tmaps.bin
+ts4b_tmaps  assets/ts4b_tmaps.bin
+ts5_tmaps   assets/ts5_tmaps.bin
+ts5b_tmaps  assets/ts5b_tmaps.bin
+# Title, cutscenes (own tiles from tile 0 and an RLE'd name table each) and
+# the text screens' font
+title_tiles   assets/title_tiles.bin
+title_nt      assets/title_nt.bin
+cuts0_tiles   assets/cuts0_tiles.bin
+cuts0_nt      assets/cuts0_nt.bin
+cuts1_tiles   assets/cuts1_tiles.bin
+cuts1_nt      assets/cuts1_nt.bin
+cuts2_tiles   assets/cuts2_tiles.bin
+cuts2_nt      assets/cuts2_nt.bin
+textscr_tiles assets/textscr_tiles.bin
+# Texts (texts/custom_texts.h, by cstr2bin)
+texts       data/texts.bin

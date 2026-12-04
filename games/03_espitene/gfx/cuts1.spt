@@ -1,0 +1,17 @@
+# Espitene - SMS picture: cuts1 (smsgfx script)
+# nes/cuts1.png (256x240), rows 16..207 (the SMS shows 192 lines). Its own
+# tiles from tile 0 and its own palette; the screen font (font_cuts.png: the NES font of the pictures in the cutscene palette)
+# comes first, so its space is tile 0 and text prints with ul_attr = 0.
+# No sprites are on while it shows; the game loads its tiles again.
+
+PREFIX cuts1
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+OPEN font_cuts.png
+CHARSET scrfont, 0, 0, 32, 2
+
+OPEN nes/cuts1.png
+SCREEN cuts1, 0, 16, 32, 24, ../dev/assets/cuts1_nt.bin RLE
+
+OUTPUT ../dev/assets/cuts1_tiles.bin, ../dev/assets/spr_none.bin, ../dev/assets/gfx_cuts1.h

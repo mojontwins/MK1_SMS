@@ -343,7 +343,11 @@ void game_loop (void) {
 		#endif
 		{
 		#ifdef MAP_SCROLL
-			scroll_player_room ();
+			// The game's hook runs here too: it can stop the room change
+			// (flick_override) and do its own (e.g. die below the map)
+			flick_override = 0;
+			#include "my/custom_flickscreen.h"
+			if (flick_override == 0) scroll_player_room ();
 		#else
 		flick_override = 0;
 		#include "my/custom_flickscreen.h"

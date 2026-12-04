@@ -75,3 +75,8 @@ games/*/dev/assets/res_code.txt
 games/*/dev/assets/sections.h
 games/*/dev/cheril_scroll
 tools/sections
+# Espitene: generated texts and enemy headers; behs.h is source
+games/03_espitene/dev/assets/custom_texts.h
+games/03_espitene/dev/assets/enems*.h
+!games/03_espitene/dev/assets/behs.h
+games/*/dev/espitene

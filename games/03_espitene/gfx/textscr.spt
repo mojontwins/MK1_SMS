@@ -1,0 +1,13 @@
+# Espitene - SMS text screens (zone / act, zone select, game over, the end)
+# (smsgfx script). The NES printed them with the game font (nes/font.png),
+# whose tiles include some graphics ([ ] ^ draw the zone banner). Its own
+# copy (font_text.png: in the NES title palette, as the NES showed them).
+
+PREFIX textscr
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+OPEN font_text.png
+CHARSET textfont, 0, 0, 32, 2
+
+OUTPUT ../dev/assets/textscr_tiles.bin, ../dev/assets/spr_none.bin, ../dev/assets/gfx_textscr.h

@@ -1,0 +1,17 @@
+# Espitene - SMS picture: title (smsgfx script)
+# nes/title.png (256x240), rows 24..215 (the SMS shows 192 lines). Its own
+# tiles from tile 0 and its own palette; the screen font (font_title.png: the NES font of the pictures in the title palette)
+# comes first, so its space is tile 0 and text prints with ul_attr = 0.
+# No sprites are on while it shows; the game loads its tiles again.
+
+PREFIX title
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+OPEN font_title.png
+CHARSET scrfont, 0, 0, 32, 2
+
+OPEN nes/title.png
+SCREEN title, 0, 24, 32, 24, ../dev/assets/title_nt.bin RLE
+
+OUTPUT ../dev/assets/title_tiles.bin, ../dev/assets/spr_none.bin, ../dev/assets/gfx_title.h

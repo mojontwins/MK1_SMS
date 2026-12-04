@@ -1,0 +1,24 @@
+# Espitene - SMS background tiles for tileset 3 (smsgfx script)
+# ts3.png: the NES tileset as the game shows it (nes/nes2sms.py), 16 x 2
+# metatiles. Background tiles start at 256 (sprites use 0..255): the font is
+# 256..319 (loaded on its own, font.spt: BGPAL keeps its colours in entries
+# 0, 1, and BGSKIP leaves it out of this .bin), then the 32 metatiles.
+
+PREFIX ts3
+BGBASE 256
+BGPAL 0,0,0  255,255,255
+BGSKIP 64
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+OPEN font.png
+CHARSET font, 0, 0, 32, 2
+
+OPEN ts3.png
+METATILES ts3, 0, 0, 16, 2
+
+# Palette variants (row 0 = colour in ts3.png, row 1 = the variant)
+PALVARIANT 3a, remap_bg_ts3_3a.png
+
+TMAPSOUT ../dev/assets/ts3_tmaps.bin
+OUTPUT ../dev/assets/ts3_tiles.bin, ../dev/assets/spr_none.bin, ../dev/assets/gfx_ts3.h

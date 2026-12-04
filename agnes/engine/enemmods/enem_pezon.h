@@ -33,7 +33,9 @@ switch (_en_state) {
 			_en_mx = _en_my;
 			
 		} else {
-			en_spr = PEZONS_BASE_SPRID + (_enf_vy >= -64);
+			// SMS: not "+ (_enf_vy >= -64)": sccz80 miscompiles a signed
+			// comparison used as a value (it gave 16, not 1). docs/FINDINGS.md
+			en_spr = PEZONS_BASE_SPRID; if (_enf_vy >= -64) ++ en_spr;
 		}
 		break;
 }

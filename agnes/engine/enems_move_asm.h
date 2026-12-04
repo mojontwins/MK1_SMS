@@ -29,22 +29,20 @@
 
 #if defined (ENEMS_MOVE_ASM) && ( \
 	!defined (ENEMS_MAY_DIE) || \
-	defined (ENABLE_SIMPLE_WARPERS) || \
-	defined (ENEMS_INVINCIBILITY) || defined (ENEMS_CAN_RESPAWN) || \
+	defined (ENEMS_CAN_RESPAWN) || \
 	defined (PLAYER_PUNCHES) || defined (PLAYER_KICKS) || \
 	defined (ENABLE_SHOOTIES) || defined (ENABLE_PUNCHIES) || \
 	defined (ENABLE_HOMING_FANTY) || \
-	defined (ENABLE_TIMED_FANTY) || \
-	defined (ENABLE_PEZONS) || defined (ENABLE_CHAC_CHAC) || \
-	defined (ENABLE_MONOCOCOS) || defined (ENABLE_CATACROCKS) || \
-	defined (ENABLE_BOIOIONG) || defined (SPR_STREAM_ENEMS) || \
+	(defined (ENABLE_TIMED_FANTY) && !defined (FANTY_PRECALC)) || \
+	defined (ENABLE_CHAC_CHAC) || \
+	defined (BOIOIONG_AUTO_RESPAWN) || defined (SPR_STREAM_ENEMS) || \
 	defined (PLAYER_SAFE_LANDING) || \
 	(!defined (PLAYER_TOP_DOWN) && ( \
 		!defined (PLAYER_HAS_JUMP) || defined (PLAYER_AUTO_JUMP) || \
-		defined (PLAYER_SPINS) || defined (PLAYER_STEPS_STRICT) || \
+		defined (PLAYER_STEPS_STRICT) || \
 		defined (PLAYER_STEPS_MIN_KILLABLE))) || \
 	(defined (PLAYER_STEPS_ON_ENEMS) && ENEMS_COLLISION_VSTRETCH_FG < 0) || \
-	(defined (ENABLE_FANTY) && (!defined (FANTY_COLLIDES) || !defined (FANTY_WITH_FACING) || defined (FANTY_FAST_ANIM))) \
+	((defined (ENABLE_FANTY) || defined (ENABLE_TIMED_FANTY)) && (!defined (FANTY_COLLIDES) || !defined (FANTY_WITH_FACING))) \
 	)
 	#error "ENEMS_MOVE_ASM: this configuration uses enemy features the asm enems_move does not have yet. Remove ENEMS_MOVE_ASM from config.h (the C version is used), or extend engine/enems_move_asm.h."
 #endif
@@ -59,13 +57,112 @@
 			defc EM_SCROLL = 0
 	#endasm
 #endif
-#ifdef ENABLE_FANTY
+#if defined (ENABLE_FANTY) || defined (ENABLE_TIMED_FANTY)
 	#asm
 			defc EM_FANTY = 1
 	#endasm
 #else
 	#asm
 			defc EM_FANTY = 0
+	#endasm
+#endif
+#ifdef ENABLE_TIMED_FANTY
+	#asm
+			defc EM_TIMED_FANTY = 1
+	#endasm
+#else
+	#asm
+			defc EM_TIMED_FANTY = 0
+	#endasm
+#endif
+#ifdef FANTY_FAST_ANIM
+	#asm
+			defc EM_FANTY_FAST_ANIM = 1
+	#endasm
+#else
+	#asm
+			defc EM_FANTY_FAST_ANIM = 0
+	#endasm
+#endif
+#ifdef ENEMS_INVINCIBILITY
+	#asm
+			defc EM_INVINCIBILITY = 1
+	#endasm
+#else
+	#asm
+			defc EM_INVINCIBILITY = 0
+	#endasm
+#endif
+#ifdef PLAYER_SPINS
+	#asm
+			defc EM_SPINS = 1
+	#endasm
+#else
+	#asm
+			defc EM_SPINS = 0
+	#endasm
+#endif
+#ifdef ENABLE_SIMPLE_WARPERS
+	#asm
+			defc EM_WARPERS = 1
+	#endasm
+#else
+	#asm
+			defc EM_WARPERS = 0
+	#endasm
+#endif
+#ifdef SIMPLE_WARPERS_FIRE_BUTTON
+	#asm
+			defc EM_WARPERS_FIRE = 1
+	#endasm
+#else
+	#asm
+			defc EM_WARPERS_FIRE = 0
+	#endasm
+#endif
+#ifdef ENABLE_PEZONS
+	#asm
+			defc EM_PEZONS = 1
+	#endasm
+#else
+	#asm
+			defc EM_PEZONS = 0
+	#endasm
+#endif
+#ifdef ENABLE_MONOCOCOS
+	#asm
+			defc EM_MONOCOCOS = 1
+	#endasm
+#else
+	#asm
+			defc EM_MONOCOCOS = 0
+	#endasm
+#endif
+#ifdef MONOCOCO_TYPE_A
+	#asm
+			defc EM_MONOCOCO_A = 1
+	#endasm
+#else
+	#asm
+			defc EM_MONOCOCO_A = 0
+	#endasm
+#endif
+#ifdef ENABLE_CATACROCKS
+	#asm
+			defc EM_CATACROCKS = 1
+	#endasm
+#else
+	#asm
+			defc EM_CATACROCKS = 0
+	#endasm
+#endif
+#ifdef ENABLE_BOIOIONG
+	#asm
+			defc EM_BOIOIONG = 1
+	#endasm
+#else
+	#asm
+			defc EM_BOIOIONG = 0
 	#endasm
 #endif
 #ifdef FANTY_COLLIDES
@@ -454,10 +551,15 @@ void enems_move (void) {
 			; switch (_en_t & 63) {
 			;	case 1: case 2: case 3: case 4: enem_linear.h
 			;	case 5: enem_steady_shooter.h
-			;	case 6: enem_fanty.h
+			;	case 6: enem_fanty.h (enem_timed_fanty.h)
 			;	case 7: enem_pursuers.h
 			;	case 8: enem_saw.h
+			;	case 9: enem_pezon.h
+			;	case 11: enem_monococo.h
+			;	case 12: enem_catacrock.h
+			;	case 13: enem_boioiong.h
 			;	case 20: enem_compiled.h
+			;	case 0x3f: simple warpers
 			; }
 			ld	a, (__en_t)
 			and	63
@@ -483,6 +585,29 @@ void enems_move (void) {
 				cp	20
 				jp	z, em_compiled
 		ENDIF
+		IF EM_PEZONS
+				cp	9
+				jp	z, em_pezon
+		ENDIF
+		IF EM_MONOCOCOS
+				cp	11
+				jp	z, em_monococo
+		ENDIF
+		IF EM_CATACROCKS
+				cp	12
+				jp	z, em_catacrock
+		ENDIF
+		IF EM_BOIOIONG
+				cp	13
+				jp	z, em_boioiong
+		ENDIF
+		IF EM_WARPERS
+				;	case 0x3f: en_spr = SIMPLE_WARPERS_BASE_SPRID; break;
+				cp	0x3f
+				jr	nz, em_switched
+				ld	a, SIMPLE_WARPERS_BASE_SPRID
+				ld	(_en_spr), a
+		ENDIF
 
 		.em_switched
 			; Store corrent sprite frame as calculated
@@ -500,6 +625,32 @@ void enems_move (void) {
 			ld	a, (_pkill)
 			or	a
 			jp	nz, em_bullets
+
+		IF EM_WARPERS
+				; Warp player?
+				; if (_en_t == 0xff) {
+				;	if (collide () && (pad_this_frame & PAD_B)) {	(PAD_B: SIMPLE_WARPERS_FIRE_BUTTON)
+				;		(enems_warp (): n_pant, player position, player_stop, b_button = 0)
+				;		break;
+				;	}
+				;	goto skipdo;
+				; }
+				ld	a, (__en_t)
+				inc	a
+				jr	nz, em_wp_no
+				call	_collide
+				ld	a, l
+				or	a
+				jp	z, em_render
+			IF EM_WARPERS_FIRE
+					ld	a, (_pad_this_frame)
+					and	PAD_B
+					jp	z, em_render
+			ENDIF
+				call	_enems_warp
+				jp	em_done
+			.em_wp_no
+		ENDIF
 
 		IF !EM_TOP_DOWN
 				; Moving platforms
@@ -571,6 +722,36 @@ void enems_move (void) {
 				ld	hl, 0
 				ld	(_pvy), hl
 			.em_pl_end
+
+			IF EM_SPINS
+					; if (pgotten) pspin = 0;
+					ld	a, (_pgotten)
+					or	a
+					jr	z, em_spin1
+					xor	a
+					ld	(_pspin), a
+				.em_spin1
+			ENDIF
+		ENDIF
+
+		IF EM_INVINCIBILITY
+				; Invincible
+				; if (en_invincible [gpit]) {
+				;	-- en_invincible [gpit];
+				;	if (half_life) en_spr = 0xff;
+				; }
+				ld	hl, _en_invincible
+				call	em_idx
+				ld	a, (hl)
+				or	a
+				jr	z, em_inv1
+				dec	(hl)
+				ld	a, (_half_life)
+				or	a
+				jr	z, em_inv1
+				ld	a, 0xff
+				ld	(_en_spr), a
+			.em_inv1
 		ENDIF
 
 			; Is enemy collidable? If not, exit
@@ -606,6 +787,47 @@ void enems_move (void) {
 				cp	2
 				jp	nz, em_render
 			.em_k1s
+		ENDIF
+		IF EM_PEZONS
+				; || (_en_t == 9 && _en_state == 0)
+				ld	a, (__en_t)
+				cp	9
+				jr	nz, em_k1p
+				ld	a, (__en_state)
+				or	a
+				jp	z, em_render
+			.em_k1p
+		ENDIF
+		IF EM_MONOCOCOS
+				; || (_en_t == 11 && _en_mx != 2)
+				;	(_en_mx, as the NES engine: the state is in _en_state)
+				ld	a, (__en_t)
+				cp	11
+				jr	nz, em_k1m
+				ld	a, (__en_mx)
+				cp	2
+				jp	nz, em_render
+			.em_k1m
+		ENDIF
+		IF EM_CATACROCKS
+				; || (_en_t == 12 && _en_state != 1)
+				ld	a, (__en_t)
+				cp	12
+				jr	nz, em_k1c
+				ld	a, (__en_state)
+				dec	a
+				jp	nz, em_render
+			.em_k1c
+		ENDIF
+		IF EM_BOIOIONG
+				; || (_en_t == 13 && _en_ct == 0)
+				ld	a, (__en_t)
+				cp	13
+				jr	nz, em_k1b
+				ld	a, (__en_ct)
+				or	a
+				jp	z, em_render
+			.em_k1b
 		ENDIF
 
 		IF EM_STEPS
@@ -651,6 +873,14 @@ void enems_move (void) {
 					ld	a, (__en_t)
 					cp	8
 					jp	z, em_st_no
+			ENDIF
+			IF EM_INVINCIBILITY
+					;	&& en_invincible [gpit] == 0
+					ld	hl, _en_invincible
+					call	em_idx
+					ld	a, (hl)
+					or	a
+					jp	nz, em_st_no
 			ENDIF
 
 				;	if (res_on || res_disable) (resonators)
@@ -758,6 +988,14 @@ void enems_move (void) {
 				ld	a, (__en_t)
 				cp	8
 				jp	z, em_render
+		ENDIF
+		IF EM_INVINCIBILITY
+				; || en_invincible [gpit]
+				ld	hl, _en_invincible
+				call	em_idx
+				ld	a, (hl)
+				or	a
+				jp	nz, em_render
 		ENDIF
 			; }
 
@@ -905,6 +1143,7 @@ void enems_move (void) {
 				cp	EN_SLOTS
 				jp	c, em_slot
 				; }
+			.em_done
 				; scroll_en_player_ctx ();
 				; scr_dx = pdx; scr_dy = pdy; cs_dx = cs_dy = 0;
 				call	em_player_ctx
@@ -918,6 +1157,8 @@ void enems_move (void) {
 				ret
 		ELSE
 				jp	em_slot
+			.em_done
+				ret
 		ENDIF
 
 			; ----------------------------------------------------------------------------
@@ -1126,6 +1367,16 @@ void enems_move (void) {
 					; frame in _en_mx / _en_my, sub-pixel rests (0..63) in _en_x2 / _en_y2.
 					; ----------------------------------------------------------------------------
 				.em_fanty
+				IF EM_TIMED_FANTY
+						; Timed fanties wait: if (_en_ct) -- _en_ct; else { (the motion) }
+						ld	a, (__en_ct)
+						or	a
+						jr	z, em_ft_go
+						dec	a
+						ld	(__en_ct), a
+						jp	em_fanty_spr
+					.em_ft_go
+				ENDIF
 					; Modify v
 					; if (prx < _en_x || (prx == _en_x && ((unsigned char) px & 63) < _en_x2)) {
 					;	_en_mx -= FANTY_A; if (_en_mx < -FANTY_MAXV) _en_mx = -FANTY_MAXV;
@@ -1799,12 +2050,17 @@ void enems_move (void) {
 			ENDIF
 
 			.em_fanty_spr
-				; en_fr = (_en_x >> 3) & 1;
-				ld	a, (__en_x)
-				rrca
-				rrca
-				rrca
-				and	1
+			IF EM_FANTY_FAST_ANIM
+					; en_fr = half_life;
+					ld	a, (_half_life)
+			ELSE
+					; en_fr = (_en_x >> 3) & 1;
+					ld	a, (__en_x)
+					rrca
+					rrca
+					rrca
+					and	1
+			ENDIF
 				ld	(_en_fr), a
 
 				; rda = (prx < _en_x); enems_facing ();
@@ -2490,6 +2746,660 @@ void enems_move (void) {
 				add	a, b
 				ld	(_en_spr), a
 				jp	em_switched
+		ENDIF
+
+		IF EM_PEZONS
+				; ----------------------------------------------------------------------------
+				; enem_pezon.h - Jumpin pezons (type 9). _enf_y, _enf_vy: 10.6 ints.
+				; ----------------------------------------------------------------------------
+			.em_pezon
+				; Set occluding sprite @ origin
+				; oam_index = oam_meta_spr (_en_x1, scr_y (_en_y1), oam_index, spr_enems [ENEMS_OCCLUDING_CELL]);
+				ld	a, (__en_x1)
+				ld	l, a
+				push	hl				; x
+			IF EM_SCROLL
+					ld	a, (__en_y1)
+					ld	l, a
+					call	_scr_y
+			ELSE
+					ld	a, (__en_y1)
+					add	a, 0 + SPRITE_ADJUST
+					ld	l, a
+			ENDIF
+				push	hl				; y
+				ld	a, (_oam_index)
+				ld	l, a
+				push	hl				; sprid
+				ld	hl, (_spr_enems)
+				ld	de, ENEMS_OCCLUDING_CELL * 2
+				add	hl, de
+				ld	e, (hl)
+				inc	hl
+				ld	d, (hl)
+				push	de				; data
+				call	_oam_meta_spr
+				ld	a, l
+				ld	(_oam_index), a
+
+				; switch (_en_state) {
+				ld	a, (__en_state)
+				or	a
+				jr	z, em_pz0
+				dec	a
+				jr	z, em_pz1
+				jp	em_pz_end
+
+			.em_pz0
+				;	case 0:	Idling
+				;		if (_en_mx) {
+				;			-- _en_mx;
+				;		} else {
+				;			_en_state = 1;
+				;			_enf_y = _en_y1 << 6;
+				;			_enf_vy = -PEZON_THRUST;
+				;			sfx_play (SFX_FLOAT, 1);
+				;		}
+				;		break;
+				ld	a, (__en_mx)
+				or	a
+				jr	z, em_pz01
+				dec	a
+				ld	(__en_mx), a
+				jp	em_pz_end
+			.em_pz01
+				ld	a, 1
+				ld	(__en_state), a
+				ld	a, (__en_y1)
+				ld	l, a
+				ld	h, 0
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				ld	(__enf_y), hl
+				ld	hl, -PEZON_THRUST
+				ld	(__enf_vy), hl
+				ld	hl, SFX_FLOAT
+				push	hl
+				ld	hl, 1
+				push	hl
+				call	_sfx_play
+				jp	em_pz_end
+
+			.em_pz1
+				;	case 1: on air
+				;		_enf_vy += PEZON_G;
+				;		if (_enf_vy > PEZON_VY_FALLING_MAX) _enf_vy = PEZON_VY_FALLING_MAX;
+				ld	hl, (__enf_vy)
+				ld	de, PEZON_G
+				add	hl, de
+				ld	de, PEZON_VY_FALLING_MAX + 1
+				call	em_lt16
+				jr	c, em_pz11
+				ld	hl, PEZON_VY_FALLING_MAX
+			.em_pz11
+				ld	(__enf_vy), hl
+				;		_enf_y += _enf_vy;
+				;		_en_y = _enf_y >> 6;
+				ex	de, hl
+				ld	hl, (__enf_y)
+				add	hl, de
+				ld	(__enf_y), hl
+				call	em_asr6
+				ld	a, l
+				ld	(__en_y), a
+				;		if (_en_y >= _en_y1) {
+				;			_en_state = 0;
+				;			_en_mx = _en_my;
+				;		} else {
+				;			en_spr = PEZONS_BASE_SPRID + (_enf_vy >= -64);
+				;		}
+				ld	b, a
+				ld	a, (__en_y1)
+				ld	c, a
+				ld	a, b
+				cp	c
+				jr	c, em_pz12
+				xor	a
+				ld	(__en_state), a
+				ld	a, (__en_my)
+				ld	(__en_mx), a
+				jr	em_pz_end
+			.em_pz12
+				ld	hl, (__enf_vy)
+				ld	de, -64
+				call	em_lt16				; carry: _enf_vy < -64
+				ld	a, PEZONS_BASE_SPRID + 1
+				sbc	a, 0
+				ld	(_en_spr), a
+				; }
+
+			.em_pz_end
+				; _en_facing = 0;
+				xor	a
+				ld	(__en_facing), a
+				jp	em_switched
+		ENDIF
+
+		IF EM_MONOCOCOS
+				; ----------------------------------------------------------------------------
+				; enem_monococo.h - All hail the monococo! (type 11)
+				; ----------------------------------------------------------------------------
+			.em_monococo
+				; Counter & state change
+				; -- _en_ct; if (!_en_ct) {
+				;	_en_state = (_en_state + 1) & 3;
+				;	_en_ct = monococo_state_times [_en_state] - (rand8 () & 0x15);
+				; }
+				ld	hl, __en_ct
+				dec	(hl)
+				jr	nz, em_mc1
+				ld	a, (__en_state)
+				inc	a
+				and	3
+				ld	(__en_state), a
+				call	_rand8
+				ld	a, l
+				and	0x15
+				ld	b, a
+				ld	a, (__en_state)
+				ld	e, a
+				ld	d, 0
+				ld	hl, _monococo_state_times
+				add	hl, de
+				ld	a, (hl)
+				sub	b
+				ld	(__en_ct), a
+			.em_mc1
+
+				; Shoot
+				; if (_en_state == 2 && _en_ct == MONOCOCO_FIRE_COCO_AT) {
+				;	rdx = _en_x + 4; rdy = _en_y + 4;
+				;	enems_shoot_aimed ();	(scroller: also from the other room)
+				;	cocos_shoot_aimed ();	(flick screen)
+				; }
+				ld	a, (__en_state)
+				cp	2
+				jr	nz, em_mc2
+				ld	a, (__en_ct)
+				cp	MONOCOCO_FIRE_COCO_AT
+				jr	nz, em_mc2
+				ld	a, (__en_x)
+				add	a, 4
+				ld	(_rdx), a
+				ld	a, (__en_y)
+				add	a, 4
+				ld	(_rdy), a
+			IF EM_SCROLL
+					call	_enems_shoot_aimed
+			ELSE
+					call	_cocos_shoot_aimed
+			ENDIF
+			.em_mc2
+
+				; Sprite
+				; rda = (prx < rdx); enems_facing ();
+				;	(rdx: as the NES engine, set when it last shot)
+				ld	a, (_rdx)
+				ld	b, a
+				ld	a, (_prx)
+				cp	b
+				ld	a, 0
+				rla
+				ld	(_rda), a
+				add	a, a
+				add	a, a
+				ld	(__en_facing), a
+				ld	c, a
+
+				; frame_counter >> 5 & 1, for case 2
+				ld	a, (_frame_counter)
+				rlca
+				rlca
+				rlca
+				and	1
+				ld	b, a
+
+			IF EM_MONOCOCO_A
+					; if (((_en_state == 1 || _en_state == 3) && half_life) || _en_state == 2) {
+					;	en_spr = MONOCOCO_BASE_SPRID + _en_facing + ((frame_counter >> 5) & 1);
+					; }
+					ld	a, (__en_state)
+					cp	2
+					jr	z, em_mc3
+					and	1
+					jp	z, em_switched
+					ld	a, (_half_life)
+					or	a
+					jp	z, em_switched
+				.em_mc3
+					ld	a, MONOCOCO_BASE_SPRID
+					add	a, c
+					add	a, b
+					ld	(_en_spr), a
+			ELSE
+					; en_spr = MONOCOCO_BASE_SPRID + _en_facing;
+					; switch (_en_state) {
+					;	case 0: en_spr += 9; break;
+					;	case 1: case 3: en_spr += 8; break;
+					;	case 2: en_spr += ((frame_counter >> 5) & 1); break;
+					; }
+					ld	a, (__en_state)
+					or	a
+					jr	nz, em_mc4
+					ld	b, 9
+					jr	em_mc5
+				.em_mc4
+					cp	2
+					jr	z, em_mc5
+					ld	b, 8
+				.em_mc5
+					ld	a, MONOCOCO_BASE_SPRID
+					add	a, c
+					add	a, b
+					ld	(_en_spr), a
+			ENDIF
+				jp	em_switched
+		ENDIF
+
+		IF EM_CATACROCKS
+				; ----------------------------------------------------------------------------
+				; enem_catacrock.h - Appear, fall, and catacrock (type 12). _enf_y, _enf_vy.
+				; ----------------------------------------------------------------------------
+			.em_catacrock
+				; switch (_en_state) {
+				ld	a, (__en_state)
+				or	a
+				jr	z, em_cc0
+				dec	a
+				jr	z, em_cc1
+				dec	a
+				jr	z, em_cc2
+				jp	em_cc_end
+
+			.em_cc0
+				;	case 0: Idling.
+				;		if (_en_ct) _en_ct --; else {
+				;			_en_state = 1;
+				;			_enf_y = _en_y << FIXBITS; _enf_vy = 0;
+				;		}
+				;		break;
+				ld	hl, __en_ct
+				ld	a, (hl)
+				or	a
+				jr	z, em_cc01
+				dec	(hl)
+				jp	em_cc_end
+			.em_cc01
+				ld	a, 1
+				ld	(__en_state), a
+				ld	a, (__en_y)
+				ld	l, a
+				ld	h, 0
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				ld	(__enf_y), hl
+				ld	hl, 0
+				ld	(__enf_vy), hl
+				jp	em_cc_end
+
+			.em_cc1
+				;	case 1: Falling
+				;		_enf_vy += CATACROCK_G; if (_enf_vy > CATACROCK_MAX_V) _enf_vy = CATACROCK_MAX_V;
+				;		_enf_y += _enf_vy; _en_y = _enf_y >> FIXBITS;
+				ld	hl, (__enf_vy)
+				ld	de, CATACROCK_G
+				add	hl, de
+				ld	de, CATACROCK_MAX_V + 1
+				call	em_lt16
+				jr	c, em_cc11
+				ld	hl, CATACROCK_MAX_V
+			.em_cc11
+				ld	(__enf_vy), hl
+				ex	de, hl
+				ld	hl, (__enf_y)
+				add	hl, de
+				ld	(__enf_y), hl
+				call	em_asr6
+				ld	a, l
+				ld	(__en_y), a
+				;		if (_en_y > _en_y2) {
+				;			_en_state = 2;
+				;			_en_ct = CATACROCK_CROCK_FRAMES;
+				;			_en_y = _en_y2;
+				;		}
+				;		break;
+				ld	b, a
+				ld	a, (__en_y2)
+				cp	b
+				jr	nc, em_cc_end			; _en_y2 >= _en_y
+				ld	(__en_y), a
+				ld	a, 2
+				ld	(__en_state), a
+				ld	a, CATACROCK_CROCK_FRAMES
+				ld	(__en_ct), a
+				jr	em_cc_end
+
+			.em_cc2
+				;	case 2: Catacrock
+				;		if (_en_ct) _en_ct --; else {
+				;			_en_state = 0;
+				;			_en_ct = CATACROCK_WAIT;	(_en_mx)
+				;			_en_y = _en_y1;
+				;		}
+				ld	hl, __en_ct
+				ld	a, (hl)
+				or	a
+				jr	z, em_cc21
+				dec	(hl)
+				jr	em_cc_end
+			.em_cc21
+				ld	(__en_state), a
+				ld	a, (__en_mx)
+				ld	(hl), a
+				ld	a, (__en_y1)
+				ld	(__en_y), a
+				; }
+
+			.em_cc_end
+				; en_spr = _en_state + CATACROCK_BASE_SPRID;
+				ld	a, (__en_state)
+				add	a, CATACROCK_BASE_SPRID
+				ld	(_en_spr), a
+				jp	em_switched
+		ENDIF
+
+		IF EM_BOIOIONG
+				; ----------------------------------------------------------------------------
+				; enem_boioiong.h - Boioiongs bounce around until a timer runs out (type
+				; 13). _enf_x, _enf_y, _enf_vx, _enf_vy: 10.6 ints.
+				; ----------------------------------------------------------------------------
+			.em_boioiong
+				; if (_en_ct) {
+				;	_en_ct --;
+				ld	hl, __en_ct
+				ld	a, (hl)
+				or	a
+				jp	z, em_switched
+				dec	(hl)
+
+				; Vertical movement & collision
+				; _enf_vy += BOIOIONG_G; if (_enf_vy > BOIOIONG_VY_MAX) _enf_vy = BOIOIONG_VY_MAX;
+				ld	hl, (__enf_vy)
+				ld	de, BOIOIONG_G
+				add	hl, de
+				ld	de, BOIOIONG_VY_MAX + 1
+				call	em_lt16
+				jr	c, em_bo1
+				ld	hl, BOIOIONG_VY_MAX
+			.em_bo1
+				ld	(__enf_vy), hl
+				; _enf_y += _enf_vy;
+				; if (_enf_y < 0) _enf_y = 0;
+				; if (_enf_y > (192 << FIXBITS)) _enf_y = (192 << FIXBITS);
+				ex	de, hl
+				ld	hl, (__enf_y)
+				add	hl, de
+				ld	de, 192 << FIXBITS
+				call	em_clamp16
+				ld	(__enf_y), hl
+
+				; _en_y = _enf_y >> FIXBITS; _en_x = _enf_x >> FIXBITS;
+				call	em_asr6
+				ld	a, l
+				ld	(__en_y), a
+				ld	hl, (__enf_x)
+				call	em_asr6
+				ld	a, l
+				ld	(__en_x), a
+
+				; cx1 = _en_x >> 4; cx2 = (_en_x + 15) >> 4; rda = 0;
+				ld	b, 0
+				call	em_sh4
+				ld	(_cx1), a
+				ld	a, (__en_x)
+				ld	b, 15
+				call	em_sh4
+				ld	(_cx2), a
+				xor	a
+				ld	(_rda), a
+
+				; if (_enf_vy > 0) {
+				;	cy1 = cy2 = (_en_y + 15) >> 4;
+				;	rda = 13; rds = -16;
+				; } else if (_enf_vy < 0) {
+				;	cy1 = cy2 = _en_y >> 4;
+				;	rda = 9; rds = 16;
+				; }
+				ld	hl, (__enf_vy)
+				ld	a, h
+				or	l
+				jr	z, em_bo_h0
+				bit	7, h
+				jr	nz, em_bo2
+				ld	a, (__en_y)
+				ld	b, 15
+				call	em_sh4
+				ld	c, 13
+				ld	b, -16
+				jr	em_bo3
+			.em_bo2
+				ld	a, (__en_y)
+				ld	b, 0
+				call	em_sh4
+				ld	c, 9
+				ld	b, 16
+			.em_bo3
+				ld	(_cy1), a
+				ld	(_cy2), a
+				ld	a, c
+				ld	(_rda), a
+				ld	a, b
+				ld	(_rds), a
+
+				; if (rda) {
+				;	cm_two_points ();
+				;	if ((at1 & rda) || (at2 & rda)) {
+				;		_en_y = rds + (cy1 << 4);
+				;		_enf_vy = -_enf_vy;
+				;	}
+				; }
+				call	_cm_two_points
+				ld	a, (_at1)
+				ld	b, a
+				ld	a, (_at2)
+				or	b
+				ld	b, a
+				ld	a, (_rda)
+				and	b
+				jr	z, em_bo_h0
+				ld	a, (_cy1)
+				add	a, a
+				add	a, a
+				add	a, a
+				add	a, a
+				ld	b, a
+				ld	a, (_rds)
+				add	a, b
+				ld	(__en_y), a
+				ld	hl, (__enf_vy)
+				call	em_neg16
+				ld	(__enf_vy), hl
+			.em_bo_h0
+
+				; _enf_y = _en_y << FIXBITS;
+				ld	a, (__en_y)
+				ld	l, a
+				ld	h, 0
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				ld	(__enf_y), hl
+
+				; Horizontal movement & collision
+				; _enf_x += _enf_vx;
+				; _en_x = _enf_x >> FIXBITS;		(before the clamp, as the C)
+				; if (_enf_x < 0) _enf_x = 0;
+				; if (_enf_x > (240 << FIXBITS)) _enf_x = (240 << FIXBITS);
+				ld	hl, (__enf_x)
+				ld	de, (__enf_vx)
+				add	hl, de
+				push	hl
+				call	em_asr6
+				ld	a, l
+				ld	(__en_x), a
+				pop	hl
+				ld	de, 240 << FIXBITS
+				call	em_clamp16
+				ld	(__enf_x), hl
+
+				; cy1 = _en_y >> 4; cy2 = (_en_y + 15) >> 4; rda = 0;
+				ld	a, (__en_y)
+				ld	b, 0
+				call	em_sh4
+				ld	(_cy1), a
+				ld	a, (__en_y)
+				ld	b, 15
+				call	em_sh4
+				ld	(_cy2), a
+				xor	a
+				ld	(_rda), a
+
+				; if (_enf_vx) {
+				;	if (_enf_vx > 0) {
+				;		cx1 = cx2 = (_en_x + 15) >> 4; rds = -16;
+				;	} else {
+				;		cx1 = cx2 = _en_x >> 4; rds = 16;
+				;	}
+				;	cm_two_points ();
+				;	if ((at1 | at2) & 9) {
+				;		_en_x = rds + (cx1 << 4);
+				;		_enf_vx = -_enf_vx;
+				;	}
+				; }
+				ld	hl, (__enf_vx)
+				ld	a, h
+				or	l
+				jr	z, em_bo_spr0
+				bit	7, h
+				jr	nz, em_bo4
+				ld	a, (__en_x)
+				ld	b, 15
+				call	em_sh4
+				ld	b, -16
+				jr	em_bo5
+			.em_bo4
+				ld	a, (__en_x)
+				ld	b, 0
+				call	em_sh4
+				ld	b, 16
+			.em_bo5
+				ld	(_cx1), a
+				ld	(_cx2), a
+				ld	a, b
+				ld	(_rds), a
+				call	_cm_two_points
+				ld	a, (_at1)
+				ld	b, a
+				ld	a, (_at2)
+				or	b
+				and	9
+				jr	z, em_bo_spr0
+				ld	a, (_cx1)
+				add	a, a
+				add	a, a
+				add	a, a
+				add	a, a
+				ld	b, a
+				ld	a, (_rds)
+				add	a, b
+				ld	(__en_x), a
+				ld	hl, (__enf_vx)
+				call	em_neg16
+				ld	(__enf_vx), hl
+			.em_bo_spr0
+
+				; _enf_x = _en_x << FIXBITS;
+				ld	a, (__en_x)
+				ld	l, a
+				ld	h, 0
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				ld	(__enf_x), hl
+
+				; Sprite
+				; if (_en_ct > 50 || half_life) {
+				;	en_spr = _en_s + ((frame_counter >> 2) & 1);
+				; }
+				ld	a, (__en_ct)
+				cp	51
+				jr	nc, em_bo6
+				ld	a, (_half_life)
+				or	a
+				jp	z, em_switched
+			.em_bo6
+				ld	a, (_frame_counter)
+				rrca
+				rrca
+				and	1
+				ld	b, a
+				ld	a, (__en_s)
+				add	a, b
+				ld	(_en_spr), a
+				; }
+				jp	em_switched
+		ENDIF
+
+		IF EM_PEZONS | EM_CATACROCKS | EM_BOIOIONG
+				; L = the low byte of HL >> 6 (a 10.6 int to pixels; H is not set):
+				; bits 6..13 of HL are bits 8..15 of HL << 2
+			.em_asr6
+				add	hl, hl
+				add	hl, hl
+				ld	l, h
+				ret
+		ENDIF
+
+		IF EM_BOIOIONG
+				; HL = -HL
+			.em_neg16
+				xor	a
+				sub	l
+				ld	l, a
+				sbc	a, a
+				sub	h
+				ld	h, a
+				ret
+
+				; HL = HL clamped to 0 .. DE (signed HL, DE > 0)
+			.em_clamp16
+				bit	7, h
+				jr	z, em_cl1
+				ld	hl, 0
+				ret
+			.em_cl1
+				push	hl
+				or	a
+				sbc	hl, de
+				pop	hl
+				ret	c
+				ret	z
+				ex	de, hl
+				ret
 		ENDIF
 
 		IF !EM_TOP_DOWN

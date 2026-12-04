@@ -314,9 +314,12 @@
 
 #define ENEMS_OCCLUDING_CELL			33	// If you use pezons or saws you need a flame for occlusion
 
-//#define ENEMS_MOVE_ASM				// SMS: enems_move () in Z80 (engine/enems_move_asm.h).
+#ifndef TEST_C_ENEMS						// (build.sh -DTEST_C_ENEMS: the C versions, for A/B tests)
+	#define ENEMS_MOVE_ASM				// SMS: enems_move () in Z80 (engine/enems_move_asm.h).
 										// Undefine to use the C version in engine/enengine.h.
-										// TODO: the asm does not have this game's enemies yet.
+	#define COCOS_DO_ASM				// SMS: cocos_do () in Z80 (engine/cocos_do_asm.h).
+										// Undefine to use the C version in engine/cocos.h.
+#endif
 
 // Beware: only activate this if enemies are killable by any means:
 //#define ENEMIES_SUFFER_ON_PLAYER_COLLISION
@@ -336,6 +339,7 @@
 #define FANTY_A 						4
 #define FANTY_MAXV 						48
 #define FANTY_FAST_ANIM						// If defined, cells A/B are changed every frame (for transparency effects)
+#define FANTY_PRECALC					// SMS: 8-bit fanties: no fixed point (enem_fanty_precalc.h)
 
 #define FANTY_DISTANCE					80
 #define FANTY_V_RETREAT					16

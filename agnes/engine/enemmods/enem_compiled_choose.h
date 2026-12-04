@@ -48,7 +48,12 @@ switch (rda & 0xc0) {	// Command
 			_en_x1 =0x3f - rda; // 0 for 1, 1 for 2, 2 for 4, 3 for 8
 		} else {
 			// FIRE
-			rdx = _en_x + 4; rdy = _en_y + 4; cocos_shoot_aimed ();
+			rdx = _en_x + 4; rdy = _en_y + 4;
+			#ifdef MAP_SCROLL
+				enems_shoot_aimed ();	// SMS: also from the other room
+			#else
+				cocos_shoot_aimed ();
+			#endif
 		}
 		
 		break;

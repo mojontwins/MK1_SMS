@@ -8,6 +8,11 @@
 	// Exactly the motion of the 10.6 version (FIXBITS 6).
 	// SMS: the Z80 version is in engine/enems_move_asm.h.
 
+	#ifdef ENABLE_TIMED_FANTY
+		// Timed fanties wait _en_ct frames first (enem_timed_fanty.h)
+		if (_en_ct) _en_ct --; else {
+	#endif
+
 	// Modify v (the player is behind if he is, with the sub-pixel rest)
 
 	if (prx < _en_x || (prx == _en_x && ((unsigned char) px & 63) < _en_x2)) {
@@ -95,6 +100,10 @@
 				en_cttouched [gpit] = 8;
 				enems_kill ();
 			}
+		}
+	#endif
+
+	#ifdef ENABLE_TIMED_FANTY
 		}
 	#endif
 

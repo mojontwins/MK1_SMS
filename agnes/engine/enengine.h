@@ -151,7 +151,7 @@
 			defc EN_FP_BY_TYPE = 0
 	#endasm
 #endif
-#if defined (ENABLE_FANTY) || defined (ENABLE_HOMING_FANTY) || defined (ENABLE_TIMED_FANTY)
+#if ((defined (ENABLE_FANTY) || defined (ENABLE_TIMED_FANTY)) && !defined (FANTY_PRECALC)) || defined (ENABLE_HOMING_FANTY)
 	#asm
 			defc EN_FP_6 = 1
 	#endasm
@@ -1055,6 +1055,16 @@ void enems_player_collision (void) {
 #endif
 
 #ifdef ENEMS_MOVE_ASM
+	#ifdef ENABLE_SIMPLE_WARPERS
+		// The asm enems_move found the player warping (simple warpers)
+		void enems_warp (void) {
+			n_pant = _en_mx; on_pant = 0xff;
+			prx = _en_x2; px = prx << FIXBITS;
+			pry = _en_y2; py = pry << FIXBITS;
+			player_stop ();
+			b_button = 0;
+		}
+	#endif
 	#ifdef ENABLE_COMPILED_ENEMS
 		// The asm enems_move runs compiled enemies; choosing the next command
 		// stays in C.
@@ -1201,7 +1211,12 @@ void enems_move (void) {
 
 					#ifdef ENABLE_TIMED_FANTY
 						case 6:
-							#include "engine/enemmods/enem_timed_fanty.h"
+							#ifdef FANTY_PRECALC
+								// SMS: the 8-bit fanty, with the timer (enem_fanty_precalc.h)
+								#include "engine/enemmods/enem_fanty_precalc.h"
+							#else
+								#include "engine/enemmods/enem_timed_fanty.h"
+							#endif
 							break;
 					#endif
 

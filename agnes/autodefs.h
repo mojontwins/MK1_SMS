@@ -122,8 +122,8 @@
 	#error "FANTY_PRECALC: FANTY_MAXV + FANTY_A must fit in a signed char"
 #endif
 
-// FANTY_PRECALC fanties do not use fixed point
-#if (defined (ENABLE_FANTY) && !defined (FANTY_PRECALC)) || defined (ENABLE_HOMING_FANTY) || defined (ENABLE_TIMED_FANTY) || defined (ENABLE_BOIOIONG) || defined (ENABLE_CATACROCKS)
+// FANTY_PRECALC fanties (timed ones too) do not use fixed point
+#if ((defined (ENABLE_FANTY) || defined (ENABLE_TIMED_FANTY)) && !defined (FANTY_PRECALC)) || defined (ENABLE_HOMING_FANTY) || defined (ENABLE_BOIOIONG) || defined (ENABLE_CATACROCKS) || defined (ENABLE_PEZONS)
 	#define ENEMS_NEED_FP
 #endif
 

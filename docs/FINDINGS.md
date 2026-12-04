@@ -828,3 +828,4 @@ A/B: identical game RAM and sprite sets, Cheril and Helmet (scroll); name table 
 - `rawmapchrrom` created an empty file for a map it could not open (the list said `level00.map`, the file is `level00.MAP`: Linux is case sensitive). It stops now, and `build.sh` finds each file's real case.
 - `ab_test.py`: compares the game's whole BSS (it stopped at $CE0A), ignores `en_behptr` (pointers into ROM).
 A/B identical: C vs Z80 enemies, player and room decorations, on every level, flick and with test sections (every row a section).
+- Monococos: the NES engine made them touchable only when `_en_mx` was 2 (a leftover from when the state was kept there), so in practice almost never. Now it tests `_en_state`: they hurt (and can be killed) while they are out (state 2), C and Z80.

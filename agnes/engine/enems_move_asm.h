@@ -799,12 +799,12 @@ void enems_move (void) {
 			.em_k1p
 		ENDIF
 		IF EM_MONOCOCOS
-				; || (_en_t == 11 && _en_mx != 2)
-				;	(_en_mx, as the NES engine: the state is in _en_state)
+				; || (_en_t == 11 && _en_state != 2)
+				;	(only while out: the NES engine tested _en_mx by mistake)
 				ld	a, (__en_t)
 				cp	11
 				jr	nz, em_k1m
-				ld	a, (__en_mx)
+				ld	a, (__en_state)
 				cp	2
 				jp	nz, em_render
 			.em_k1m

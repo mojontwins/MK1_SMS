@@ -286,13 +286,306 @@ irq_norow:
         ;     word per character row, 64 bytes apart) for a horizontal scroller.
         ld      a, (hal_col_len)
         or      a
-        jr      z, irq_nocol
+        jp      z, irq_nocol
         ld      b, a
         xor     a
         ld      (hal_col_len), a
         ld      hl, (hal_col_src)
         ld      de, (hal_col_vram)
         ld      c, VDP_DATA
+        ld      a, b
+        cp      24
+        jp      nz, irq_col
+        ; 24 rows (the whole screen): unrolled
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        ld      a, e
+        out     (VDP_CTRL), a
+        ld      a, d
+        or      $40
+        out     (VDP_CTRL), a
+        outi
+        ld      a, e                    ; (time between the two data writes;
+        add     a, 64                   ; OUTI changes the carry: test it first)
+        ld      e, a
+        jr      nc, ASMPC + 3
+        inc     d
+        outi
+        jp      irq_nocol
 irq_col:
         ld      a, e
         out     (VDP_CTRL), a

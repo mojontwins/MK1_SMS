@@ -44,6 +44,37 @@ void spr_stream (const unsigned char *meta) __z88dk_fastcall {
 			EXTERN	lib_locate
 			EXTERN	_hal_slot2
 			ld	(ss_meta), hl
+
+			; Fast path: a cell held by a slot already (the usual case: the
+			; same frame as last time) is found by its pointer, no scan
+			ex	de, hl					; DE = meta
+			ld	hl, _spr_stream_meta
+			ld	b, SPR_STREAM_CACHE
+		.ss_fast
+			ld	a, (hl)
+			inc	hl
+			cp	e
+			jr	nz, ss_fast_next
+			ld	a, (hl)
+			cp	d
+			jr	z, ss_fast_hit
+		.ss_fast_next
+			inc	hl
+			djnz	ss_fast
+			jr	ss_fast_no
+		.ss_fast_hit
+			ld	a, SPR_STREAM_CACHE		; entry in use?
+			sub	b
+			ld	l, a
+			ld	h, 0
+			ld	bc, _spr_stream_slot
+			add	hl, bc
+			ld	a, (hl)
+			or	a
+			jp	nz, ss_end					; already there
+		.ss_fast_no
+			ex	de, hl					; HL = meta
+
 		.ss_scan
 			ld	a, (hl)
 			cp	$80

@@ -253,23 +253,25 @@ unsigned char scr_y (unsigned char y) __z88dk_fastcall {
 			ld	(_hal_spr_dx), de
 			ld	de, (_scr_dy)
 			add	hl, de
-			ld	de, SPRITE_ADJUST
-			add	hl, de			; HL = t
-			push	hl
-			ld	de, 16
-			add	hl, de			; t + 16 in 0..207 <=> on screen
+			ld	de, SPRITE_ADJUST + 16
+			add	hl, de			; HL = t + 16: 0..207 <=> on screen
 			ld	a, h
 			or	a
-			ld	a, 0			; (not xor a: A = H would say "visible")
-			jr	nz, scry_out
+			jr	nz, scry_no
 			ld	a, l
 			cp	208
-			ld	a, 0
-			jr	nc, scry_out
-			inc	a
+			jr	nc, scry_no
+			ld	a, 1
 		.scry_out
 			ld	(_scr_vis), a
-			pop	hl
+			ld	a, l
+			sub	16			; L = t (the caller takes the low byte)
+			ld	l, a
+			jr	scry_end
+		.scry_no
+			xor	a
+			jr	scry_out
+		.scry_end
 	#endasm
 }
 
@@ -439,24 +441,33 @@ void scroll_col_cell (void) {
 	#endasm
 }
 
-// H: character column sr_row (section-local) into row_buf, 24 words
+unsigned int sb_base;					// scroll_col_build: c_ts_tmaps + half
+// H: character column sr_row (section-local) into row_buf, 24 words.
+// Unrolled: 12 metatile rows, the tile map pointer (c_ts_tmaps + half) in BC.
 void scroll_col_build (void) {
 	#asm
 			ld	hl, (_sr_row)
 			call	_scroll_col_cell
-			jr	c, scb_empty
-			ld	de, _row_buf
-			ld	b, 12
+			jp	c, scb_empty
 			ld	(_sb_half), a
-		.scb_loop
-			push	bc
-			push	hl
-			ld	a, (hl)			; metatile
-			call	_scroll_tmap		; HL = its 8 bytes
-			ld	a, (_sb_half)
 			ld	c, a
 			ld	b, 0
-			add	hl, bc			; + 0 / 2: the half
+			push	hl
+			ld	hl, (_c_ts_tmaps)
+			add	hl, bc
+			ld	(_sb_base), hl
+			ld	b, h
+			ld	c, l			; BC = c_ts_tmaps + half
+			pop	hl
+			ld	de, _row_buf
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
 			ldi
 			ldi				; top word
 			inc	hl
@@ -466,8 +477,205 @@ void scroll_col_build (void) {
 			pop	hl
 			ld	bc, 16
 			add	hl, bc			; next metatile row
-			pop	bc
-			djnz	scb_loop
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
+			ld	a, (hl)			; metatile
+			push	hl
+			ld	l, a
+			ld	h, 0
+			add	hl, hl
+			add	hl, hl
+			add	hl, hl			; * 8
+			add	hl, bc			; + c_ts_tmaps + half
+			ldi
+			ldi				; top word
+			inc	hl
+			inc	hl
+			ldi
+			ldi				; bottom word
+			pop	hl
+			ld	bc, 16
+			add	hl, bc			; next metatile row
+			ld	bc, (_sb_base)
 			ret
 		.scb_empty
 			ld	hl, _row_buf

@@ -47,24 +47,36 @@ attr_at:
         ld      l, a
         ld      a, (_sec_axis)
         or      a
-        ld      a, l
-        jr      nz, aa_h
-        add     a, a
-        add     a, a
-        add     a, a
-        add     a, a
-        or      c
-        push    de
-        ld      e, a
-        ld      d, 0
+        jr      nz, aa_hl
+        ld      a, l                    ; V: map_attr + cx + ((cy - 1) << 4)
         ld      hl, (_map_attr)
-        add     hl, de
-        ld      de, -16
-        add     hl, de
-        pop     de
+        dec     a
+        jp      m, aa_v0                ; cy 0: the row of walls above
+        add     a, a
+        add     a, a
+        add     a, a
+        add     a, a
+        or      c                       ; (cy - 1) * 16 + cx: 0 .. 207
+        add     a, l
+        ld      l, a
+        ld      a, (hl)
+        ret     nc
+        inc     h
         ld      a, (hl)
         ret
-aa_h:
+aa_v0:
+        ld      a, c
+        sub     16
+        add     a, l                    ; map_attr + cx - 16 (carry: no borrow)
+        ld      l, a
+        ld      a, (hl)
+        ret     c
+        dec     h
+        ld      a, (hl)
+        ret
+aa_hl:
+        ld      a, l
+aa_h:                                   ; H: A = cy, C = cx; rows as in flick screen
         cp      13
         jr      nc, aa_none
         or      a
@@ -75,28 +87,27 @@ aa_h0:
         add     a, a
         add     a, a
         add     a, a                    ; row * 16
-        push    de
-        ld      e, a
-        ld      d, 0
+        ld      l, a
         ld      a, c
         cp      16
         jr      nc, aa_seam
+        or      l                       ; row * 16 + cx: 0 .. 207
         ld      hl, (_map_attr)
 aa_read:
-        add     hl, de
-        ld      e, a
-        ld      d, 0
-        add     hl, de
-        pop     de
+        add     a, l
+        ld      l, a
+        ld      a, (hl)
+        ret     nc
+        inc     h
         ld      a, (hl)
         ret
 aa_seam:
         sub     16
+        or      l
         ld      hl, (_p_seam)
         inc     h
         dec     h
         jr      nz, aa_read
-        pop     de
         ld      a, 8                    ; no room there: a wall
         ret
 aa_none:
@@ -130,13 +141,126 @@ aa_0:
 _cm_two_points:
         ld      a, (_cy1)
         cp      ATTR_ROWS
-        jr      nc, ctp_out
+        jp      nc, ctp_out
+        ld      b, a
         ld      a, (_cy2)
         cp      ATTR_ROWS
-        jr      nc, ctp_out
+        jp      nc, ctp_out
+        IFDEF   MAP_SCROLL
+        ld      c, a                    ; B = cy1, C = cy2
+        ld      a, (_sec_axis)
+        or      a
+        jr      nz, ctp_h
+        ; Vertical section, both points inline: at = map_attr [cx + ((cy - 1) << 4)]
+        ; (the row above the room is cy 0: map_attr - 16 + cx)
+        ld      de, (_map_attr)
+        ld      hl, -16
+        add     hl, de
+        ex      de, hl                  ; DE = map_attr - 16
+        ld      a, b
+        add     a, a
+        add     a, a
+        add     a, a
+        add     a, a
+        ld      hl, _cx1
+        or      (hl)                    ; cy * 16 + cx: 0 .. 223
+        ld      l, a
+        ld      h, 0
+        add     hl, de
+        ld      a, (hl)
+        ld      (_at1), a
+        ld      a, c
+        add     a, a
+        add     a, a
+        add     a, a
+        add     a, a
+        ld      hl, _cx2
+        or      (hl)
+        ld      l, a
+        ld      h, 0
+        add     hl, de
+        ld      a, (hl)
+        ld      (_at2), a
+        ret
+ctp_h:
+        ; Horizontal section, both points inline (attr_at, aa_h)
+        ld      a, b                    ; point 1
+        cp      13
+        jr      nc, ctp_h1z
+        sub     1
+        adc     a, 0                    ; cy ? cy - 1 : 0
+        add     a, a
+        add     a, a
+        add     a, a
+        add     a, a
+        ld      l, a
+        ld      a, (_cx1)
+        cp      16
+        jr      nc, ctp_h1s
+        or      l                       ; row * 16 + cx
+        ld      hl, (_map_attr)
+ctp_h1r:
+        add     a, l
+        ld      l, a
+        jr      nc, ctp_h1n
+        inc     h
+ctp_h1n:
+        ld      a, (hl)
+ctp_h1w:
+        ld      (_at1), a
+        ld      a, c                    ; point 2
+        cp      13
+        jr      nc, ctp_h2z
+        sub     1
+        adc     a, 0                    ; cy ? cy - 1 : 0
+        add     a, a
+        add     a, a
+        add     a, a
+        add     a, a
+        ld      l, a
+        ld      a, (_cx2)
+        cp      16
+        jr      nc, ctp_h2s
+        or      l                       ; row * 16 + cx
+        ld      hl, (_map_attr)
+ctp_h2r:
+        add     a, l
+        ld      l, a
+        jr      nc, ctp_h2n
+        inc     h
+ctp_h2n:
+        ld      a, (hl)
+ctp_h2w:
+        ld      (_at2), a
+        ret
+ctp_h1z:
+        xor     a
+        jr      ctp_h1w
+ctp_h2z:
+        xor     a
+        jr      ctp_h2w
+ctp_h1s:
+        sub     16                      ; the room on the right (p_seam)
+        or      l
+        ld      hl, (_p_seam)
+        inc     h
+        dec     h
+        jr      nz, ctp_h1r
+        ld      a, 8
+        jr      ctp_h1w
+ctp_h2s:
+        sub     16
+        or      l
+        ld      hl, (_p_seam)
+        inc     h
+        dec     h
+        jr      nz, ctp_h2r
+        ld      a, 8
+        jr      ctp_h2w
+        ELSE
         ld      a, (_cx1)
         ld      c, a
-        ld      a, (_cy1)
+        ld      a, b
         call    attr_at
         ld      (_at1), a
         ld      a, (_cx2)
@@ -145,6 +269,7 @@ _cm_two_points:
         call    attr_at
         ld      (_at2), a
         ret
+        ENDIF
 ctp_out:
         xor     a
         ld      (_at1), a

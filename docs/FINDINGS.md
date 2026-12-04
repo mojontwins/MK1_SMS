@@ -799,3 +799,15 @@ GoddessR (NES) moves its fanties with a table of increments per speed (`enem_fan
 - C (`enem_fanty_precalc.h`) and Z80 (`enems_move_asm.h`) versions, A/B identical in Cheril and Helmet, flick and scroll.
 - Found on the way: the Z80 fanty block tested `IF EM_FANTY_COLLIDES`, a symbol that did not exist (z80asm took it as 0), so the new wall checks were left out until it was defined.
 Cheril, level 4, the fanty code: ~1,700 -> ~1,100 cycles a frame, records 1,900 -> 1,750. Long frames, NTSC: level 4 84 -> 38, level 2 92 -> 64.
+
+## 29. Collision lookup and scroller hot paths
+
+Scroll builds are the main versions from now on; flick builds are not checked unless asked.
+Cheril level 4 (PAL, random walk): idle time per frame 20,345 -> 22,414 cycles (~2,070 saved, 3% of a frame). Long frames, NTSC: level 4 38 -> 14, level 2 64 -> 33.
+- `cm_two_points` (scroll): one test of the axis, then both points inline (vertical: `map_attr - 16 + cy * 16 + cx`; horizontal: the flick rows, `p_seam` past column 15, out of line). `attr_at` (used by `cm_three_points`) no longer touches the stack. ~1,750 -> ~1,330.
+- `scroll_en_ctx`: the offsets of a room (`map_attr`, `en_dx`/`en_dy`, `scr_*`, `cs_*`) are the same for its three slots; they are worked out for the first and copied for the others (`sxc_room`, reset in `enems_move`). `px = prx << 6` unrolled.
+- `scr_y`: no stack, one add fewer (~25 cycles a call, 15-20 calls a frame).
+- `spr_stream`: the cell already in its slot (almost always) is found by its pointer before scanning the metasprite for the stream marker.
+- `scroll_col_build` unrolled (12 metatile rows, no calls); the HAL's vblank column copy unrolled for 24 rows. OUTI changes the carry flag (undocumented): the row address carry is tested before it.
+- Found on the way: resetting `sxc_room` after `xor a` in `enems_move` changed A, which the next lines store as 0 (`en_far`, `gpit`): the game never left its first frame. `ab_test.py` also ignores more pointers into ROM / RAM that move when code or variables are added (`_c_behs`, `_c_map`, `_c_pal_*`, `_spr_enems`, `ss_dst`, `ss_entry_p`).
+A/B: identical game RAM and sprite sets, Cheril and Helmet (scroll); name table checks clean but for the incoming column at the screen edge (snapshot timing).

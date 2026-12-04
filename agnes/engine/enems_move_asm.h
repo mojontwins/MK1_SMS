@@ -217,6 +217,12 @@ void enems_move (void) {
 				ld	(_pgtmy), hl
 		ENDIF
 
+		IF EM_SCROLL
+				; sxc_room = 0xfe;  (scroll_en_ctx: no room offsets yet this frame)
+				ld	a, $fe
+				ld	(_sxc_room), a
+		ENDIF
+
 			; touched = 0;
 			xor	a
 			ld	(_touched), a
@@ -1389,7 +1395,7 @@ void enems_move (void) {
 					sub	FANTY_A
 					ld	b, a
 					xor	$80
-					cp	(-FANTY_MAXV) ^ $80
+					cp	((-FANTY_MAXV) & $ff) ^ $80
 					ld	a, b
 					ret	nc
 					ld	a, -FANTY_MAXV

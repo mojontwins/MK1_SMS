@@ -848,8 +848,27 @@ void enems_player_collision (void) {
 	// same in asm): its half of the window, its offset on screen (en_dx /
 	// en_dy, scr_*, cs_d* for its shots), and the player as seen from its
 	// room along the axis (en_far)
+	// The offsets only depend on the room, so they are worked out once per
+	// room in each enems_move (sxc_room: the room they are for, 0xfe: none)
+	unsigned char sxc_room;
+	unsigned char *sxc_attr;
+	#if FIXBITS != 6
+		#error "scroll_en_ctx: sxc_fix is unrolled for FIXBITS 6"
+	#endif
+
 	void scroll_en_ctx (void) {
 		#asm
+				; Offsets of this room worked out already this frame?
+				ld	a, (_rdb)
+				ld	hl, _sxc_room
+				cp	(hl)
+				jr	nz, sxc_new
+				ld	hl, (_sxc_attr)
+				ld	(_map_attr), hl
+				jp	sxc_room
+			.sxc_new
+				ld	(hl), a
+
 				; if (rdb == cam_room) { map_attr = win_attr + 16; rds16 = win_d0; }
 				; else { map_attr = win_attr + 16 + 192; rds16 = win_d0 + SCROLL_EXT; }
 				ld	hl, (_win_d0)
@@ -869,6 +888,7 @@ void enems_player_collision (void) {
 				add	hl, bc
 			.sxc_near
 				ld	(_map_attr), de
+				ld	(_sxc_attr), de
 				ld	(_rds16), hl
 
 				; if (sec_axis) { en_dx = rds16; en_dy = 0; } else { en_dy = rds16; en_dx = 0; }
@@ -980,13 +1000,15 @@ void enems_player_collision (void) {
 				ret
 
 			.sxc_fix
-				; HL = A << FIXBITS
+				; HL = A << FIXBITS (6), unrolled
 				ld	l, a
 				ld	h, 0
-				ld	b, FIXBITS
-			.sxc_fix_loop
 				add	hl, hl
-				djnz	sxc_fix_loop
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
+				add	hl, hl
 				ret
 
 			.sxc_done
@@ -1049,6 +1071,9 @@ void enems_move (void) {
 
 	// Updates sprites
 	touched = 0;
+	#ifdef MAP_SCROLL
+		sxc_room = 0xfe;		// scroll_en_ctx: no room offsets yet this frame
+	#endif
 #ifdef MAP_SCROLL
 	// Scroller: 6 slots, two rooms. The HAL rotates the sprite order already.
 	en_far = 0;

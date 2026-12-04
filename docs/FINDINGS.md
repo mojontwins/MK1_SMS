@@ -811,3 +811,20 @@ Cheril level 4 (PAL, random walk): idle time per frame 20,345 -> 22,414 cycles (
 - `scroll_col_build` unrolled (12 metatile rows, no calls); the HAL's vblank column copy unrolled for 24 rows. OUTI changes the carry flag (undocumented): the row address carry is tested before it.
 - Found on the way: resetting `sxc_room` after `xor a` in `enems_move` changed A, which the next lines store as 0 (`en_far`, `gpit`): the game never left its first frame. `ab_test.py` also ignores more pointers into ROM / RAM that move when code or variables are added (`_c_behs`, `_c_map`, `_c_pal_*`, `_spr_enems`, `ss_dst`, `ss_entry_p`).
 A/B: identical game RAM and sprite sets, Cheril and Helmet (scroll); name table checks clean but for the incoming column at the screen edge (snapshot timing).
+
+## 30. Espitene: the third game, 256 KB
+
+`games/03_espitene`: 18 levels (6 worlds × 2 acts + a boss), 256 KB ROM, scroll build only (`dev/build.sh` / `.bat`, sections from `sections.txt`).
+- Graphics: `gfx/nes/nes2sms.py` (one-off) draws each NES tileset from the CHR, the metatile maps and the level's palette, so the SMS pictures look as the game did (ts5 was drawn in an import palette). The NES palette variants (`palts2a`, `3a`, `4a`, `5a`, `5c`, `palss0a`, `1`, `2`) become colour remaps (`PALVARIANT`); where one colour went to two different ones in a variant it is split into two SMS colours first. The colours that cycle (worlds 2 and 4, the final boss) get entries of their own, found by colour at the level start.
+- Sprites: one set per world group and the bosses (`SPRSET`), labels per set; Espinete is streamed. Common 79 tiles, sets 40..87.
+- Pictures: each has its own tiles, palette and font (the NES font drawn in the palette it was shown in); text screens use the NES game font at tile 256 so the sprite tiles stay.
+- Rings: `tg_all` (24 bytes a room in RAM) already keeps what was collected in every room; no copy of the map in RAM is needed (it would not fit: 5,760 bytes).
+- Fixed ROM: the C enemies did not fit; the game's own routines went to the code bank (`my/espi_routines.h`, ring, bridges, Somari). With the asm enemies and player there are ~2.6 KB free.
+- The asm `enems_move` gained timed fanties (8-bit `FANTY_PRECALC` motion with the timer), pezons, monococos, catacrocks, boioiongs, simple warpers, enemy invincibility, spins. Pezons need fixed point: `ENEMS_NEED_FP` did not list them.
+- sccz80 miscompiles a signed int comparison with a negative constant used as a value: `PEZONS_BASE_SPRID + (_enf_vy >= -64)` gave +16. Written as an `if`.
+- `PLAYER_MOVE_ASM`: gravity, vertical and horizontal moves and collisions in Z80 (`playermods/player_*_asm.h`), for side view with the MK2 jump.
+- Room decorations (`my/map_renderer_customization.h`) in Z80: the scroller decodes rooms during play. Same random numbers (`hal_seed` is public now).
+- HAL: `hal_split (line, x)` (line interrupt, the NES sprite-0 split: the water strip of Broken Fridge), `hal_backdrop (c)` (border colour; Espitene puts each level's NES backdrop colour in sprite entry 0).
+- `rawmapchrrom` created an empty file for a map it could not open (the list said `level00.map`, the file is `level00.MAP`: Linux is case sensitive). It stops now, and `build.sh` finds each file's real case.
+- `ab_test.py`: compares the game's whole BSS (it stopped at $CE0A), ignores `en_behptr` (pointers into ROM).
+A/B identical: C vs Z80 enemies, player and room decorations, on every level, flick and with test sections (every row a section).

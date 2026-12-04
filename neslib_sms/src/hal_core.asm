@@ -63,7 +63,7 @@
         PUBLIC  _oam_clear, _oam_size, _oam_spr, _oam_meta_spr, _oam_hide_rest
         PUBLIC  _pal_all, _pal_bg, _pal_spr, _pal_col, _pal_clear, _pal_bright
         PUBLIC  _pad_poll, _pad_trigger, _pad_state
-        PUBLIC  _scroll, _split, _nt_row_upload, _vram_job, _hal_job_n, _spr_tiles_at
+        PUBLIC  _scroll, _split, _hal_split, _nt_row_upload, _vram_job, _hal_job_n, _spr_tiles_at
         PUBLIC  _bank_bg, _bank_spr, _bankswitch
         PUBLIC  _rand8, _rand16, _set_rand, hal_seed
         PUBLIC  _set_vram_update, _vram_adr, _vram_put, _vram_fill, _vram_inc
@@ -87,12 +87,18 @@ _hal_irq:
         push    af
         in      a, (VDP_CTRL)           ; acknowledge; bit 7 = frame interrupt
         or      a
-        jp      p, irq_line             ; line interrupt: nothing to do (yet)
+        jp      p, irq_line             ; line interrupt: the split (hal_split)
         call    hal_vblank
-irq_line:
+irq_done:
         pop     af
         ei
         reti
+irq_line:                               ; the lines from the split on: their H scroll
+        ld      a, (hal_split_x)
+        out     (VDP_CTRL), a
+        ld      a, $88
+        out     (VDP_CTRL), a
+        jr      irq_done
 
 hal_vblank:
 _hal_vblank:
@@ -660,6 +666,29 @@ irq_nojob:
         ld      a, $89
         out     (VDP_CTRL), a
 
+        ; --- the split (hal_split): line counter (reg 10) and line IRQ (reg 0
+        ;     bit 4) for this frame
+        ld      a, (hal_split_line)
+        or      a
+        jr      z, irq_nosplit
+        dec     a
+        out     (VDP_CTRL), a
+        ld      a, $8a
+        out     (VDP_CTRL), a
+        ld      a, (hal_reg0)
+        or      $10
+        jr      irq_reg0
+irq_nosplit:
+        dec     a                       ; $ff: line counter off
+        out     (VDP_CTRL), a
+        ld      a, $8a
+        out     (VDP_CTRL), a
+        ld      a, (hal_reg0)
+irq_reg0:
+        out     (VDP_CTRL), a
+        ld      a, $80
+        out     (VDP_CTRL), a
+
 irq_sound:
         ; --- Pause: the NMI latch becomes PAD_START for exactly one frame, so
         ;     pad_poll/pad_trigger/pad_state agree within that frame
@@ -742,6 +771,13 @@ _ppu_off:
         call    _ppu_waitnmi_ei
         xor     a
         ld      (hal_on), a
+        ld      (hal_split_line), a     ; no split (and no line IRQs) while off:
+        ld      a, (hal_reg0)           ; the main code writes VRAM then
+        di
+        out     (VDP_CTRL), a
+        ld      a, $80
+        out     (VDP_CTRL), a
+        ei
         ld      a, $a0
 set_reg1:
         di
@@ -1368,6 +1404,7 @@ _hal_left_mask:
         jr      z, hlm_set
         ld      a, $26
 hlm_set:
+        ld      (hal_reg0), a           ; (the vblank writes reg 0 again: the split)
         di
         out     (VDP_CTRL), a
         ld      a, $80
@@ -1445,6 +1482,24 @@ _split:                                 ; callee (x, y): NES sprite-0 split; not
         pop     bc
         pop     bc
         jp      (hl)
+
+; void hal_split (unsigned char line, unsigned char x) __z88dk_callee
+; From screen line `line` (1..191) down, the picture is scrolled horizontally
+; to x (as scroll (): NES direction) instead of the frame scroll, from the
+; next frame on (a line interrupt). line 0: no split. Call it every frame or
+; once: it stays until changed. The main code must not write the VDP with
+; interrupts on while a split is set (the AGNES engine does not).
+_hal_split:
+        pop     hl
+        pop     bc                      ; C = x
+        pop     de                      ; E = line
+        push    hl
+        xor     a
+        sub     c
+        ld      (hal_split_x), a
+        ld      a, e
+        ld      (hal_split_line), a
+        ret
 
 ; ============================================================================
 ; Banks. The current slot-2 bank is shadowed in _hal_slot2 so the IRQ can
@@ -1724,6 +1779,8 @@ hal_col_len:    defb    0
 _hal_spr_dx:    defw    0               ; added to sprite X (oam_spr, oam_meta_spr)
 hal_scroll_x:   defb    0
 hal_scroll_y:   defb    0
+hal_split_line: defb    0               ; hal_split: 0 = off
+hal_split_x:    defb    0
 _hal_upd_buf:   defw    0
 _hal_upd_len:   defw    0
 hal_pad_state:  defs    4               ; state[2], trigger[2]
@@ -1736,6 +1793,7 @@ hal_jobs:       defs    5 * 4           ; HAL_JOBS records {vram, src, tiles}
 
         SECTION data_user               ; initialised (copied from ROM by crt0)
 hal_bright:     defb    4               ; normal brightness
+hal_reg0:       defb    $06             ; VDP reg 0 as set (left mask), for the vblank
 hal_seed:       defw    $a5c3           ; xorshift seed must not be 0
 
         SECTION rodata_user

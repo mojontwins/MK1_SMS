@@ -92,6 +92,13 @@ Like the NES, the SMS shows at most 8 sprites on a line; the 9th and later (in s
 - `oam_fix (sprid)` keeps the sprites before `sprid` (byte offset, as `oam_spr` returns) out of the rotation: they are sent first, in order, every frame, so they always have priority and never flicker. AGNES calls it right after drawing the player. `oam_clear ()` resets it to 0.
 - Side effect: overlapping sprites swap which one is in front from frame to frame.
 
+## Scrolling helpers, border, split
+
+- `hal_spr_dx`: added to the X of every sprite `oam_spr` / `oam_meta_spr` draw (a scroller sets it per object); pieces that end up outside 0..255 are left out.
+- `hal_left_mask (on)`: the leftmost 8 pixels in the border colour (VDP register 0 bit 5), to hide the column a horizontal scroller draws.
+- `hal_backdrop (c)`: the border colour is sprite palette entry `c` (VDP register 7). Entry 0 is transparent for sprites, so its colour is free for the border.
+- `hal_split (line, x)`: from screen line `line` down, the picture scrolls horizontally to `x` (NES direction, as `scroll`), with a line interrupt: the SMS form of the NES sprite-0 split. `line` 0 turns it off; `ppu_off` turns it off too. While a split is set, the main code must not write the VDP with interrupts on (the interrupt writes the H scroll register).
+
 ## Music and SFX data (PSGlib adapter)
 
 Each song or SFX is a PSGlib stream with a **1-byte rate header** (50 or 60) in front, as written by `tools/vgm2psg` (see `docs/MUSIC_TOOLS.md`). The adapter plays each stream at its authored rate on both NTSC and PAL consoles. It measures the display rate the first time music or SFX starts; call `snd_init()` at boot to do it up front.

@@ -82,6 +82,7 @@ Levels 2 and 4 have many fanties. Done: the tile collision lookup inlined per ax
 
 ## Not done yet
 
-- Horizontal sections: player bullets don't cross rooms (Cheril doesn't shoot).
+- Horizontal sections: player bullets don't cross rooms (Cheril and Espitene don't shoot).
+- Espitene: the ring Espinete drops goes away when he changes room (as on the NES, where it was a flick); the water split of Broken Fridge is off in vertical sections.
 - Tile chac-chacs (`ENABLE_TILE_CHAC_CHAC`) are not supported in a scroll build (`#error`).
 - Level design: the rooms were designed as separate screens; some enemy placements may need a look now that two rooms are visible at once.

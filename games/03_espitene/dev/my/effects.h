@@ -15,8 +15,15 @@
 	}
 
 	// Do a split in the fridge
-	// SMS: TODO, the water strip at the bottom moves with a line interrupt
-	// (the NES split at sprite 0). Not done yet: the strip is still.
+	// SMS: a line interrupt (hal_split) scrolls the water strip (the last row
+	// of the room, lines 176..191) by the frame counter, as the NES split at
+	// sprite 0 did. Not in vertical sections: the strip moves up and down
+	// with the map there.
+	if (water_strip
+		#ifdef MAP_SCROLL
+			&& (sec_axis == SCROLL_H || sec_len == 1)
+		#endif
+	) hal_split (176, real_frame_counter); else hal_split (0, 0);
 
 	// Level 5 flashing should be 50Hz in PAL and 60Hz in NTSC
 	// So we put it here.

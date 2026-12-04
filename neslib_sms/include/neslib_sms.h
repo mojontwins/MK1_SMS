@@ -13,7 +13,8 @@
 //  * music_play / sfx_play take librarian resource ids (agnes_lib).
 //  * bankswitch (b) maps a data bank in slot 2 (used by the former CHR-ROM
 //    data paths: maps and enemies now live in data banks).
-//  * vram_inc, bank_bg, bank_spr, oam_size, split: accepted, no effect.
+//  * vram_inc, bank_bg, bank_spr, oam_size, split: accepted, no effect (the
+//    SMS split is hal_split, below).
 //  * PAD_START = console Pause button (one frame per press). PAD_SELECT: none.
 
 #ifndef NESLIB_SMS_H
@@ -67,6 +68,9 @@ unsigned char pad_state (unsigned char pad) __z88dk_fastcall;
 
 void scroll (unsigned int x, unsigned int y) __z88dk_callee;
 void split (unsigned int x, unsigned int y) __z88dk_callee;
+// SMS split: from screen line `line` (1..191) down, the picture scrolls
+// horizontally to x (NES direction, as scroll) with a line interrupt; 0: off.
+void hal_split (unsigned char line, unsigned char x) __z88dk_callee;
 // SMS: copy len bytes (1..255) from src to VRAM at the next vblank, before the
 // scroll registers are written (a scroller's incoming name-table row).
 void nt_row_upload (unsigned int vram, const unsigned char *src, unsigned char len) __z88dk_callee;

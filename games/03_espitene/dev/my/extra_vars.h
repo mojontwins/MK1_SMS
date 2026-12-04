@@ -75,6 +75,7 @@ const unsigned char pal_cyc_ts4 [] = { 0x06, 0x0B, 0x3F };
 unsigned char pal_cyc_idx [3];
 unsigned char pal_elec_idx;
 unsigned char elec_tint;		// SMS: Ola K Ase is darker but while the rays are on
+unsigned char mrc_tog;			// SMS: my/map_renderer_customization.h (the tile the toggle switch takes away)
 
 // Custom bg for Ola K Ase Zone
 

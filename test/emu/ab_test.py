@@ -16,7 +16,8 @@ How it works:
   and shooting, enemies teleported to random places now and then, and at the
   end a "gallery": the player stands, turns and fires while enemies are put on
   his row (read from a first run of the reference build).
-- All game RAM ($C000-$CE0A) is recorded every game frame and compared.
+- All game RAM ($C000 to the end of the BSS) is recorded every game frame and
+  compared.
   Not compared: pointers into ROM (they move when code changes size), the
   sound driver and the HAL vblank counters (they run in the interrupt, so a
   lag frame shifts them), and collide_in scratch.
@@ -160,6 +161,9 @@ def main():
     ap.add_argument('--frames', type=int, default=2400)
     a = ap.parse_args()
     a.slots = 6 if a.mode == 'scroll' else 3
+    # Compare up to the end of the game's own RAM (sccz80's BSS) of the larger build
+    global RAM_B
+    RAM_B = max(RAM_B, max(symbols(m).get('__bss_compiler_tail', 0) for m in (a.ref_map, a.test_map)) - 1)
     os.makedirs(a.out, exist_ok=True)
     ign = ignored(a.ref_map) | ignored(a.test_map); names = bss_names(a.ref_map)   # both: HAL or sound data may sit at different places
     tm = layout(a.ref_map, a.test_map)

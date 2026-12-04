@@ -65,7 +65,7 @@
         PUBLIC  _pad_poll, _pad_trigger, _pad_state
         PUBLIC  _scroll, _split, _nt_row_upload, _vram_job, _hal_job_n, _spr_tiles_at
         PUBLIC  _bank_bg, _bank_spr, _bankswitch
-        PUBLIC  _rand8, _rand16, _set_rand
+        PUBLIC  _rand8, _rand16, _set_rand, hal_seed
         PUBLIC  _set_vram_update, _vram_adr, _vram_put, _vram_fill, _vram_inc
         PUBLIC  _vram_read, _vram_write, _unrle_vram
         PUBLIC  _memfill, _delay

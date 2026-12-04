@@ -68,6 +68,24 @@
 			defc EM_FANTY = 0
 	#endasm
 #endif
+#ifdef FANTY_COLLIDES
+	#asm
+			defc EM_FANTY_COLLIDES = 1
+	#endasm
+#else
+	#asm
+			defc EM_FANTY_COLLIDES = 0
+	#endasm
+#endif
+#ifdef FANTY_PRECALC
+	#asm
+			defc EM_FANTY_PRECALC = 1
+	#endasm
+#else
+	#asm
+			defc EM_FANTY_PRECALC = 0
+	#endasm
+#endif
 #ifdef FANTY_KILLED_BY_TILE
 	#asm
 			defc EM_FANTY_KILLED_BY_TILE = 1
@@ -1096,248 +1114,685 @@ void enems_move (void) {
 			jp	em_switched
 
 		IF EM_FANTY
-				; ----------------------------------------------------------------------------
-				; enem_fanty.h - Fanties (type 6). _enf_* are 10.6 fixed point ints.
-				; ----------------------------------------------------------------------------
-			.em_fanty
-				; Modify v
-				; if (px < _enf_x) {
-				;	_enf_vx -= FANTY_A; if (_enf_vx < -FANTY_MAXV) _enf_vx = -FANTY_MAXV;
-				; } else {
-				;	_enf_vx += FANTY_A; if (_enf_vx > FANTY_MAXV) _enf_vx = FANTY_MAXV;
-				; }
-				ld	hl, (_px)
-				ld	de, (__enf_x)
-				call	em_lt16
-				ld	hl, (__enf_vx)
-				call	em_fanty_v
-				ld	(__enf_vx), hl
-
-				; if (py < _enf_y) {
-				;	_enf_vy -= FANTY_A; if (_enf_vy < -FANTY_MAXV) _enf_vy = -FANTY_MAXV;
-				; } else {
-				;	_enf_vy += FANTY_A; if (_enf_vy > FANTY_MAXV) _enf_vy = FANTY_MAXV;
-				; }
-				ld	hl, (_py)
-				ld	de, (__enf_y)
-				call	em_lt16
-				ld	hl, (__enf_vy)
-				call	em_fanty_v
-				ld	(__enf_vy), hl
-
-				; Horizontal
-				; _enf_x += _enf_vx;
-				; if (_enf_x < 0) _enf_x = 0;
-				; if (_enf_x > 15360) _enf_x = 15360;
-				; _en_x = _enf_x >> 6;
-				ld	hl, (__enf_x)
-				ld	de, (__enf_vx)
-				ld	bc, 15360
-				call	em_fanty_pos
-				ld	(__enf_x), hl
-				call	em_hl_shr6
-				ld	(__en_x), a
-
-				; if (_enf_vx) {
-				ld	hl, (__enf_vx)
-				ld	a, h
-				or	l
-				jp	z, em_fa_v
-
-				;	cy1 = (_en_y + 4) >> 4;
-				;	cy2 = (_en_y + 11) >> 4;
-				ld	a, (__en_y)
-				ld	b, 4
-				call	em_sh4
-				ld	(_cy1), a
-				ld	a, (__en_y)
-				ld	b, 11
-				call	em_sh4
-				ld	(_cy2), a
-
-				;	if (_enf_vx > 0) {
-				;		cx1 = cx2 = (_en_x + 11) >> 4;
-				;		rda = ((cx2 - 1) << 4) + 4;
-				;	} else {
-				;		cx1 = cx2 = (_en_x + 4) >> 4;
-				;		rda = ((cx1 + 1) << 4) - 4;
-				;	}
-				bit	7, h
-				jr	nz, em_fa1
-				ld	a, (__en_x)
-				ld	b, 11
-				call	em_sh4
-				ld	(_cx1), a
-				ld	(_cx2), a
-				dec	a
-				add	a, a
-				add	a, a
-				add	a, a
-				add	a, a
-				add	a, 4
-				jr	em_fa2
-			.em_fa1
-				ld	a, (__en_x)
-				ld	b, 4
-				call	em_sh4
-				ld	(_cx1), a
-				ld	(_cx2), a
-				inc	a
-				add	a, a
-				add	a, a
-				add	a, a
-				add	a, a
-				sub	4
-			.em_fa2
-				ld	(_rda), a
-
-				;	cm_two_points ();
-				;	if ((at1 & 8) || (at2 & 8)) {
-				;		_enf_vx = -_enf_vx;
-				;		_en_x = rda;
-				;		_enf_x = rda << FIXBITS;
-				;	}
-				; }
-				call	_cm_two_points
-				ld	a, (_at1)
-				ld	b, a
-				ld	a, (_at2)
-				or	b
-				and	8
-				jr	z, em_fa_v
-				ld	hl, (__enf_vx)
-				call	em_neg_hl
-				ld	(__enf_vx), hl
-				ld	a, (_rda)
-				ld	(__en_x), a
-				call	em_a_shl6
-				ld	(__enf_x), hl
-
-			.em_fa_v
-				; Vertical
-				; _enf_y += _enf_vy;
-				; if (_enf_y < 0) _enf_y = 0;
-				; if (_enf_y > 11264) _enf_y = 11264;
-				; _en_y = _enf_y >> 6;
-				ld	hl, (__enf_y)
-				ld	de, (__enf_vy)
-				ld	bc, 11264
-				call	em_fanty_pos
-				ld	(__enf_y), hl
-				call	em_hl_shr6
-				ld	(__en_y), a
-
-				; if (_enf_vy) {
-				ld	hl, (__enf_vy)
-				ld	a, h
-				or	l
-				jp	z, em_fa_tile
-
-				;	cx1 = (_en_x + 4) >> 4;
-				;	cx2 = (_en_x + 11) >> 4;
-				ld	a, (__en_x)
-				ld	b, 4
-				call	em_sh4
-				ld	(_cx1), a
-				ld	a, (__en_x)
-				ld	b, 11
-				call	em_sh4
-				ld	(_cx2), a
-
-				;	if (_enf_vy > 0) {
-				;		rdb = 12;
-				;		cy1 = cy2 = (_en_y + 11) >> 4;
-				;		rda = ((cy2 - 1) << 4) + 4;
-				;	} else {
-				;		rdb = 8;
-				;		cy1 = cy2 = (_en_y + 4) >> 4;
-				;		rda = ((cy1 + 1) << 4) - 4;
-				;	}
-				bit	7, h
-				jr	nz, em_fa3
-				ld	a, 12
-				ld	(_rdb), a
-				ld	a, (__en_y)
-				ld	b, 11
-				call	em_sh4
-				ld	(_cy1), a
-				ld	(_cy2), a
-				dec	a
-				add	a, a
-				add	a, a
-				add	a, a
-				add	a, a
-				add	a, 4
-				jr	em_fa4
-			.em_fa3
-				ld	a, 8
-				ld	(_rdb), a
-				ld	a, (__en_y)
-				ld	b, 4
-				call	em_sh4
-				ld	(_cy1), a
-				ld	(_cy2), a
-				inc	a
-				add	a, a
-				add	a, a
-				add	a, a
-				add	a, a
-				sub	4
-			.em_fa4
-				ld	(_rda), a
-
-				;	cm_two_points ();
-				;	if ((at1 & rdb) || (at2 & rdb)) {
-				;		_enf_vy = -_enf_vy;
-				;		_en_y = rda;
-				;		_enf_y = rda << FIXBITS;
-				;	}
-				; }
-				call	_cm_two_points
-				ld	a, (_at1)
-				ld	b, a
-				ld	a, (_at2)
-				or	b
-				ld	b, a
-				ld	a, (_rdb)
-				and	b
-				jr	z, em_fa_tile
-				ld	hl, (__enf_vy)
-				call	em_neg_hl
-				ld	(__enf_vy), hl
-				ld	a, (_rda)
-				ld	(__en_y), a
-				call	em_a_shl6
-				ld	(__enf_y), hl
-
-			.em_fa_tile
-			IF EM_FANTY_KILLED_BY_TILE
-					; cx1 = (_en_x + 8) >> 4;
-					; cy1 = (_en_y + 8) >> 4;
-					; cm_two_points ();
-					; if (at1 & 1) {
-					;	en_cttouched [gpit] = 8;
-					;	enems_kill ();
+			IF EM_FANTY_PRECALC
+					; ----------------------------------------------------------------------------
+					; enem_fanty_precalc.h - Fanties (type 6), 8-bit: speeds in 1/64 px per
+					; frame in _en_mx / _en_my, sub-pixel rests (0..63) in _en_x2 / _en_y2.
+					; ----------------------------------------------------------------------------
+				.em_fanty
+					; Modify v
+					; if (prx < _en_x || (prx == _en_x && ((unsigned char) px & 63) < _en_x2)) {
+					;	_en_mx -= FANTY_A; if (_en_mx < -FANTY_MAXV) _en_mx = -FANTY_MAXV;
+					; } else {
+					;	_en_mx += FANTY_A; if (_en_mx > FANTY_MAXV) _en_mx = FANTY_MAXV;
 					; }
 					ld	a, (__en_x)
-					ld	b, 8
-					call	em_sh4
-					ld	(_cx1), a
+					ld	b, a
+					ld	a, (__en_x2)
+					ld	c, a
+					ld	a, (_px)
+					ld	e, a
+					ld	a, (_prx)
+					call	em_fp_cmp
+					ld	a, (__en_mx)
+					call	em_fp_v
+					ld	(__en_mx), a
+
+					; (the same with pry, py, _en_y, _en_y2, _en_my)
 					ld	a, (__en_y)
-					ld	b, 8
+					ld	b, a
+					ld	a, (__en_y2)
+					ld	c, a
+					ld	a, (_py)
+					ld	e, a
+					ld	a, (_pry)
+					call	em_fp_cmp
+					ld	a, (__en_my)
+					call	em_fp_v
+					ld	(__en_my), a
+
+					; rdc = 0;	Moved?
+					xor	a
+					ld	(_rdc), a
+
+					; Horizontal: 0 .. 240
+					; rds16 = _en_x2 + _en_mx; _en_x2 = rds16 & 63;
+					; rds16 = _en_x + (rds16 >> 6);
+					; if (rds16 < 0) { rds16 = 0; _en_x2 = 0; }
+					; else if (rds16 >= 240) { if (rds16 > 240 || _en_x2) { rds16 = 240; _en_x2 = 0; } }
+					; if (rds16 != _en_x) {
+					;	_en_x = rds16; rdc = 1;
+					ld	a, (__en_mx)
+					ld	c, a
+					ld	hl, __en_x2
+					ld	de, __en_x
+					ld	b, 240
+					call	em_fp_move
+					jp	z, em_fpr_v
+					ld	a, 1
+					ld	(_rdc), a
+
+				IF EM_FANTY_COLLIDES
+						;	cy1 = (_en_y + 4) >> 4;
+						;	cy2 = (_en_y + 11) >> 4;
+						ld	a, (__en_y)
+						ld	b, 4
+						call	em_sh4
+						ld	(_cy1), a
+						ld	a, (__en_y)
+						ld	b, 11
+						call	em_sh4
+						ld	(_cy2), a
+
+						;	if (_en_mx > 0) {
+						;		cx1 = cx2 = (_en_x + 11) >> 4;
+						;		rda = ((cx2 - 1) << 4) + 4;
+						;	} else {
+						;		cx1 = cx2 = (_en_x + 4) >> 4;
+						;		rda = ((cx1 + 1) << 4) - 4;
+						;	}
+						;	(it moved, so _en_mx is not 0)
+						ld	a, (__en_mx)
+						bit	7, a
+						jr	nz, em_fpr1
+						ld	a, (__en_x)
+						ld	b, 11
+						call	em_sh4
+						ld	(_cx1), a
+						ld	(_cx2), a
+						dec	a
+						add	a, a
+						add	a, a
+						add	a, a
+						add	a, a
+						add	a, 4
+						jr	em_fpr2
+					.em_fpr1
+						ld	a, (__en_x)
+						ld	b, 4
+						call	em_sh4
+						ld	(_cx1), a
+						ld	(_cx2), a
+						inc	a
+						add	a, a
+						add	a, a
+						add	a, a
+						add	a, a
+						sub	4
+					.em_fpr2
+						ld	(_rda), a
+
+						;	cm_two_points ();
+						;	if ((at1 & 8) || (at2 & 8)) {
+						;		_en_mx = -_en_mx;
+						;		_en_x = rda; _en_x2 = 0;
+						;	}
+						call	_cm_two_points
+						ld	a, (_at1)
+						ld	b, a
+						ld	a, (_at2)
+						or	b
+						and	8
+						jr	z, em_fpr_v
+						ld	a, (__en_mx)
+						neg
+						ld	(__en_mx), a
+						ld	a, (_rda)
+						ld	(__en_x), a
+						xor	a
+						ld	(__en_x2), a
+				ENDIF
+					; }
+
+				.em_fpr_v
+					; Vertical: 0 .. 176 (as above, _en_y2, _en_my)
+					ld	a, (__en_my)
+					ld	c, a
+					ld	hl, __en_y2
+					ld	de, __en_y
+					ld	b, 176
+					call	em_fp_move
+					jp	z, em_fpr_tile
+					ld	a, 1
+					ld	(_rdc), a
+
+				IF EM_FANTY_COLLIDES
+						;	cx1 = (_en_x + 4) >> 4;
+						;	cx2 = (_en_x + 11) >> 4;
+						ld	a, (__en_x)
+						ld	b, 4
+						call	em_sh4
+						ld	(_cx1), a
+						ld	a, (__en_x)
+						ld	b, 11
+						call	em_sh4
+						ld	(_cx2), a
+
+						;	if (_en_my > 0) {
+						;		rdb = 12;
+						;		cy1 = cy2 = (_en_y + 11) >> 4;
+						;		rda = ((cy2 - 1) << 4) + 4;
+						;	} else {
+						;		rdb = 8;
+						;		cy1 = cy2 = (_en_y + 4) >> 4;
+						;		rda = ((cy1 + 1) << 4) - 4;
+						;	}
+						ld	a, (__en_my)
+						bit	7, a
+						jr	nz, em_fpr3
+						ld	a, 12
+						ld	(_rdb), a
+						ld	a, (__en_y)
+						ld	b, 11
+						call	em_sh4
+						ld	(_cy1), a
+						ld	(_cy2), a
+						dec	a
+						add	a, a
+						add	a, a
+						add	a, a
+						add	a, a
+						add	a, 4
+						jr	em_fpr4
+					.em_fpr3
+						ld	a, 8
+						ld	(_rdb), a
+						ld	a, (__en_y)
+						ld	b, 4
+						call	em_sh4
+						ld	(_cy1), a
+						ld	(_cy2), a
+						inc	a
+						add	a, a
+						add	a, a
+						add	a, a
+						add	a, a
+						sub	4
+					.em_fpr4
+						ld	(_rda), a
+
+						;	cm_two_points ();
+						;	if ((at1 & rdb) || (at2 & rdb)) {
+						;		_en_my = -_en_my;
+						;		_en_y = rda; _en_y2 = 0;
+						;	}
+						call	_cm_two_points
+						ld	a, (_at1)
+						ld	b, a
+						ld	a, (_at2)
+						or	b
+						ld	b, a
+						ld	a, (_rdb)
+						and	b
+						jr	z, em_fpr_tile
+						ld	a, (__en_my)
+						neg
+						ld	(__en_my), a
+						ld	a, (_rda)
+						ld	(__en_y), a
+						xor	a
+						ld	(__en_y2), a
+				ENDIF
+					; }
+
+				.em_fpr_tile
+				IF EM_FANTY_KILLED_BY_TILE
+						; Only when it moved
+						; if (rdc) {
+						;	cx1 = (_en_x + 8) >> 4;
+						;	cy1 = (_en_y + 8) >> 4;
+						;	cm_two_points ();
+						;	if (at1 & 1) {
+						;		en_cttouched [gpit] = 8;
+						;		enems_kill ();
+						;	}
+						; }
+						ld	a, (_rdc)
+						or	a
+						jr	z, em_fpr5
+						ld	a, (__en_x)
+						ld	b, 8
+						call	em_sh4
+						ld	(_cx1), a
+						ld	a, (__en_y)
+						ld	b, 8
+						call	em_sh4
+						ld	(_cy1), a
+						call	_cm_two_points
+						ld	a, (_at1)
+						and	1
+						jr	z, em_fpr5
+						ld	hl, _en_cttouched
+						call	em_idx
+						ld	(hl), 8
+						call	_enems_kill
+					.em_fpr5
+				ENDIF
+					jp	em_fanty_spr
+
+					; A = p, B = pos, E = the low byte of p in fixed point, C = rest:
+					; carry = (p < pos || (p == pos && (E & 63) < rest))
+				.em_fp_cmp
+					cp	b
+					ret	nz
+					ld	a, e
+					and	63
+					cp	c
+					ret
+
+					; A = v, carry = (p < pos). Returns A = new v:
+					;   carry:    v -= FANTY_A; if (v < -FANTY_MAXV) v = -FANTY_MAXV;
+					;   no carry: v += FANTY_A; if (v > FANTY_MAXV) v = FANTY_MAXV;
+					;   (signed chars; FANTY_MAXV + FANTY_A fits)
+				.em_fp_v
+					jr	nc, em_fpv1
+					sub	FANTY_A
+					ld	b, a
+					xor	$80
+					cp	(-FANTY_MAXV) ^ $80
+					ld	a, b
+					ret	nc
+					ld	a, -FANTY_MAXV
+					ret
+				.em_fpv1
+					add	a, FANTY_A
+					ld	b, a
+					xor	$80
+					cp	(FANTY_MAXV + 1) ^ $80
+					ld	a, b
+					ret	c
+					ld	a, FANTY_MAXV
+					ret
+
+					; C = v, HL = &rest, DE = &pos, B = max:
+					;   t = rest + v; rest = t & 63; pos += t >> 6, 0 .. max (at max
+					;   with a rest: max, rest 0). Z if pos did not change.
+				.em_fp_move
+					ld	a, c
+					or	a
+					ld	a, (hl)
+					jp	m, em_fpm_neg
+					add	a, c				; t = 0 .. 190
+					ld	c, a
+					and	63
+					ld	(hl), a
+					ld	a, c
+					rlca
+					rlca
+					and	3				; t >> 6: 0 .. 2
+					jr	nz, em_fpm_mv
+					ld	a, (de)				; no move: at max, no rest
+					cp	b
+					jr	nz, em_fpm_0
+					ld	(hl), 0
+					jr	em_fpm_0
+				.em_fpm_mv
+					push	hl
+					ex	de, hl				; HL = &pos
+					add	a, (hl)
+					cp	b
+					jr	c, em_fpm_set			; < max
+					jr	nz, em_fpm_max			; > max
+					ex	(sp), hl			; = max: max only with no rest
+					ld	c, a
+					ld	a, (hl)
+					or	a
+					ld	a, c
+					ex	(sp), hl
+					jr	z, em_fpm_set
+				.em_fpm_max
+					ex	(sp), hl
+					ld	(hl), 0
+					ex	(sp), hl
+					ld	a, b
+					jr	em_fpm_set
+				.em_fpm_neg
+					add	a, c				; t = -127 .. 62
+					ld	c, a
+					and	63
+					ld	(hl), a
+					ld	a, c
+					or	a
+					jp	p, em_fpm_0			; t >= 0: no move
+					rlca
+					rlca
+					and	3
+					or	$fc				; t >> 6: -1 or -2
+					push	hl
+					ex	de, hl
+					add	a, (hl)
+					jr	c, em_fpm_set			; still >= 0
+					ex	(sp), hl
+					ld	(hl), 0
+					ex	(sp), hl
+					xor	a
+				.em_fpm_set
+					pop	de
+					cp	(hl)				; Z: the same as before
+					ld	(hl), a
+					ret
+				.em_fpm_0
+					xor	a
+					ret
+			ELSE
+					; ----------------------------------------------------------------------------
+					; enem_fanty.h - Fanties (type 6). _enf_* are 10.6 fixed point ints.
+					; ----------------------------------------------------------------------------
+				.em_fanty
+					; Modify v
+					; if (px < _enf_x) {
+					;	_enf_vx -= FANTY_A; if (_enf_vx < -FANTY_MAXV) _enf_vx = -FANTY_MAXV;
+					; } else {
+					;	_enf_vx += FANTY_A; if (_enf_vx > FANTY_MAXV) _enf_vx = FANTY_MAXV;
+					; }
+					ld	hl, (_px)
+					ld	de, (__enf_x)
+					call	em_lt16
+					ld	hl, (__enf_vx)
+					call	em_fanty_v
+					ld	(__enf_vx), hl
+
+					; if (py < _enf_y) {
+					;	_enf_vy -= FANTY_A; if (_enf_vy < -FANTY_MAXV) _enf_vy = -FANTY_MAXV;
+					; } else {
+					;	_enf_vy += FANTY_A; if (_enf_vy > FANTY_MAXV) _enf_vy = FANTY_MAXV;
+					; }
+					ld	hl, (_py)
+					ld	de, (__enf_y)
+					call	em_lt16
+					ld	hl, (__enf_vy)
+					call	em_fanty_v
+					ld	(__enf_vy), hl
+
+					; Horizontal
+					; _enf_x += _enf_vx;
+					; if (_enf_x < 0) _enf_x = 0;
+					; if (_enf_x > 15360) _enf_x = 15360;
+					; _en_x = _enf_x >> 6;
+					ld	hl, (__enf_x)
+					ld	de, (__enf_vx)
+					ld	bc, 15360
+					call	em_fanty_pos
+					ld	(__enf_x), hl
+					call	em_hl_shr6
+					ld	(__en_x), a
+
+					; if (_enf_vx) {
+					ld	hl, (__enf_vx)
+					ld	a, h
+					or	l
+					jp	z, em_fa_v
+
+					;	cy1 = (_en_y + 4) >> 4;
+					;	cy2 = (_en_y + 11) >> 4;
+					ld	a, (__en_y)
+					ld	b, 4
 					call	em_sh4
 					ld	(_cy1), a
+					ld	a, (__en_y)
+					ld	b, 11
+					call	em_sh4
+					ld	(_cy2), a
+
+					;	if (_enf_vx > 0) {
+					;		cx1 = cx2 = (_en_x + 11) >> 4;
+					;		rda = ((cx2 - 1) << 4) + 4;
+					;	} else {
+					;		cx1 = cx2 = (_en_x + 4) >> 4;
+					;		rda = ((cx1 + 1) << 4) - 4;
+					;	}
+					bit	7, h
+					jr	nz, em_fa1
+					ld	a, (__en_x)
+					ld	b, 11
+					call	em_sh4
+					ld	(_cx1), a
+					ld	(_cx2), a
+					dec	a
+					add	a, a
+					add	a, a
+					add	a, a
+					add	a, a
+					add	a, 4
+					jr	em_fa2
+				.em_fa1
+					ld	a, (__en_x)
+					ld	b, 4
+					call	em_sh4
+					ld	(_cx1), a
+					ld	(_cx2), a
+					inc	a
+					add	a, a
+					add	a, a
+					add	a, a
+					add	a, a
+					sub	4
+				.em_fa2
+					ld	(_rda), a
+
+					;	cm_two_points ();
+					;	if ((at1 & 8) || (at2 & 8)) {
+					;		_enf_vx = -_enf_vx;
+					;		_en_x = rda;
+					;		_enf_x = rda << FIXBITS;
+					;	}
+					; }
 					call	_cm_two_points
 					ld	a, (_at1)
-					and	1
-					jr	z, em_fa5
-					ld	hl, _en_cttouched
-					call	em_idx
-					ld	(hl), 8
-					call	_enems_kill
-				.em_fa5
+					ld	b, a
+					ld	a, (_at2)
+					or	b
+					and	8
+					jr	z, em_fa_v
+					ld	hl, (__enf_vx)
+					call	em_neg_hl
+					ld	(__enf_vx), hl
+					ld	a, (_rda)
+					ld	(__en_x), a
+					call	em_a_shl6
+					ld	(__enf_x), hl
+
+				.em_fa_v
+					; Vertical
+					; _enf_y += _enf_vy;
+					; if (_enf_y < 0) _enf_y = 0;
+					; if (_enf_y > 11264) _enf_y = 11264;
+					; _en_y = _enf_y >> 6;
+					ld	hl, (__enf_y)
+					ld	de, (__enf_vy)
+					ld	bc, 11264
+					call	em_fanty_pos
+					ld	(__enf_y), hl
+					call	em_hl_shr6
+					ld	(__en_y), a
+
+					; if (_enf_vy) {
+					ld	hl, (__enf_vy)
+					ld	a, h
+					or	l
+					jp	z, em_fa_tile
+
+					;	cx1 = (_en_x + 4) >> 4;
+					;	cx2 = (_en_x + 11) >> 4;
+					ld	a, (__en_x)
+					ld	b, 4
+					call	em_sh4
+					ld	(_cx1), a
+					ld	a, (__en_x)
+					ld	b, 11
+					call	em_sh4
+					ld	(_cx2), a
+
+					;	if (_enf_vy > 0) {
+					;		rdb = 12;
+					;		cy1 = cy2 = (_en_y + 11) >> 4;
+					;		rda = ((cy2 - 1) << 4) + 4;
+					;	} else {
+					;		rdb = 8;
+					;		cy1 = cy2 = (_en_y + 4) >> 4;
+					;		rda = ((cy1 + 1) << 4) - 4;
+					;	}
+					bit	7, h
+					jr	nz, em_fa3
+					ld	a, 12
+					ld	(_rdb), a
+					ld	a, (__en_y)
+					ld	b, 11
+					call	em_sh4
+					ld	(_cy1), a
+					ld	(_cy2), a
+					dec	a
+					add	a, a
+					add	a, a
+					add	a, a
+					add	a, a
+					add	a, 4
+					jr	em_fa4
+				.em_fa3
+					ld	a, 8
+					ld	(_rdb), a
+					ld	a, (__en_y)
+					ld	b, 4
+					call	em_sh4
+					ld	(_cy1), a
+					ld	(_cy2), a
+					inc	a
+					add	a, a
+					add	a, a
+					add	a, a
+					add	a, a
+					sub	4
+				.em_fa4
+					ld	(_rda), a
+
+					;	cm_two_points ();
+					;	if ((at1 & rdb) || (at2 & rdb)) {
+					;		_enf_vy = -_enf_vy;
+					;		_en_y = rda;
+					;		_enf_y = rda << FIXBITS;
+					;	}
+					; }
+					call	_cm_two_points
+					ld	a, (_at1)
+					ld	b, a
+					ld	a, (_at2)
+					or	b
+					ld	b, a
+					ld	a, (_rdb)
+					and	b
+					jr	z, em_fa_tile
+					ld	hl, (__enf_vy)
+					call	em_neg_hl
+					ld	(__enf_vy), hl
+					ld	a, (_rda)
+					ld	(__en_y), a
+					call	em_a_shl6
+					ld	(__enf_y), hl
+
+				.em_fa_tile
+				IF EM_FANTY_KILLED_BY_TILE
+						; cx1 = (_en_x + 8) >> 4;
+						; cy1 = (_en_y + 8) >> 4;
+						; cm_two_points ();
+						; if (at1 & 1) {
+						;	en_cttouched [gpit] = 8;
+						;	enems_kill ();
+						; }
+						ld	a, (__en_x)
+						ld	b, 8
+						call	em_sh4
+						ld	(_cx1), a
+						ld	a, (__en_y)
+						ld	b, 8
+						call	em_sh4
+						ld	(_cy1), a
+						call	_cm_two_points
+						ld	a, (_at1)
+						and	1
+						jr	z, em_fa5
+						ld	hl, _en_cttouched
+						call	em_idx
+						ld	(hl), 8
+						call	_enems_kill
+					.em_fa5
+				ENDIF
+					jp	em_fanty_spr
+
+					; HL = v (_enf_vx or _enf_vy), carry = (p < _enf_p). Returns HL = new v:
+					;   carry:    v -= FANTY_A; if (v < -FANTY_MAXV) v = -FANTY_MAXV;
+					;   no carry: v += FANTY_A; if (v > FANTY_MAXV) v = FANTY_MAXV;
+				.em_fanty_v
+					jr	nc, em_fv1
+					ld	de, -FANTY_A
+					add	hl, de
+					ld	de, -FANTY_MAXV
+					call	em_lt16				; v < -MAXV ?
+					ret	nc
+					ex	de, hl
+					ret
+				.em_fv1
+					ld	de, FANTY_A
+					add	hl, de
+					ex	de, hl
+					ld	hl, FANTY_MAXV
+					call	em_lt16				; MAXV < v ?
+					ret	c				; HL = MAXV
+					ex	de, hl
+					ret
+
+					; HL = p, DE = v, BC = max: HL = p + v, then 0 if < 0, max if > max
+				.em_fanty_pos
+					add	hl, de
+					bit	7, h
+					jr	z, em_fp1
+					ld	hl, 0
+					ret
+				.em_fp1
+					ld	d, b
+					ld	e, c
+					ex	de, hl				; HL = max, DE = p
+					call	em_lt16				; max < p ?
+					ret	c				; HL = max
+					ex	de, hl
+					ret
+
+					; HL = -HL
+				.em_neg_hl
+					xor	a
+					sub	l
+					ld	l, a
+					sbc	a, a
+					sub	h
+					ld	h, a
+					ret
+
+					; A = HL >> 6 (HL >= 0, low byte)
+				.em_hl_shr6
+					ld	a, l
+					rlca
+					rlca
+					and	3
+					ld	l, a
+					ld	a, h
+					add	a, a
+					add	a, a
+					or	l
+					ret
+
+					; HL = A << 6
+				.em_a_shl6
+					ld	l, a
+					ld	h, 0
+					add	hl, hl
+					add	hl, hl
+					add	hl, hl
+					add	hl, hl
+					add	hl, hl
+					add	hl, hl
+					ret
 			ENDIF
 
+			.em_fanty_spr
 				; en_fr = (_en_x >> 3) & 1;
 				ld	a, (__en_x)
 				rrca
@@ -1368,79 +1823,6 @@ void enems_move (void) {
 				add	a, b
 				ld	(_en_spr), a
 				jp	em_switched
-
-				; HL = v (_enf_vx or _enf_vy), carry = (p < _enf_p). Returns HL = new v:
-				;   carry:    v -= FANTY_A; if (v < -FANTY_MAXV) v = -FANTY_MAXV;
-				;   no carry: v += FANTY_A; if (v > FANTY_MAXV) v = FANTY_MAXV;
-			.em_fanty_v
-				jr	nc, em_fv1
-				ld	de, -FANTY_A
-				add	hl, de
-				ld	de, -FANTY_MAXV
-				call	em_lt16				; v < -MAXV ?
-				ret	nc
-				ex	de, hl
-				ret
-			.em_fv1
-				ld	de, FANTY_A
-				add	hl, de
-				ex	de, hl
-				ld	hl, FANTY_MAXV
-				call	em_lt16				; MAXV < v ?
-				ret	c				; HL = MAXV
-				ex	de, hl
-				ret
-
-				; HL = p, DE = v, BC = max: HL = p + v, then 0 if < 0, max if > max
-			.em_fanty_pos
-				add	hl, de
-				bit	7, h
-				jr	z, em_fp1
-				ld	hl, 0
-				ret
-			.em_fp1
-				ld	d, b
-				ld	e, c
-				ex	de, hl				; HL = max, DE = p
-				call	em_lt16				; max < p ?
-				ret	c				; HL = max
-				ex	de, hl
-				ret
-
-				; HL = -HL
-			.em_neg_hl
-				xor	a
-				sub	l
-				ld	l, a
-				sbc	a, a
-				sub	h
-				ld	h, a
-				ret
-
-				; A = HL >> 6 (HL >= 0, low byte)
-			.em_hl_shr6
-				ld	a, l
-				rlca
-				rlca
-				and	3
-				ld	l, a
-				ld	a, h
-				add	a, a
-				add	a, a
-				or	l
-				ret
-
-				; HL = A << 6
-			.em_a_shl6
-				ld	l, a
-				ld	h, 0
-				add	hl, hl
-				add	hl, hl
-				add	hl, hl
-				add	hl, hl
-				add	hl, hl
-				add	hl, hl
-				ret
 		ENDIF
 
 		IF EM_PURSUERS

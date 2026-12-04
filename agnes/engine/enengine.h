@@ -442,8 +442,13 @@ void enems_load (void) BANKED {
 				#if defined (ENABLE_FANTY) || defined (ENABLE_HOMING_FANTY) || defined (ENABLE_TIMED_FANTY)
 					case 6:
 						// Fantys
-						enems_init_fp ();
-						_enf_vx = _enf_vy = 0;
+						#ifdef FANTY_PRECALC
+							_en_mx = _en_my = 0;		// Speeds
+							_en_x2 = _en_y2 = 0;		// Sub-pixel rests
+						#else
+							enems_init_fp ();
+							_enf_vx = _enf_vy = 0;
+						#endif
 						#ifdef ENABLE_TIMED_FANTY
 							_en_ct = FANTY_BASE_TIMER;
 						#endif
@@ -1155,7 +1160,11 @@ void enems_move (void) {
 
 					#ifdef ENABLE_FANTY					
 						case 6:
-							#include "engine/enemmods/enem_fanty.h"
+							#ifdef FANTY_PRECALC
+								#include "engine/enemmods/enem_fanty_precalc.h"
+							#else
+								#include "engine/enemmods/enem_fanty.h"
+							#endif
 							break;
 					#endif
 

@@ -790,3 +790,12 @@ Measured on Cheril level 4 (PAL, random walk), per game frame:
 - The other room's interactives: looked up in the level list once, when that room changes (`io_*`), not every frame: 1,800 -> 960.
 - `scroll_en_player_ctx` in Z80: 750 -> 460.
 Frames that ran long in level 4: PAL 14 -> 2, NTSC 409 -> 84. A/B against the previous build: identical game RAM and sprite lists, Cheril and Helmet, flick and scroll. `ab_test.py` also ignores `bk_ret` (a return address) and the HAL's sprite-rotation segments (`hal_seg_*`, vblank timing).
+
+## 28. Fanties without fixed point (FANTY_PRECALC)
+
+GoddessR (NES) moves its fanties with a table of increments per speed (`enem_fanty_precalc.h` there): positions are bytes, speeds an index, and the steps come from `fanty_incs []`, close to but not the same as the fixed-point motion. Here the same idea is done without the approximation: speeds stay in 1/64 px per frame, now signed chars (`_en_mx`, `_en_my`), and the 6 bits below the pixel live in a byte per axis (`_en_x2`, `_en_y2`, unused by fanties). Each frame: `t = rest + v; rest = t & 63; pos += t >> 6`, all 8-bit. With the sub-pixel rest also used when the player and the fanty are on the same pixel, the motion is exactly that of the 10.6 version (checked in a simulation against the old code; in the game, identical up to the A/B test's position pokes, which the fixed-point version undoes).
+- No fanty uses fixed point now, so `ENEMS_NEED_FP` is off when only fanties would need it: records are 13 bytes, not 21.
+- Wall checks run only when the fanty moved a pixel (most frames at low speed it does not); the "killed by tile" check too.
+- C (`enem_fanty_precalc.h`) and Z80 (`enems_move_asm.h`) versions, A/B identical in Cheril and Helmet, flick and scroll.
+- Found on the way: the Z80 fanty block tested `IF EM_FANTY_COLLIDES`, a symbol that did not exist (z80asm took it as 0), so the new wall checks were left out until it was defined.
+Cheril, level 4, the fanty code: ~1,700 -> ~1,100 cycles a frame, records 1,900 -> 1,750. Long frames, NTSC: level 4 84 -> 38, level 2 92 -> 64.

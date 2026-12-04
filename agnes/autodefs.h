@@ -115,7 +115,15 @@
 	#define ENABLE_SHAKER
 #endif
 
-#if defined (ENABLE_FANTY) || defined (ENABLE_HOMING_FANTY) || defined (ENABLE_TIMED_FANTY) || defined (ENABLE_BOIOIONG) || defined (ENABLE_CATACROCKS)
+#if defined (FANTY_PRECALC) && FIXBITS != 6
+	#error "FANTY_PRECALC: the sub-pixel rests are 1/64 px (FIXBITS 6)"
+#endif
+#if defined (FANTY_PRECALC) && (FANTY_MAXV + FANTY_A > 127)
+	#error "FANTY_PRECALC: FANTY_MAXV + FANTY_A must fit in a signed char"
+#endif
+
+// FANTY_PRECALC fanties do not use fixed point
+#if (defined (ENABLE_FANTY) && !defined (FANTY_PRECALC)) || defined (ENABLE_HOMING_FANTY) || defined (ENABLE_TIMED_FANTY) || defined (ENABLE_BOIOIONG) || defined (ENABLE_CATACROCKS)
 	#define ENEMS_NEED_FP
 #endif
 

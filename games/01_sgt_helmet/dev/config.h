@@ -320,6 +320,7 @@
 #define FANTY_BASE_SPRID				40
 #define FANTY_WITH_FACING
 #define FANTY_COLLIDES
+#define FANTY_PRECALC					// 8-bit fanties: no fixed point (enem_fanty_precalc.h)
 #define FANTY_KILLED_BY_TILE
 #define FANTY_LIFE_GAUGE				10	// Define if you need these to be tougher
 

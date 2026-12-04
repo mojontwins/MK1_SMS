@@ -59,7 +59,7 @@
         PUBLIC  _hal_irq
         PUBLIC  _hal_slot2, _hal_frame, _hal_upd_buf, _hal_upd_len
         PUBLIC  _ppu_waitnmi, _ppu_off, _ppu_on_all, _ppu_on_bg, _ppu_on_spr, _ppu_mask, _ppu_system
-        PUBLIC  _oam_rotate, _oam_fix, _hal_spr_dx, _nt_col_upload, _hal_left_mask
+        PUBLIC  _oam_rotate, _oam_fix, _hal_spr_dx, _nt_col_upload, _hal_left_mask, _hal_backdrop
         PUBLIC  _oam_clear, _oam_size, _oam_spr, _oam_meta_spr, _oam_hide_rest
         PUBLIC  _pal_all, _pal_bg, _pal_spr, _pal_col, _pal_clear, _pal_bright
         PUBLIC  _pad_poll, _pad_trigger, _pad_state
@@ -1349,6 +1349,18 @@ _nt_col_upload:
 ; void hal_left_mask (unsigned char on) __z88dk_fastcall: VDP register 0 bit 5,
 ; the leftmost 8 pixels in the border colour (a horizontal scroller draws the
 ; incoming column there)
+; void hal_backdrop (unsigned char c) __z88dk_fastcall: the border / backdrop
+; colour (VDP register 7) is sprite palette entry c (0..15)
+_hal_backdrop:
+        ld      a, l
+        and     15
+        di
+        out     (VDP_CTRL), a
+        ld      a, $87
+        out     (VDP_CTRL), a
+        ei
+        ret
+
 _hal_left_mask:
         ld      a, l
         or      a

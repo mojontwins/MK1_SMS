@@ -267,6 +267,11 @@ void player_move (void) {
 	// Vertical
 	// ********
 
+	#ifdef PLAYER_MOVE_ASM
+		// SMS: gravity, vertical move and collision in Z80
+		#include "engine/playermods/player_vert_asm.h"
+	#else
+
 	#ifdef PLAYER_TOP_DOWN		
 		// Controller 
 
@@ -501,6 +506,8 @@ void player_move (void) {
 			#endif
 		}
 	
+	#endif // PLAYER_MOVE_ASM
+
 	#ifdef PLAYER_HAS_JUMP
 		// *******************************
 		// Jump: PAD_A, change when needed
@@ -642,6 +649,11 @@ void player_move (void) {
 	// Horizontal
 	// **********
 	
+	#ifdef PLAYER_MOVE_ASM
+		// SMS: pad, horizontal move and collision in Z80
+		#include "engine/playermods/player_horz_asm.h"
+	#else
+
 	// Poll pad
 	if (!(pad0 & PAD_LEFT || pad0 & PAD_RIGHT)) {
 		#ifdef PLAYER_TOP_DOWN		
@@ -774,6 +786,8 @@ void player_move (void) {
 		#endif
 		if (pvy > 0) hith &= ((pry & 15) > 4);
 	}
+
+	#endif // PLAYER_MOVE_ASM
 
 	// Facing
 	#ifdef PLAYER_TOP_DOWN	

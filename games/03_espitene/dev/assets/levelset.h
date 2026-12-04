@@ -139,6 +139,15 @@ const unsigned char * const l_pal_fg [] = 		{
 													sms_pal_spr, sms_pal_spr, sms_pal_spr,		// Ola K Ase Zone
 												};
 
+// SMS: the colour of the border and of the column the scroller masks on the
+// left: the NES backdrop colour of each level (its palette entry 0). It goes
+// in sprite palette entry 0 (transparent, so free), which the border shows
+// (my/on_entering_screen.h). Underwater (Wet Ruins): 0x14.
+const unsigned char l_backdrop [] = {
+	0x04, 0x04, 0x04, 0x35, 0x35, 0x35, 0x14, 0x00, 0x14,
+	0x05, 0x05, 0x05, 0x15, 0x15, 0x00, 0x20, 0x15, 0x15
+};
+
 // Metatiles
 
 // SMS: resource ids; the level's metatiles are copied to RAM (LEVEL_TMAPS_RAM)

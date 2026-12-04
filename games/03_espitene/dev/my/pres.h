@@ -37,6 +37,7 @@ void bat_out (void) {
 }
 
 void pres_picture (unsigned char tiles, unsigned char nt, const unsigned char *pal) {
+	hal_left_mask (0);			// (the scroller may have left it on)
 	lib_vram (tiles, 0x0000);
 	lib_unrle_vram (nt, 0x3800);
 	pal_bg (pal);
@@ -45,6 +46,7 @@ void pres_picture (unsigned char tiles, unsigned char nt, const unsigned char *p
 }
 
 void pres_text (void) {
+	hal_left_mask (0);			// (the scroller may have left it on)
 	lib_vram (LIB_SPR_TILES, 0x0000);
 	lib_vram (LIB_TEXTSCR_TILES, 0x2000);
 	ul_attr = 1;				// the text screens font: tile 256

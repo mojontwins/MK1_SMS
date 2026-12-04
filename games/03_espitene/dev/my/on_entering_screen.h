@@ -39,3 +39,6 @@ toggle_timer = 0;
 
 // Clear bridge bits
 memfill (bridge_y, 0, 4);
+
+// SMS: the border colour (sprite palette entry 0, see assets/levelset.h)
+pal_col (16, underwater ? 0x14 : l_backdrop [level]);

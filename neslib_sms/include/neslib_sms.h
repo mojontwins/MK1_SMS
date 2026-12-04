@@ -45,6 +45,8 @@ void oam_hide_rest (unsigned char sprid) __z88dk_fastcall;
 void oam_rotate (unsigned char on) __z88dk_fastcall;
 // Leftmost 8 pixels in the border colour (VDP register 0 bit 5)
 void hal_left_mask (unsigned char on) __z88dk_fastcall;
+// The border colour (and the masked column's): sprite palette entry c (VDP register 7)
+void hal_backdrop (unsigned char c) __z88dk_fastcall;
 // The sprites before sprid (byte offset, 4 per sprite, as oam_spr returns)
 // are sent first and kept out of the rotation: they always have priority and
 // never flicker. oam_clear resets it to 0.

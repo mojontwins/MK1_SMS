@@ -320,6 +320,10 @@
 	#define COCOS_DO_ASM				// SMS: cocos_do () in Z80 (engine/cocos_do_asm.h).
 										// Undefine to use the C version in engine/cocos.h.
 #endif
+#ifndef TEST_C_PLAYER						// (build.sh -DTEST_C_PLAYER: the C version, for A/B tests)
+	#define PLAYER_MOVE_ASM				// SMS: player_move () moves and collides in Z80
+										// (engine/playermods/player_*_asm.h). Undefine for the C.
+#endif
 
 // Beware: only activate this if enemies are killable by any means:
 //#define ENEMIES_SUFFER_ON_PLAYER_COLLISION

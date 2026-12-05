@@ -33,6 +33,11 @@
 ''   METATILES label, x, y, cols, rows     16x16 metatiles -> label_tmaps[]:
 ''                                         8 bytes each = 4 name-table words
 ''                                         TL TR BL BR (lo = tile, hi = flags)
+''   PRIORITY label, n, n-m, ...           these metatiles of METATILES label
+''                                         (numbers from 0, ranges too) go in
+''                                         front of sprites (name-table bit 12).
+''                                         Only their pixels not of colour 0 hide
+''                                         sprites; the player goes behind too.
 ''   SPRCHARSET label, x, y, cols, rows    8x8 sprite tiles, in order, no
 ''                                         dedupe (#define LABEL_FIRST = first
 ''                                         sprite tile), e.g. HUD digits
@@ -130,6 +135,7 @@ Type Cut
 	flags As Integer      '' NT flags (bg): bit1 hflip, bit2 vflip
 	empty As Integer      '' sprites: fully transparent
 	force0 As Integer     '' charsets: always palette 0 (printed with a fixed attribute)
+	prio As Integer       '' metatiles: in front of sprites (PRIORITY)
 End Type
 Dim Shared cuts(4095) As Cut
 Dim Shared ncuts As Integer
@@ -449,6 +455,20 @@ Do Until EOF(f)
 			End If
 		End With
 		nitems += 1
+	Case "PRIORITY"
+		Dim As Integer it_ = -1
+		For k = 0 To nitems - 1
+			If items(k).kind = 2 AndAlso items(k).label = a(0) Then it_ = k
+		Next
+		If it_ < 0 Then Print #99, "Fatal: PRIORITY: no METATILES "; a(0); " before it" : End 1
+		For k = 1 To n - 1
+			Dim As Integer d_ = InStr(a(k), "-"), m0, m1
+			If d_ Then m0 = Val(Left(a(k), d_ - 1)) : m1 = Val(Mid(a(k), d_ + 1)) Else m0 = Val(a(k)) : m1 = m0
+			If m0 < 0 OrElse m1 >= items(it_).n OrElse m1 < m0 Then Print #99, "Fatal: PRIORITY "; a(0); ": no metatile "; a(k) : End 1
+			For m As Integer = m0 To m1
+				For x = 0 To 3 : cuts(items(it_).first + m * 4 + x).prio = -1 : Next
+			Next
+		Next
 	Case "SCREEN"
 		With items(nitems)
 			.kind = 5 : .label = a(0) : .first = ncuts : .ntfile = basedir & a(5)
@@ -753,7 +773,7 @@ For i = 0 To nitems - 1
 			For k = 0 To .n - 1
 				For x = 0 To 3
 					With cuts(items(i).first + k * 4 + x)
-						Dim As UByte lo = .tile And 255, hi = .flags Or (IIf(.pal = 1, 8, 0)) Or ((.tile Shr 8) And 1)
+						Dim As UByte lo = .tile And 255, hi = .flags Or (IIf(.pal = 1, 8, 0)) Or ((.tile Shr 8) And 1) Or IIf(.prio, &h10, 0)
 						Put #g, , lo
 						Put #g, , hi
 					End With
@@ -770,7 +790,7 @@ For i = 0 To nitems - 1
 				Print #f, Chr(9);
 				For x = 0 To 3
 					With cuts(items(i).first + k * 4 + x)
-						Dim As Integer hi = .flags Or (IIf(.pal = 1, 8, 0)) Or ((.tile Shr 8) And 1)
+						Dim As Integer hi = .flags Or (IIf(.pal = 1, 8, 0)) Or ((.tile Shr 8) And 1) Or IIf(.prio, &h10, 0)
 						Print #f, "0x"; Hex(.tile And 255, 2); ", 0x"; Hex(hi, 2); IIf(k = items(i).n - 1 AndAlso x = 3, "", ", ");
 					End With
 				Next

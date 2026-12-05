@@ -84,7 +84,14 @@ A sprite HUD shows the value that changed last, for 5 seconds: life or rings (`e
 
 The HAL maps button 1 to `PAD_B` and button 2 to `PAD_A` (the NES layout), so Espinete jumps with button 2, as he jumped with A. Down + jump spins. Title: button 1 or Pause starts, button 2 continues (the NES Select).
 
+## Music
+
+`mus/dmf/`: the seven songs as DefleMask modules for the SMS (`tools/ftxt2dmf`, from `ogt/music.txt`), a starting point to remake them. A remake exported from DefleMask / Furnace as VGM goes in `mus/vgm/NN.vgm` (00 cheril ... 06 cuts) and the build uses it instead of the conversion.
+
+## Tiles in front of sprites
+
+`PRIORITY ts1, 18` in a tileset's `.spt` (after its `METATILES`) puts those metatiles in front of the sprites (ranges too: `PRIORITY ts3, 8-11`). Only their pixels that are not colour 0 cover the sprites, and the player goes behind them as well. Espitene doesn't need it: its pezons start under the screen (on the NES a black sprite hid them on the lines below the play area, which the SMS doesn't show).
+
 ## Not done yet
 
-- Pezons: on the NES a black sprite behind the background hid them below their origin. SMS sprites can't do that; the occlusion cell is empty. To do: background priority on the water / lava tiles.
 - Espinete's speed: to be toned down (`config.h`, section IV).

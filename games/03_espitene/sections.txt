@@ -11,43 +11,43 @@
 #   ----oo-ooo
 #   oooooooooo
 map level00.MAP
-..........
-..........
-..........
+FFFFFFFCDE
+BBBBBBBCDE
+AAAAAAACDE
 
 # World 0 Benny Hill, act 2 (level 1), 10 x 3 rooms, starts in room 0
 #   oooooo----
 #   ooo-oooo--
 #   -oooo--ooo
 map level01.map
-..........
-..........
-..........
+AABBBCNNNN
+KFHIJCDDDD
+LFGGGMEEEE
 
 # World 0 Benny Hill, boss (level 2), 3 x 1 rooms, starts in room 0
 #   ooo
 map level02.MAP
-...
+AAB
 
 # World 1 Broken Fridge, act 1 (level 3), 15 x 2 rooms, starts in room 15
 # Water strip (split) on the bottom row (rooms 15-29).
 #   ---ooooo--o---o
 #   ooooooooooooooo
 map level10.MAP
-...............
-...............
+AAAAAAAAAAAAAAA
+BBBBBBBBBBBBBBB
 
 # World 1 Broken Fridge, act 2 (level 4), 25 x 1 rooms, starts in room 24
 # Water strip (split) on every room.
 #   ooooooooooooooooooooooooo
 map level11.MAP
-.........................
+AAAAAAAAAAAAAAAAAAAAAAAAA
 
 # World 1 Broken Fridge, boss (level 5), 3 x 1 rooms, starts in room 0
 # Water strip (split) on every room.
 #   ooo
 map level12.MAP
-...
+AAB
 
 # World 2 Bosque de Badajoz, act 1 (level 6), 1 x 20 rooms, starts in room 19
 # Left/right exits are locked: vertical sections only.
@@ -72,33 +72,33 @@ map level12.MAP
 #   o
 #   o
 map level20.MAP
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
-.
+A
+A
+A
+A
+A
+A
+A
+B
+B
+B
+B
+B
+B
+B
+C
+C
+C
+C
+C
+D
 
 # World 2 Bosque de Badajoz, act 2 (level 7), 15 x 2 rooms, starts in room 15
 #   ---ooooooo--o--
 #   ooooooooooooooo
 map level21.map
-...............
-...............
+DDDBBBBBBBBBBBB
+AAAAEECCCCCCCCC
 
 # World 2 Bosque de Badajoz, boss (level 8), 1 x 3 rooms, starts in room 2
 # Left/right exits are locked: vertical sections only.
@@ -106,9 +106,9 @@ map level21.map
 #   o
 #   o
 map level22.map
-.
-.
-.
+A
+B
+B
 
 # World 3 Wet Ruins, act 1 (level 9), 5 x 5 rooms, starts in room 0
 # Underwater from room 10 on (rows 2-4): palette and timer change there,
@@ -119,11 +119,11 @@ map level22.map
 #   oooo-
 #   -ooo-
 map level30.MAP
-.....
-.....
-.....
-.....
-.....
+AAHHH
+BCIGG
+FFFFK
+EEEEK
+JDDDK
 
 # World 3 Wet Ruins, act 2 (level 10), 5 x 5 rooms, starts in room 0
 # Underwater from room 10 on (rows 2-4): palette and timer change there,
@@ -134,24 +134,24 @@ map level30.MAP
 #   oooo-
 #   oooo-
 map level31.MAP
-.....
-.....
-.....
-.....
-.....
+AAABB
+CDEFG
+HILNN
+HILMO
+JJKKO
 
 # World 3 Wet Ruins, boss (level 11), 2 x 1 rooms, starts in room 0
 # Underwater on every room.
 #   oo
 map level32.map
-..
+AB
 
 # World 4 Crap Brain, act 1 (level 12), 15 x 2 rooms, starts in room 15
 #   ---ooo--ooooooo
 #   ooooooooo-oo---
 map level40.MAP
-...............
-...............
+LLLBCDKKFFFFFFF
+AAABCEEEEGHIJJJ
 
 # World 4 Crap Brain, act 2 (level 13), 5 x 5 rooms, starts in room 20
 #   -oooo
@@ -160,24 +160,24 @@ map level40.MAP
 #   -oooo
 #   ooooo
 map level41.map
-.....
-.....
-.....
-.....
-.....
+GFFFF
+GEEEB
+GDDDB
+GCCCB
+AAAAB
 
 # World 4 Crap Brain, boss (level 14), 3 x 1 rooms, starts in room 0
 #   ooo
 map level42.map
-...
+AAB
 
 # World 5 Ola K Ase, act 1 (level 15), 15 x 2 rooms, starts in room 15
 # Falling off the bottom row (rooms 15-29) kills the player.
 #   --oooooooooo-oo
 #   ooooo-oooooooo-
 map level50.MAP
-...............
-...............
+KKDDDDDDDDDDMEE
+AAABCLGHIJFFFFN
 
 # World 5 Ola K Ase, act 2 (level 16), 6 x 5 rooms, starts in room 19
 # Falling off the bottom row (rooms 24-29) kills the player.
@@ -187,13 +187,13 @@ map level50.MAP
 #   -oo-oo
 #   -oooo-
 map level51.map
-......
-......
-......
-......
-......
+AAAAAA
+BHHHHH
+BCCIGG
+DDDIFF
+EEEEEE
 
 # World 5 Ola K Ase, boss (level 17), 3 x 1 rooms, starts in room 0
 #   ooo
 map level52.map
-...
+AAB

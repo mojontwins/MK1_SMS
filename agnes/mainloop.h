@@ -310,7 +310,8 @@ void game_loop (void) {
 	#endif
 
 	half_life = frame_counter = real_frame_counter = 0;
-	ntsc_frame = level_reset = warp_to_level = 0; 
+	ntsc_frame = level_reset = warp_to_level = 0;
+	a_button = b_button = 0;
 	oam_index = 4; ticker = 50;
 	
 	while (1) {
@@ -386,8 +387,16 @@ void game_loop (void) {
 		// Poll pads
 
 		pad_read ();
-		a_button = (pad_this_frame & PAD_A);
-		b_button = (pad_this_frame & PAD_B);
+		if (ntsc && ntsc_frame == 0) {
+			// SMS: the last frame was the one in six the NTSC speed fix skips
+			// (below): its presses were never used. Keep them for this one, or
+			// a jump pressed then is lost (the NES engine loses it too).
+			a_button |= (pad_this_frame & PAD_A);
+			b_button |= (pad_this_frame & PAD_B);
+		} else {
+			a_button = (pad_this_frame & PAD_A);
+			b_button = (pad_this_frame & PAD_B);
+		}
 
 		// Update actors if not paused...
 

@@ -829,3 +829,7 @@ A/B: identical game RAM and sprite sets, Cheril and Helmet (scroll); name table 
 - `ab_test.py`: compares the game's whole BSS (it stopped at $CE0A), ignores `en_behptr` (pointers into ROM).
 A/B identical: C vs Z80 enemies, player and room decorations, on every level, flick and with test sections (every row a section).
 - Monococos: the NES engine made them touchable only when `_en_mx` was 2 (a leftover from when the state was kept there), so in practice almost never. Now it tests `_en_state`: they hurt (and can be killed) while they are out (state 2), C and Z80.
+
+## 31. Lost jumps on NTSC
+
+On NTSC the engine skips one game frame in six (so the game runs at PAL speed). `a_button` / `b_button` are the presses of the frame the pad was read in; on the skipped frame nothing uses them, and the next frame overwrites them: a jump pressed on that frame did nothing (one tap in six, at random for the player). The NES engine does the same. Now the presses of a skipped frame are kept for the next one (`mainloop.h`). Tested: 44 taps standing still, 37 jumps before, 44 after. PAL is not affected.

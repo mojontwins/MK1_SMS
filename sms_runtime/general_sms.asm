@@ -37,12 +37,16 @@
 ; Scroller, vertical section: map_attr is a pointer into the two-room window,
 ; which has a row of walls above it and the next room (or walls) below, so
 ; cy - 1 = -1 and cy - 1 = 12 are real rows.
-; A = cy (0..13), C = cx  ->  A = map_attr [cx + ((cy - 1) << 4)]
+; A = cy (0..15), C = cx  ->  A = map_attr [cx + ((cy - 1) << 4)]
+; (cy 13..15: the next room, or the 4 rows under the window. A player in
+; the room above the seam still has his feet there for a frame or two
+; before he changes room: with 14 rows, a platform on row 1 of the next
+; room was not seen and he fell through it.)
 ; Horizontal section: rows as in a flick-screen game (cy 0 is row 0, cy 13
 ; reads nothing: 0), and cx = 16 is column 0 of the room on the right
 ; (p_seam; walls if it is not in the window).
 ; destroys HL
-        defc    ATTR_ROWS = 14
+        defc    ATTR_ROWS = 16
 attr_at:
         ld      l, a
         ld      a, (_sec_axis)

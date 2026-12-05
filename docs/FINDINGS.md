@@ -837,3 +837,8 @@ On NTSC the engine skips one game frame in six (so the game runs at PAL speed). 
 ## 32. Compiled enemies: the SPEED command
 
 `_en_x1 = 0x3f - rda` (the NES code) takes the whole command byte: for `0xbf` it gives `0x80`, not 0. The speed is a shift count (`endx [n] << _en_x1`, `(rdt << 4) >> _en_x1`): cc65 cuts the count down, sccz80 shifts 128 times, so speed and time were 0 and the bosses never moved (they changed frames, as their scripts went on). Now `0x3f - rdb` (`rda & 0x3f`), as the comment meant.
+
+## 33. Vertical sections: platforms on row 1 of the next room, the map-top ceiling
+
+- A player falls from room A into room B (below it) when py reaches 208: until then he is in A with his feet up to 16 px into B. `cm_two_points` read V-section rows only up to cy 13 (B's row 0), so for a frame or two B's row 1 read as empty, and when he changed room he was already past the top of a platform there (they are only solid from above): he fell through (Espitene, Bosque de Badajoz act 1: the pillar left of room 18; the level could not be finished). Now cy 0..15 (the window has the next room and 4 rows under it).
+- A vertical section (or a flick room, a section of one room) whose first room is on the top row of the map has walls above it. A player who jumped above the top of the screen in a horizontal section (open: it reads row 0 again) and flicked into such a room was inside that ceiling and was pushed out sideways (Espitene, Benny Hill boss: he came out at x 248). Now the row above such a room is a copy of its row 0, as horizontal sections read it (`scroll_top_margin`).

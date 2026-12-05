@@ -201,6 +201,17 @@ void scroll_cam_rooms (void) {
 	cam_room2 = (cam_k + 1 < sec_len) ? cam_room + sec_step : 0xff;
 }
 
+// V: a section whose first room is on the top row of the map has a ceiling
+// above it (walls). Above that room the row is its row 0 again instead, as
+// horizontal sections and flick-screen rooms read it: a player who jumped
+// above the top of the screen in a horizontal section and flicked into
+// such a room hit the ceiling and was pushed out sideways.
+void scroll_top_margin (void) {
+	if (sec_axis == SCROLL_V && cam_room == sec_first && sec_first < c_map_w) {
+		gpit = 16; while (gpit --) win_attr [gpit] = win_attr [16 + gpit];
+	}
+}
+
 // The whole window for cam_k (section start)
 void scroll_window_load (void) {
 	// Around the window: 1 row above, 4 below. Walls, except where a
@@ -228,6 +239,7 @@ void scroll_window_load (void) {
 	scroll_win_d ();
 	sr_room = cam_room; sr_half = 0; scroll_room_decode ();
 	sr_room = cam_room2; sr_half = 1; scroll_room_decode ();
+	scroll_top_margin ();
 
 	en_bank_room [0] = en_bank_room [1] = 0xff;
 	sr_room = cam_room; sr_k = cam_k; scroll_enems_bank ();
@@ -302,6 +314,7 @@ void scroll_window_back (void) {
 			xor	a
 			ld	(_sr_half), a
 			call	_scroll_room_decode
+			call	_scroll_top_margin
 			ld	a, (_cam_k)
 			ld	(_sr_k), a
 			call	_scroll_enems_bank

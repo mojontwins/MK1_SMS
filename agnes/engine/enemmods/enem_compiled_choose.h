@@ -45,7 +45,10 @@ switch (rda & 0xc0) {	// Command
 		rdb = rda & 0x3f;
 		if (rdb > 0x3b) {
 			// SPEED
-			_en_x1 =0x3f - rda; // 0 for 1, 1 for 2, 2 for 4, 3 for 8
+			// SMS: 0x3f - rdb, not 0x3f - rda: that gave 0x80 + n, a shift
+			// count cc65 cuts down to n but sccz80 does not (it shifts 128
+			// times: speed and time 0, the boss stood still)
+			_en_x1 = 0x3f - rdb; // 0 for 1, 1 for 2, 2 for 4, 3 for 8
 		} else {
 			// FIRE
 			rdx = _en_x + 4; rdy = _en_y + 4;

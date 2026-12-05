@@ -833,3 +833,7 @@ A/B identical: C vs Z80 enemies, player and room decorations, on every level, fl
 ## 31. Lost jumps on NTSC
 
 On NTSC the engine skips one game frame in six (so the game runs at PAL speed). `a_button` / `b_button` are the presses of the frame the pad was read in; on the skipped frame nothing uses them, and the next frame overwrites them: a jump pressed on that frame did nothing (one tap in six, at random for the player). The NES engine does the same. Now the presses of a skipped frame are kept for the next one (`mainloop.h`). Tested: 44 taps standing still, 37 jumps before, 44 after. PAL is not affected.
+
+## 32. Compiled enemies: the SPEED command
+
+`_en_x1 = 0x3f - rda` (the NES code) takes the whole command byte: for `0xbf` it gives `0x80`, not 0. The speed is a shift count (`endx [n] << _en_x1`, `(rdt << 4) >> _en_x1`): cc65 cuts the count down, sccz80 shifts 128 times, so speed and time were 0 and the bosses never moved (they changed frames, as their scripts went on). Now `0x3f - rdb` (`rda & 0x3f`), as the comment meant.

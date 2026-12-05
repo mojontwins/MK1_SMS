@@ -9,10 +9,11 @@
 // and in a scroll build the player's room has slots P_SLOT0 .. + 2 (the
 // boss is the first enemy of its room).
 
-// SMS: in the code bank (engine/banked.h), to keep room in the fixed 32 KB
-#include "engine/bank_code.h"
+// SMS: in the fixed ROM, not in the code bank: engine/prototypes.h declares
+// it as an ordinary function, so the engine calls it without mapping the
+// code bank (the bosses never dropped their bombs).
 
-void do_extern_action (unsigned char n) BANKED {
+void do_extern_action (unsigned char n) {
 	if (n < 2) {
 		rdb = P_SLOT0 + n + 1;
 		if (0 == EN_CT (rdb) || en_flags [rdb]) {
@@ -29,4 +30,3 @@ void do_extern_action (unsigned char n) BANKED {
 	}
 }
 
-#include "engine/bank_fixed.h"

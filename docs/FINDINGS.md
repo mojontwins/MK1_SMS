@@ -846,3 +846,12 @@ On NTSC the engine skips one game frame in six (so the game runs at PAL speed). 
 ## 34. A BANKED definition with a plain prototype
 
 Espitene's `do_extern_action` (the bosses' EXTERN: world 2's boss drops its bouncing bombs with it) was defined `BANKED` to save fixed ROM, but `engine/prototypes.h` declares it as a plain function, and the engine code that calls it is compiled before the definition: a plain `call` into slot 2 without mapping the code bank. sccz80 does not complain. It is in the fixed ROM again. A function the engine declares (`prototypes.h`) must not be made `BANKED` in a game's `my/` code; functions only the game's own code calls are fine if they are defined before they are called.
+
+## 35. Sprites on screens outside the main loop need oam_hide_rest
+
+The SMS HAL sends the sprite table only up to the count given by the last
+`oam_hide_rest` (`oam_clear` sets it to 0). The main loop calls it every
+frame, but custom screens that draw sprites (Espitene: the zone select
+cursor and the emeralds on the zone banner) must call it themselves, or
+their sprites are written to the shadow table and never shown. On the NES
+nothing like this is needed.

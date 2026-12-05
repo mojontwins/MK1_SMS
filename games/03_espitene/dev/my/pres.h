@@ -94,6 +94,7 @@ void pres (unsigned char what) BANKED {
 			_y = 13; pr_str ((unsigned char *) "]]]]^ZONE, ACT ");
 			_x = 23; pres_buf [0] = '1' + level_act; pres_buf [1] = 0; pr_str (pres_buf);
 			rdy = 14*8; show_emeralds ();
+			oam_hide_rest (oam_index);	// SMS: sprites in use
 			break;
 
 		case PRES_GAME_OVER:
@@ -188,7 +189,7 @@ void zone_select (void) BANKED {
 	bat_in ();
 	music_play (MUSIC_CUTS);
 	while (1) {
-		oam_spr (72, 39 + (base_world [level] << 4), COCO_PATTERN, COCO_PALETTE, rdb);
+		oam_hide_rest (oam_spr (72, 39 + (base_world [level] << 4), COCO_PATTERN, COCO_PALETTE, rdb));
 		pad_read ();
 		rda = level;
 		if (pad_this_frame & PAD_DOWN) {

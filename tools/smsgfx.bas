@@ -21,6 +21,14 @@
 ''                               0.., e.g. the font's, so a font converted on
 ''                               its own fits any tileset converted with the
 ''                               same BGPAL
+''   BGEFFECT r,g,b r,g,b ...    colours that palette effects change (cycles,
+''                               flashes): they get the entries right after
+''                               BGPAL's (with BGPAL black, white: 2, 3...),
+''                               in this order, so the game finds them by
+''                               index. Pixels of these colours in METATILES
+''                               and SCREEN use them even if the colour is
+''                               also a BGPAL one (CHARSET pixels don't), and
+''                               those tiles never use the sprite palette.
 ''   BGSKIP n                    don't write the first n background tiles to
 ''                               the .bin (they are loaded from elsewhere, e.g.
 ''                               a shared font); numbering is the same
@@ -144,6 +152,7 @@ Dim Shared transp As Integer = -1, transp_set As Integer, backdrop As Integer = 
 Dim Shared varname(15) As String, varfrom(15, 63) As Integer, varto(15, 63) As Integer, varn(15) As Integer, nvar As Integer
 Dim Shared sprpal_fixed(15) As Integer, nsprfixed As Integer
 Dim Shared bgpal_fixed(15) As Integer, nbgfixed As Integer, bgskip As Integer
+Dim Shared bgfx(15) As Integer, nbgfx As Integer
 
 Function make_cut(x0 As Integer, y0 As Integer, isspr As Integer, mirror As Integer = 0) As Integer
 	Dim As Integer i = ncuts, x, y
@@ -201,6 +210,13 @@ End Function
 Dim Shared pal(1, 15) As Integer, npal(1) As Integer
 Dim Shared remap0(63) As Integer       '' colour merges for palette 0
 
+Function bgfx_find(c As Integer) As Integer
+	For j As Integer = 0 To nbgfx - 1
+		If bgfx(j) = c Then Return j
+	Next
+	Return -1
+End Function
+
 Function pal_find(p As Integer, c As Integer) As Integer
 	'' with a BACKDROP, sprite colour 0 is only the border: never a pixel's
 	For i As Integer = IIf(p = 1 AndAlso backdrop >= 0, 1, 0) To npal(p) - 1
@@ -236,7 +252,7 @@ Sub build_palettes()
 			Dim ok As Integer = Not cuts(i).force0
 			If ok Then
 				For k = 0 To 63
-					If pal_find(1, cuts(i).c(k)) < 0 Then ok = 0 : Exit For
+					If pal_find(1, cuts(i).c(k)) < 0 OrElse bgfx_find(cuts(i).c(k)) >= 0 Then ok = 0 : Exit For
 				Next
 			End If
 			cuts(i).pal = IIf(ok, 1, 0)
@@ -265,19 +281,21 @@ Sub build_palettes()
 			Exit For
 		End If
 	Next
-	'' BGPAL: these first, in this order (used or not)
-	If nbgfixed Then
+	'' BGPAL: these first, in this order (used or not), then BGEFFECT's
+	If nbgfixed OrElse nbgfx Then
 		Dim As Integer rest(63), nrest = 0, j
 		For i = 0 To nused - 1
 			Dim fx As Integer = 0
 			For j = 0 To nbgfixed - 1
 				If bgpal_fixed(j) = used(i) Then fx = -1
 			Next
+			If bgfx_find(used(i)) >= 0 Then fx = -1
 			If fx = 0 Then rest(nrest) = used(i) : nrest += 1
 		Next
 		For i = 0 To nbgfixed - 1 : used(i) = bgpal_fixed(i) : Next
-		For i = 0 To nrest - 1 : used(nbgfixed + i) = rest(i) : Next
-		nused = nbgfixed + nrest
+		For i = 0 To nbgfx - 1 : used(nbgfixed + i) = bgfx(i) : Next
+		For i = 0 To nrest - 1 : used(nbgfixed + nbgfx + i) = rest(i) : Next
+		nused = nbgfixed + nbgfx + nrest
 	End If
 	npal(0) = 0
 	For i = 0 To nused - 1
@@ -293,6 +311,10 @@ Sub build_palettes()
 		End If
 	Next
 	If npal(0) = 0 Then npal(0) = 1 : pal(0, 0) = 0
+	For i = 0 To nbgfx - 1
+		If cnt0(bgfx(i)) = 0 Then Print #99, "Warning: BGEFFECT colour "; smsrgb(bgfx(i)); " is not in the pictures"
+	Next
+	If nbgfixed + nbgfx > 16 Then Print #99, "Fatal: BGPAL + BGEFFECT: more than 16 colours" : End 1
 End Sub
 
 '' ---------------------------------------------------------------- tile pool
@@ -327,7 +349,16 @@ Function bg_add(i As Integer, dedupe As Integer) As Integer
 	Dim b(31) As UByte
 	With cuts(i)
 		For k = 0 To 63
-			If .pal = 0 Then .idx(k) = pal_find(0, remap0(.c(k))) Else .idx(k) = pal_find(1, .c(k))
+			If .pal = 0 Then
+				'' BGEFFECT colours: their own entries (not in charsets)
+				If .force0 = 0 AndAlso bgfx_find(.c(k)) >= 0 Then
+					.idx(k) = nbgfixed + bgfx_find(.c(k))
+				Else
+					.idx(k) = pal_find(0, remap0(.c(k)))
+				End If
+			Else
+				.idx(k) = pal_find(1, .c(k))
+			End If
 		Next
 		If dedupe Then
 			For f = 0 To 6 Step 2
@@ -345,6 +376,8 @@ Function bg_add(i As Integer, dedupe As Integer) As Integer
 		encode(cuts(i), p(), 0)
 		pack(p(), b())
 		If nbg >= MAXT Then Print #99, "Fatal: too many background tiles" : End 1
+		'' tiles 448..511 would be the name table ($3800) and the sprite table
+		If nbg + bgbase >= 448 Then Print #99, "Fatal: background tiles past 447 (the name table is at $3800): "; nbg - bgskip; " tiles from "; bgbase + bgskip : End 1
 		For k = 0 To 31 : bgpat(nbg, k) = b(k) : Next
 		.tile = nbg + bgbase : .flags = 0 : nbg += 1
 		Return .tile
@@ -426,6 +459,10 @@ Do Until EOF(f)
 	Case "BGPAL"
 		For k = 0 To n - 1 Step 3
 			bgpal_fixed(nbgfixed) = snap(rgbval(a(k), a(k + 1), a(k + 2))) : nbgfixed += 1
+		Next
+	Case "BGEFFECT"
+		For k = 0 To n - 1 Step 3
+			bgfx(nbgfx) = snap(rgbval(a(k), a(k + 1), a(k + 2))) : nbgfx += 1
 		Next
 	Case "BGSKIP"
 		bgskip = Val(a(0))

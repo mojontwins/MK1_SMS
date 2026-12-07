@@ -67,20 +67,16 @@ const unsigned char *const spr_ring [] = {
 
 unsigned char pal_cycle [3];
 
-// SMS: the palette entries that cycle (NES entries 13, 14, 15) and the one
-// that flashes in Ola K Ase (NES entry 11): found by colour (my/extra_inits.h)
-// in the tileset's base palette (gfx/nes/nes2sms.py prints the colours).
-const unsigned char pal_cyc_ts2 [] = { 0x34, 0x39, 0x3E };
-const unsigned char pal_cyc_ts4 [] = { 0x06, 0x0B, 0x3F };
-unsigned char pal_cyc_idx [3];
-unsigned char pal_elec_idx;
+// SMS: the background palette entries of the effects, fixed: smsgfx puts
+// the colours listed by BGEFFECT in gfx/tsN.spt there, so the artists choose
+// the colours. Entries 2, 3, 4 cycle (NES entries 13, 14, 15) in ts2, ts4 and
+// ts4b; entry 2 of ts5 flashes before the rays come (NES entry 11), with
+// PAL_ELEC_WARN.
+#define PAL_CYC_0				2
+#define PAL_CYC_1				3
+#define PAL_CYC_2				4
+#define PAL_ELEC				2
+#define PAL_ELEC_WARN			0x06	// SMS colour (--BBGGRR): (170, 85, 0)
 unsigned char elec_tint;		// SMS: Ola K Ase is darker but while the rays are on
-unsigned char mrc_tog;			// SMS: my/map_renderer_customization.h (the tile the toggle switch takes away)
-
-// Custom bg for Ola K Ase Zone
-
-const unsigned char level5_bg [] = {
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 17, 0, 0, 0, 0, 0, 16, 17, 0, 0, 0, 0, 0, 0, 0, 0, 16, 17, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 16, 17, 0, 17, 0, 0, 0, 0, 17, 0, 0, 16, 17, 0, 0, 0, 0, 0, 0, 0, 16, 17, 0, 0, 0, 0, 16, 16, 17, 0, 0, 17, 0, 0, 0, 0, 0, 16, 16, 0, 17, 0, 0, 16, 16, 0, 0, 0, 0, 0, 17, 0, 0, 0, 16, 17, 16, 16, 17, 0, 0, 16, 17, 0, 0, 0, 0, 0, 17, 0, 0, 16, 17, 0, 0, 0, 0, 0, 16, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 17, 0, 0, 0, 0, 0, 16, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0
-};
 
 const unsigned char elec_state_max_ct [] = { 6, 1, 4 };

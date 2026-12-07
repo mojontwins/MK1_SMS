@@ -1,8 +1,9 @@
 # Espitene - SMS background tiles for tileset 5b (smsgfx script)
-# ts5b.png: the NES tileset as the game shows it (nes/nes2sms.py), 16 x 2
+# ts5b.png: the NES tileset as the game shows it (nes/nes2sms.py), 16 x 3
 # metatiles. Background tiles start at 256 (sprites use 0..255): the font is
 # 256..319 (loaded on its own, font.spt: BGPAL keeps its colours in entries
-# 0, 1, and BGSKIP leaves it out of this .bin), then the 32 metatiles.
+# 0, 1, and BGSKIP leaves it out of this .bin), then the 48 metatiles
+# (the third row of ts*.png is free for new ones).
 
 PREFIX ts5b
 BGBASE 256
@@ -15,7 +16,7 @@ OPEN font.png
 CHARSET font, 0, 0, 32, 2
 
 OPEN ts5b.png
-METATILES ts5b, 0, 0, 16, 2
+METATILES ts5b, 0, 0, 16, 3
 
 
 

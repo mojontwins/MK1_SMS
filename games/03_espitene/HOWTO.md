@@ -43,14 +43,14 @@ Level = world × 3 + act; act 2 is the boss (`dev/assets/levelset.h`).
 
 | Folder | What | Edit with |
 |---|---|---|
-| `gfx/ts*.png` | The tilesets, 16 × 2 metatiles, as each level shows them | Any paint program |
+| `gfx/ts*.png` | The tilesets, 16 × 3 metatiles (row 3 free), as each level shows them | Any paint program |
 | `gfx/ss.png`, `gfx/ss_boss.png` | The sprite sheets (the NES ones; light blue is transparent; the occlusion cell is empty) | Any paint program |
 | `gfx/hud_spr.png` | HUD icons and digits: life, ring, `=`, 0..9 | Any paint program |
 | `gfx/font*.png` | The in-game font (white), and the fonts of the title, cutscenes and text screens | Any paint program |
 | `gfx/remap_*.png` | Palette variants: row 0 = colour in the picture, row 1 = the variant's | Any paint program |
 | `gfx/*.spt` | How the art becomes SMS tiles (smsgfx scripts) | A text editor |
 | `gfx/nes/` | The NES art and `nes2sms.py`, which made the tileset pictures, remaps and fonts once | — |
-| `map/` | The maps (Mappy) | Mappy |
+| `map/` | The maps (Mappy), decorations included; `fmp_update.py` puts a repainted tileset into a `.fmp` | Mappy |
 | `enems/` | Enemies and hotspots (`levelNN.ene`) | Ponedor |
 | `texts/custom_texts.h` | Cutscene texts | A text editor |
 | `ogt/` | `music.txt` (FamiTracker text export of `music.ftm`), `sounds.s` | FamiTracker |
@@ -60,15 +60,17 @@ Level = world × 3 + act; act 2 is the boss (`dev/assets/levelset.h`).
 
 ### What the SMS can hold
 
+All the limits, in detail: `GRAPHICS.md`.
+
 - **Background:** one palette of 16 colours per level. Entries 0, 1 are the font's (black, white). The tilesets use 10..14.
-- **Background tiles:** 192 in VRAM (tiles 256..447): the font 64, the tileset up to 128 (they use 39..54 now).
+- **Background tiles:** 192 in VRAM (tiles 256..447): the font 64, the tileset up to 128 (they use 39..54 now). 48 metatiles per tileset.
 - **Sprites:** one palette of 15 colours and 256 tiles. The SMS can't flip sprites: sprites that face both ways (`FLIPPED`) take their tiles twice. Common sprites (bits, Espinete's slot, items, HUD): 79 tiles. Each level loads one set on top (`SPRSET` in `gfx/sprites.spt`): set 1 (worlds 0, 1), 2 (world 2), 3 (world 3), 4 (worlds 4, 5), 5 (the bosses of worlds 0..4), 6 (Somari): 40..87 tiles.
 
 ### Palette variants
 
 The NES changed palettes per level, underwater and for effects. Here each is a colour remap of the art (`gfx/remap_*.png`), and smsgfx makes the palettes (`ts2_pal_bg_2a`...). If you redraw a tileset, keep the colours of the remaps, or redo the remaps.
 
-The colours that cycle in worlds 2 and 4 and in the final boss are in `my/extra_vars.h` (`pal_cyc_ts2`, `pal_cyc_ts4`): the game finds their palette entries by colour. The colour that flashes in Ola K Ase (0x31) is in `my/extra_inits.h`.
+The colours that cycle in worlds 2 and 4 and in the final boss, and the one that flashes in Ola K Ase, are background entries 2, 3, 4 (2 in ts5): `BGEFFECT` in the tileset's `.spt` says which colours of the picture go there (`GRAPHICS.md`, Palette effects).
 
 The border (and the column on the left that the scroller hides) shows each level's NES backdrop colour (`l_backdrop` in `dev/assets/levelset.h`).
 

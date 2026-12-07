@@ -36,11 +36,10 @@ echo == maps and enemies (-^> data banks)
 rem Maps, unpacked (MAP_FORMAT_RAW_CHRROM): rawmapchrrom -^> data\maps.bin_map_NN.bin
 rem (192 bytes per screen) + a librarian list fragment (data\maps.bin.lst) +
 rem assets\maps.h (screen offsets). The list is map\maplist.txt's, with paths.
-rem maxtile: the maps use metatiles 0..15 (my\map_renderer_customization.h
-rem adds the rest).
+rem maxtile: the tilesets have 48 metatiles (0..47, decorations included).
 if exist data\maps.txt del data\maps.txt
 for /f "usebackq delims=" %%l in ("..\map\maplist.txt") do echo ../map/%%l>> data\maps.txt
-"%T%\rawmapchrrom.exe" in=data\maps.txt bin=data\maps.bin out=assets\maps.h maxtile=15 > data\maps.log || exit /b 1
+"%T%\rawmapchrrom.exe" in=data\maps.txt bin=data\maps.bin out=assets\maps.h maxtile=47 > data\maps.log || exit /b 1
 find /i "warning" data\maps.log
 rem Scroll sections: ..\sections.txt -^> assets\sections.h
 "%T%\sections.exe" in=..\sections.txt maps=data\maps.txt out=assets\sections.h || exit /b 1

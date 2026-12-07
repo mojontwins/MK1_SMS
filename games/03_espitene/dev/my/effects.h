@@ -6,12 +6,12 @@
 // Add here palette cycles/etc, splits...
 
 	// Do a palette cycle in the jungle
-	// SMS: the three entries are pal_cyc_idx [] (my/extra_inits.h)
+	// SMS: the three entries are PAL_CYC_0..2 (my/extra_vars.h)
 	if ((level_world == 2 || level_world == 4 || level == 17) && (real_frame_counter & 7) == 0) {
 		rda = pal_cycle [2];
-		pal_cycle [2] = pal_cycle [1]; pal_col (pal_cyc_idx [2], pal_cycle [2]);
-		pal_cycle [1] = pal_cycle [0]; pal_col (pal_cyc_idx [1], pal_cycle [1]);
-		pal_cycle [0] = rda;           pal_col (pal_cyc_idx [0], pal_cycle [0]);
+		pal_cycle [2] = pal_cycle [1]; pal_col (PAL_CYC_2, pal_cycle [2]);
+		pal_cycle [1] = pal_cycle [0]; pal_col (PAL_CYC_1, pal_cycle [1]);
+		pal_cycle [0] = rda;           pal_col (PAL_CYC_0, pal_cycle [0]);
 	}
 
 	// Do a split in the fridge

@@ -1,13 +1,19 @@
 # Espitene - SMS background tiles for tileset 2 (smsgfx script)
-# ts2.png: the NES tileset as the game shows it (nes/nes2sms.py), 16 x 2
+# ts2.png: the NES tileset as the game shows it (nes/nes2sms.py), 16 x 3
 # metatiles. Background tiles start at 256 (sprites use 0..255): the font is
 # 256..319 (loaded on its own, font.spt: BGPAL keeps its colours in entries
-# 0, 1, and BGSKIP leaves it out of this .bin), then the 32 metatiles.
+# 0, 1, and BGSKIP leaves it out of this .bin), then the 48 metatiles
+# (the third row of ts*.png is free for new ones).
 
 PREFIX ts2
 BGBASE 256
 BGPAL 0,0,0  255,255,255
 BGSKIP 64
+
+# The colours that cycle (my/effects.h), in order: entries 2, 3, 4 of the
+# palette, whatever the colours. Use them only for what cycles.
+BGEFFECT 0,85,255  85,170,255  170,255,255
+
 TRANSPARENT 255, 0, 255
 BACKDROP 0, 0, 0
 
@@ -15,7 +21,7 @@ OPEN font.png
 CHARSET font, 0, 0, 32, 2
 
 OPEN ts2.png
-METATILES ts2, 0, 0, 16, 2
+METATILES ts2, 0, 0, 16, 3
 
 # Palette variants (row 0 = colour in ts2.png, row 1 = the variant)
 PALVARIANT 2a, remap_bg_ts2_2a.png

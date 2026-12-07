@@ -78,7 +78,7 @@ void espi_routines (void) BANKED {
 				if (elec_state == 0) pal_bg (ts5_pal_bg);
 				else if (elec_state == 1) {
 					// The rays are about to come: NES entry 11 to $18
-					pal_col (pal_elec_idx, 0x06);
+					pal_col (PAL_ELEC, PAL_ELEC_WARN);
 				}
 			}
 		}

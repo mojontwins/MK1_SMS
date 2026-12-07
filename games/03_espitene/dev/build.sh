@@ -22,14 +22,13 @@ echo "== maps and enemies (-> data banks)"
 # Maps, unpacked (MAP_FORMAT_RAW_CHRROM): rawmapchrrom -> data/maps.bin_map_NN.bin
 # (192 bytes per screen) + a librarian list fragment (data/maps.bin.lst) +
 # assets/maps.h (screen offsets). The list is map/maplist.txt's, with paths.
-# maxtile: the maps use metatiles 0..15 (my/map_renderer_customization.h
-# adds the rest).
+# maxtile: the tilesets have 48 metatiles (0..47, decorations included).
 # (The list names the files as Windows sees them: find each one's real case.)
 sed -e 's/\r//' -e '/^$/d' ../map/maplist.txt | while IFS= read -r l; do
 	f=${l%%,*}
 	echo "../map/$(ls ../map | grep -i -x "$f"),${l#*,}"
 done > data/maps.txt
-"$T/rawmapchrrom" in=data/maps.txt bin=data/maps.bin out=assets/maps.h maxtile=15 > data/maps.log
+"$T/rawmapchrrom" in=data/maps.txt bin=data/maps.bin out=assets/maps.h maxtile=47 > data/maps.log
 grep -i warning data/maps.log || true
 # Scroll sections: ../sections.txt -> assets/sections.h
 "$T/sections" in=../sections.txt maps=data/maps.txt out=assets/sections.h

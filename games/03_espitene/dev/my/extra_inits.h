@@ -9,28 +9,16 @@
 
 oprings = 0xff;
 
-// SMS: the cycling colours have palette entries of their own: find them by
-// colour in the tileset's base palette. The variant palettes (ts2 2a, ts4
-// 4a / 5c) keep the same entries, so the colours come from c_pal_bg.
+// SMS: the cycling colours are entries PAL_CYC_0..2 of the background
+// palette (my/extra_vars.h). The variant palettes (ts2 2a, ts4 4a / 5c) keep
+// the entries, so the colours come from c_pal_bg.
 if (level_world == 2 || level_world == 4 || level == 17) {
-	if (level_world == 2) {
-		gp_gen = ts2_pal_bg; gp_tmap = pal_cyc_ts2;
-	} else {
-		gp_gen = (level == 13 ? ts4b_pal_bg : ts4_pal_bg); gp_tmap = pal_cyc_ts4;
-	}
-	gpit = 3; while (gpit --) {
-		rda = 16; while (rda --) if (gp_gen [rda] == gp_tmap [gpit]) break;
-		pal_cyc_idx [gpit] = rda;
-		pal_cycle [gpit] = c_pal_bg [rda];
-	}
+	pal_cycle [0] = c_pal_bg [PAL_CYC_0];
+	pal_cycle [1] = c_pal_bg [PAL_CYC_1];
+	pal_cycle [2] = c_pal_bg [PAL_CYC_2];
 }
 
-// The colour that flashes in Ola K Ase (NES entry 11): 0x31 in ts5
-if (level == 15) {
-	rda = 16; while (rda --) if (c_pal_bg [rda] == 0x31) break;
-	pal_elec_idx = rda;
-	elec_tint = 0xff;
-}
+if (level == 15) elec_tint = 0xff;
 
 timer = 20;
 elec_state_ct = 5;

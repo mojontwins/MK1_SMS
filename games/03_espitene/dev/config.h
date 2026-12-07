@@ -101,7 +101,7 @@
 #define CODE_BANK				2		// SMS: level and room set-up code in ROM bank 2 (engine/banked.h);
 										// res.lst reserves its start: "@codebank 2 N"
 #define TEXTS_BANK				LIB_TEXTS_BANK	// SMS: texts in a data bank (texts/custom_texts.h, tools/cstr2bin)
-#define LEVEL_TMAPS_RAM			256		// SMS: the level's metatiles (32 x 8 bytes) are copied to RAM
+#define LEVEL_TMAPS_RAM			384		// SMS: the level's metatiles (48 x 8 bytes) are copied to RAM
 
 // ============================================================================
 // II. Engine type

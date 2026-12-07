@@ -855,3 +855,25 @@ frame, but custom screens that draw sprites (Espitene: the zone select
 cursor and the emeralds on the zone banner) must call it themselves, or
 their sprites are written to the shadow table and never shown. On the NES
 nothing like this is needed.
+
+## 36. Room decorations burnt into the maps; palette effects by entry
+
+Espitene's NES code decorated every room as it drew it (random clouds and
+sparkles seeded per room, joined pieces, the Ola K Ase background). With
+`MAP_FORMAT_RAW_CHRROM` a map cell can hold any metatile, so the decorations
+went into the maps: a test build ran every room of every level through the
+real `draw_scr` and smsshot dumped `map_buff` after it (`--watch` at an empty
+function called after each room, `--sync` at the same address so the run
+ends). The dumps became the `.MAP` files, and `map/fmp_update.py` wrote them
+and the SMS tilesets into the Mappy `.fmp` files. Only state that changes
+while playing (the toggle switch) is left in `my/map_renderer_customization.h`.
+Screenshots of all 18 levels match the old build; the only differences are
+random (rooms no longer reseed the generator).
+
+Palette effects that found their entries by colour now use fixed entries:
+smsgfx `BGEFFECT` puts the colours it lists right after `BGPAL`'s, maps the
+pictures' pixels of those colours to them (not the charsets': a tileset can
+cycle white without the font's white cycling) and keeps their tiles off the
+sprite palette.
+
+smsgfx also stops now if background tiles would go past 447 (the name table).

@@ -124,7 +124,7 @@ for ts, base, variants in TILESETS:
 			colour [k] = min ((c for c in ALL_SMS if c not in used), key = lambda c: cdist (c, k [0]))
 			print ('  %s: %s split as %s (variants %s)' % (ts, k [0], colour [k], k [1:]))
 		used.add (colour [k])
-	out = Image.new ('RGB', (256, 32), brgb [0])
+	out = Image.new ('RGB', (256, 48), brgb [0])	# 16 x 3 metatiles (row 3 free)
 	for (x, y), k in key.items ():
 		out.putpixel ((x, y), colour [k])
 	out.save ('../%s.png' % ts)

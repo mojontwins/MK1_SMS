@@ -296,11 +296,11 @@ Se pueden mandar a un banco con `TMAPSOUT` en el guion de `smsgfx` y `LEVEL_TMAP
 
 ## El portadón
 
-En el capítulo 7 hicimos la portada con tiles del castillo. Ahora vamos a hacerla **de un dibujo entero**, de 256×192 píxeles y 16 colores.
+En el capítulo 7 la portada podía ser un dibujo, pero tenía que compartir los colores y los tiles con el castillo. Este dibujo trae **los suyos**: 256×192 píxeles, 16 colores para él solo y toda la VRAM.
 
 ![El portadón](./img/14_portada.png)
 
-`SCREEN`, en `portada.spt`, coge el dibujo, lo corta en tiles de 8×8, quita los repetidos y apunta dónde va cada uno:
+La diferencia es que tiene su propio guion, `portada.spt`. La orden es la misma, `SCREEN`, que coge el dibujo, lo corta en tiles de 8×8, quita los repetidos y apunta dónde va cada uno:
 
 ```
 OPEN portada.png

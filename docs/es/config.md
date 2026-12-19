@@ -297,7 +297,7 @@ Sólo se puede encender **uno** de los tres fantys. Los güegos con más tipos n
 | `STEADY_SHOOTERS_HARMLESS` 🔘 (encendida) | Tocarlas no hace daño |
 | `COMPILED_ENEMS_SHOOT` 🔘 | Los del guion pueden disparar. El guion va en `assets/compiled_enems.h` |
 
-**Los tiros enemigos**, que se llaman cocos. `ENABLE_COCOS` 🔘 se enciende sola.
+**Los tiros enemigos**, que se llaman cocos. `ENABLE_COCOS` 🔘 se enciende sola cuando hay un bicho que los usa. Si sólo los usas tú, enciéndela a mano, con `COCOS_ENABLE_AIMED` (para apuntar) o `COCOS_ENABLE_LINEAR` (en línea recta), que no están en la plantilla.
 
 | Directiva | Qué hace |
 |---|---|

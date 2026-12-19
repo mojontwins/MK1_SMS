@@ -38,6 +38,7 @@ tools/eneexp3
 tools/wyz2vgm
 tools/rle44mapchrrom
 tools/rawmapchrrom
+tools/pencompiler
 tools/ftxt2dmf
 tools/cpcmap2sms
 # map data is source, not a linker map

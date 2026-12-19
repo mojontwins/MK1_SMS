@@ -13,9 +13,9 @@
 	const unsigned char l_ini_y [] = 			{ 4 };
 #endif
 
-// Map size, in screens
-const unsigned char l_map_w [] = 				{ 6 };
-const unsigned char l_map_h [] =				{ 5 };
+// Map size, in screens (assets/level0.h: it comes from the Aportador project)
+const unsigned char l_map_w [] = 				{ LEVEL0_MAP_W };
+const unsigned char l_map_h [] =				{ LEVEL0_MAP_H };
 
 // Scroll sections (build.sh scroll: assets/sections.h, from ../sections.txt)
 #ifdef MAP_SCROLL_SECTIONS

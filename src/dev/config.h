@@ -15,8 +15,9 @@
 
 // In this section we define map dimmensions, initial and authomatic ending conditions, etc.
 
-#define MAP_W 					6		//
-#define MAP_H					5		// Map dimmensions in screens
+#include "assets/level0.h"				// Sizes, written by the build from map/level0.apor
+#define MAP_W 					LEVEL0_MAP_W	// Map dimmensions in screens. With several
+#define MAP_H					LEVEL0_MAP_H	// levels: those of the map with most screens
 #define MAP_SIZE				MAP_W*MAP_H
 
 #define PLAYER_LIFE				5		// Vida máxima (con la que empieza, además)

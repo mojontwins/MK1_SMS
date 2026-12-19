@@ -9,7 +9,8 @@ BACKDROP 0, 0, 0
 OPEN font.png
 CHARSET font, 0, 0, 32, 2
 
-# The tileset: 16 x 2 metatiles of 16x16 pixels
+# The tileset: 16 x 2 metatiles of 16x16 pixels. Tiles 16, 17 and 18 are only
+# for Aportador: it draws the refills, objects and keys with them
 OPEN ts.png
 METATILES ts0, 0, 0, 16, 2
 

@@ -215,4 +215,4 @@ Y en `levelset.h`, pon los objetos que hagan falta para ganar. Compila y juega. 
 
 En el capítulo 6 nos metemos por fin en `config.h`. Trae bocadillo.
 
-[← Capítulo 4: Sprites](./tutorial-cap04.md) · [Índice](./README.md)
+[← Capítulo 4: Sprites](./tutorial-cap04.md) · [Índice](./README.md) · [Capítulo 6: `config.h` →](./tutorial-cap06.md)

@@ -1,0 +1,80 @@
+{
+	"aportador": 1,
+	"tile": {
+		"w": 16,
+		"h": 16
+	},
+	"screen": {
+		"w": 16,
+		"h": 12
+	},
+	"map": {
+		"w": 4,
+		"h": 1,
+		"rows": [
+			[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 47, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 0, 0, 0, 0, 0, 0, 47, 47, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 45, 45, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 0, 0, 0, 0, 0, 0, 42, 42, 42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 45, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 45, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 47, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 45, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 0, 0, 0, 47, 47, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 45, 45, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 0, 1],
+			[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 46, 0, 0, 0, 45, 45, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 46, 0, 0, 0, 45, 45, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+			[1, 1, 41, 41, 41, 41, 41, 41, 1, 43, 43, 43, 1, 44, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+		]
+	},
+	"enemies_per_screen": 3,
+	"behaviours": [0, 8, 8, 0, 0, 8, 4, 1, 8, 8, 8, 4, 4, 8, 8, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 40, 41, 74, 32, 24, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+	"screens": [
+		{
+			"hotspot": [7, 3, 1],
+			"enemies": [
+				[0, 0, 0, 0, 0, 0, 0, 0],
+				[0, 0, 0, 0, 0, 0, 0, 0],
+				[0, 0, 0, 0, 0, 0, 0, 0]
+			]
+		},
+		{
+			"hotspot": [11, 2, 1],
+			"enemies": [
+				[0, 0, 0, 0, 0, 0, 0, 0],
+				[0, 0, 0, 0, 0, 0, 0, 0],
+				[0, 0, 0, 0, 0, 0, 0, 0]
+			]
+		},
+		{
+			"hotspot": [8, 4, 1],
+			"enemies": [
+				[8, 4, 10, 11, 10, 0, 0, 0],
+				[12, 13, 1, 13, 10, 3, 0, 0],
+				[5, 15, 7, 12, 7, 1, 0, 0]
+			]
+		},
+		{
+			"hotspot": [12, 6, 1],
+			"enemies": [
+				[6, 13, 2, 13, 2, 0, 0, 0],
+				[9, 6, 10, 6, 10, 4, 0, 0],
+				[0, 0, 0, 0, 0, 0, 0, 0]
+			]
+		}
+	],
+	"tilesets": [
+		{
+			"name": "SMS",
+			"double_width": false,
+			"source": "../gfx/ts.png",
+			"png": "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"
+		}
+	],
+	"current_tileset": 0,
+	"exports": {
+		"map": "",
+		"ene": "",
+		"behs": "",
+		"hotspot_bytes": 3
+	}
+}

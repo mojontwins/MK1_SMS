@@ -275,4 +275,4 @@ Y si algo no funciona, el truco más viejo: haz que **pase algo que se vea**. `p
 
 Con esto se pueden hacer cosas muy serias. Lo que hace distintos a Cheril, a Helmet y a Espitene está en sus ganchos. Ábrelos y copia sin vergüenza. En el capítulo 10 volvemos al motor, que tiene un zoo entero ahí dentro esperando a que le abras la puerta.
 
-[← Capítulo 8: Música y efectos](./tutorial-cap08.md) · [Índice](./README.md)
+[← Capítulo 8: Música y efectos](./tutorial-cap08.md) · [Índice](./README.md) · [Capítulo 10: Más bichos y más trastos →](./tutorial-cap10.md)

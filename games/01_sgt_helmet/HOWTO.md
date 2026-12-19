@@ -6,7 +6,7 @@ How to edit the maps, the enemies, the graphics, the music and the SFX of the Ed
 
 1. **z88dk** with the sccz80 fix: install a z88dk Windows nightly to `C:\z88dk`, then run `toolchain\build_z88dk_windows.bat` (it rebuilds `z88dk-sccz80.exe` with `patches/0003`). Put `C:\z88dk\bin` on `PATH` and set `ZCCCFG=C:\z88dk\lib\config`.
 2. **FreeBASIC** (1.10) on `PATH`, or `set FBC=C:\path\to\fbc.exe`. Then `tools\build_tools.bat` builds every converter.
-3. **Aportador** (the group's map editor): `aportador.exe` from the MK1 repositories (`src\utils\aportador.exe`).
+3. **Aportador** (the group's map editor): `tools\aportador\aportador.exe`.
 4. To listen to music: any VGM player (VGMPlay, foobar2000 + vgmstream).
 
 ## 1. Rebuild

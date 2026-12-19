@@ -21,6 +21,7 @@ Contenido: [General](#general) · [Colisiones](#colisiones) · [Cajas, llaves y 
 | `MAX_LEVELS` (1) | Cuántos niveles hay |
 | `MAX_FLAGS` (2) | Cuántas `flags` hay. Un byte de RAM cada una |
 | `SCR_INI`, `PLAYER_INI_X`, `PLAYER_INI_Y` | Pantalla y casilla de inicio. La Y empieza en 1. Con `MULTI_LEVEL` salen de `l_scr_ini`, `l_ini_x` y `l_ini_y` |
+| `ENABLE_CHEAT` 🔘 (encendida) | Arriba + botón 1 + botón 2 se salta el nivel. Apágala al publicar, si quieres |
 | `DEBUG_LEVEL`… | Están en `game.c` y no se usan. Para probar, `-DTEST_SCR_INI` |
 
 ### Para ganar
@@ -58,14 +59,24 @@ Sólo **uno** encendido. En la Master System hay sitio de sobra, así que el bue
 | `MAP_WITH_DECORATIONS` 🔘 | Tiles sueltos por encima, para los formatos de 16 tiles. Necesita `l_decos` en `levelset.h` |
 | `MAP_RENDERER_COMPLEX` 🔘 (encendida) | Monta la pantalla en memoria antes de dibujarla. Necesario para `map_renderer_customization.h` y para los formatos `CHRROM` |
 
+### Scroll
+
+`MAP_SCROLL_SECTIONS` la pone `build.bat scroll`, no `config.h`: [capítulo 12](./tutorial-cap12.md). `MAP_SCROLL_VERTICAL` es todo el mapa en una sola sección vertical, y el mapa tiene que medir una pantalla de ancho.
+
+| Directiva | Qué hace |
+|---|---|
+| `SCROLL_ZONE_LEFT`, `SCROLL_ZONE_RIGHT` (96, 144) | No están en la plantilla. Entre esas X, la cámara horizontal no se mueve |
+| `SCROLL_ZONE_TOP`, `SCROLL_ZONE_BOTTOM` (64, 104) | No están en la plantilla. Lo mismo con la Y, en vertical |
+| `SCROLL_MAX_SPEED` (3) | No está en la plantilla. Píxeles por cuadro que corre la cámara como mucho |
+
 ### Gráficos y bancos, para güegos grandes
 
 | Directiva | Qué hace |
 |---|---|
-| `LEVEL_GFX_SETS` 🔘 | Cada nivel carga su tileset y sus sprites. Necesita `LEVEL_BG_VRAM` y `LEVEL_SPR_VRAM` (dónde van) y `l_bg_tiles` y `l_spr_set` en `levelset.h` |
+| `LEVEL_GFX_SETS` 🔘 | Cada nivel carga su tileset y sus sprites. Necesita `LEVEL_BG_VRAM` y `LEVEL_SPR_VRAM` (dónde van) y `l_bg_tiles` y `l_spr_set` en `levelset.h`. Capítulo 14 |
 | `LEVEL_TMAPS_RAM` | Los metatiles están en un banco y se copian a RAM. El valor es el tamaño: 8 bytes por tile |
 | `SPR_STREAM_RES` | El protagonista se copia a la VRAM según se dibuja. Necesita `SPR_STREAM_BUF` (tamaño de un dibujo) y `SPR_STREAM_VRAM` |
-| `CODE_BANK` (2) 🔘 | Parte del motor va a un banco y deja sitio en los 32 KB. Necesita `@firstbank 3` en `res.lst` |
+| `CODE_BANK` (2) 🔘 | Parte del motor va a un banco y deja sitio en los 32 KB. Necesita `@codebank 2 N` en `res.lst`, que reserva N bytes. Capítulo 14 |
 | `TEXTS_BANK` 🔘 | Los textos de las cajas van en un banco |
 
 ## Colisiones
@@ -188,7 +199,7 @@ De los bloques que se rompen:
 |---|---|
 | `ENEMS_IN_CHRROM` 🔘 (encendida) | Los enemigos están en los bancos de datos. No la apagues |
 | `ENEMS_LIFE_GAUGE` (1) | Golpes que aguantan |
-| `NEEDS_LIFE_GAUGE_LOGIC` 🔘 | Se enciende sola cuando hace falta |
+| `NEEDS_LIFE_GAUGE_LOGIC` 🔘 | Lleva la cuenta de la vida de cada bicho. Se enciende sola cuando algún golpe no basta, y a mano si la vida se la pones tú en un gancho, como a los jefes |
 | `ENEMS_FLICKER` 🔘 (encendida) | Al darles, parpadean. Si la apagas, sale una explosión, y hay que tener dibujada la celda `ENEMS_EXPLODING_CELL` |
 | `ENEMS_FLICKER_ONLY_ON_DYING` 🔘 | Sólo parpadean en el último golpe |
 | `ENEMS_EXPLODING_CELL` (43) | Celda de la explosión en `spr_enems`. La plantilla **no la tiene** |
@@ -217,12 +228,12 @@ El **tipo** y el **atributo** se ponen en el Aportador. La **base** es la primer
 | 4 | — | Plataforma | Velocidad | 24 |
 | 41 a 43 (hex) | `ENABLE_PUNCHIES` 🔘 | Patrullan y pegan | Velocidad | `PUNCHIES_BASE_SPRID` |
 | 81 a 83 (hex) | `ENABLE_SHOOTIES` 🔘 | Patrullan y disparan | Velocidad | `SHOOTIES_BASE_SPRID` |
-| 5 | `ENABLE_STEADY_SHOOTERS` 🔘 | Torreta. Dispara hacia el final de su paseo | Cuadros entre tiros | `STEADY_SHOOTERS_BASE_SPRID` |
+| 5 | `ENABLE_STEADY_SHOOTERS` 🔘 | Torreta. Dispara hacia el final de su paseo | Segundos entre tiros, menos uno | `STEADY_SHOOTERS_BASE_SPRID` |
 | 6 | `ENABLE_FANTY` 🔘 | Te persigue volando, con inercia | — | `FANTY_BASE_SPRID` |
 | 6 | `ENABLE_HOMING_FANTY` 🔘 | Te persigue sólo si te acercas | — | `FANTY_BASE_SPRID` |
 | 6 | `ENABLE_TIMED_FANTY` 🔘 | Espera un rato y te persigue | — | `FANTY_BASE_SPRID` |
 | 7 | `ENABLE_PURSUERS` 🔘 | Aparecen y te persiguen. Para vista genital | Distinto de 0: disparan | `TYPE_7_FIXED_SPRITE` (el tipo del que copian el dibujo) |
-| 8 | `ENABLE_SAW` 🔘 | Sierra: sale, va, se esconde y vuelve | 0 o 2: por qué lado asoma | `SAW_BASE_SPRID` |
+| 8 | `ENABLE_SAW` 🔘 | Sierra: sale, va, se esconde y vuelve | 0: asoma hacia arriba o la izquierda. 2: al revés | `SAW_BASE_SPRID` |
 | 9 | `ENABLE_PEZONS` 🔘 | Saltan desde un agujero | Espera de más, de 8 en 8 cuadros | `PEZONS_BASE_SPRID` |
 | A | `ENABLE_CHAC_CHAC` 🔘 | Cuchillas hechas con tiles | Espera, de 16 en 16 cuadros | (tiles) |
 | B | `ENABLE_MONOCOCOS` 🔘 | Asoman, te disparan y se esconden | — | `MONOCOCO_BASE_SPRID` |
@@ -286,7 +297,7 @@ Sólo se puede encender **uno** de los tres fantys. Los güegos con más tipos n
 | `STEADY_SHOOTERS_HARMLESS` 🔘 (encendida) | Tocarlas no hace daño |
 | `COMPILED_ENEMS_SHOOT` 🔘 | Los del guion pueden disparar. El guion va en `assets/compiled_enems.h` |
 
-**Los tiros enemigos**, que se llaman cocos. `ENABLE_COCOS` 🔘 se enciende sola.
+**Los tiros enemigos**, que se llaman cocos. `ENABLE_COCOS` 🔘 se enciende sola cuando hay un bicho que los usa. Si sólo los usas tú, enciéndela a mano, con `COCOS_ENABLE_AIMED` (para apuntar) o `COCOS_ENABLE_LINEAR` (en línea recta), que no están en la plantilla.
 
 | Directiva | Qué hace |
 |---|---|

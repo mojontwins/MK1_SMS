@@ -198,7 +198,13 @@ Para ver si la pantalla 19 funciona no hace falta cruzarse el castillo. Ya lo vi
     > build.bat -DTEST_SCR_INI=19 -DTEST_INI_X=2 -DTEST_INI_Y=3
 ```
 
-Y hay una trampa de la casa: **arriba + botón 1 + botón 2** a la vez, y te pasas el nivel. Va muy bien para ver el final. Como también está en la versión que le vas a dar a la gente, si no quieres que nadie la encuentre, vacía `agnes/mainloop/cheat.h` antes de publicar.
+Y hay una trampa de la casa: **arriba + botón 1 + botón 2** a la vez, y te pasas el nivel. Va muy bien para ver el final. Si no quieres que nadie la encuentre en la versión que vas a repartir, apágala antes de publicar:
+
+```c
+//#define ENABLE_CHEAT
+```
+
+O déjala. Encontrar trampas también era parte de la gracia.
 
 ## Vamos al lío
 

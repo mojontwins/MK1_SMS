@@ -1,0 +1,16 @@
+# Las ruinas de Cheril: el tileset del segundo nivel (capitulo 14)
+PREFIX ts1
+TRANSPARENT 255, 0, 255
+BACKDROP 0, 0, 0
+
+# La fuente va la primera y con los mismos colores en las mismas casillas que
+# en gfx.spt: asi las pantallas de texto salen bien con cualquier tileset
+BGPAL 0,0,0  0,67,88  0,88,248  107,136,255
+
+OPEN font.png
+CHARSET font1, 0, 0, 32, 2
+
+OPEN ts1.png
+METATILES ts1, 0, 0, 16, 3
+
+OUTPUT ../dev/assets/ts1_tiles.bin, ../dev/assets/nada.bin, ../dev/assets/gfx_ts1.h

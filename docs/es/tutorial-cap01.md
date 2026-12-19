@@ -126,7 +126,7 @@ Con **z88dk** hay un detalle. Su compilador de C, `sccz80`, tiene un pequeño pr
     > tools\build_tools.bat
 ```
 
-8. Coge `aportador.exe` de `src\utils` en el repositorio [**MK1v3.100**](https://github.com/mojontwins/MK1v3.100/tree/master/src/utils) y ponlo donde te venga bien, por ejemplo en `tools`. No hay que instalar nada más.
+8. El **Aportador** ya viene compilado: es `tools\aportador\aportador.exe`. No hay que instalar nada. Hazle un acceso directo, que lo vas a abrir mucho.
 
 ### En Linux
 
@@ -155,13 +155,13 @@ Si `fbc` se queja de que no encuentra `libtinfo.so.5`, es que tu distribución e
     $ tools/build_tools.sh
 ```
 
-5. Compila el **Aportador**. Está en `src/utils/aportador` del repositorio [**MK1v3.100**](https://github.com/mojontwins/MK1v3.100/tree/master/src/utils/aportador). Necesita `cmake` y unas cuantas cabeceras de X11, que vienen apuntadas al principio del propio `build.sh`:
+5. Compila el **Aportador**, que está en `tools/aportador`. Necesita `cmake` y unas cuantas cabeceras de X11, que vienen apuntadas al principio del propio `build.sh`:
 
 ```
-    $ ./build.sh
+    $ tools/aportador/build.sh
 ```
 
-La primera vez tarda un ratito, porque se descarga y se compila la librería de ventanas. El ejecutable aparece en `src/utils/linux/aportador`.
+La primera vez tarda un ratito, porque se descarga y se compila la librería de ventanas. El ejecutable aparece en `tools/aportador/aportador`.
 
 ### ¿Ha ido bien?
 

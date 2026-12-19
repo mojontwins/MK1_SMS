@@ -1,5 +1,14 @@
 # TODO
 
+## To test on Windows
+Written on Linux; nobody has run these on Windows yet:
+- `tools\build_tools.bat` (now needs g++ for `apor2sms`).
+- `src\dev\build.bat`, also with `scroll` and `-DTEST_SCR_INI=n`.
+- The `build.bat` changes the tutorial asks for (chapters 8, 11, 12, 13, 14 and 15 of `docs/es`). `build.sh` was tested with every one of them; `build.bat` was not.
+- `tools\build_tools.bat` again if you already had the tools: `agnes_lib` and `smsgfx` changed, and `pencompiler` is new.
+- `tools\aportador\aportador.exe` with `src\map\level0.apor`, and `tools\aportador\build.bat`.
+- `src\legacy\ponedor.bat` (Ponedor opening the template's `.ene`).
+
 ## Speed
 - **`oam_meta_spr`:** ~900 cycles per 16×16 enemy. Add a fixed 2×2 fast path.
 - **`player_move` → asm:** ~10 % of a frame.
@@ -11,10 +20,10 @@
 - **Level design:** review the enemy placements now that two rooms are on screen.
 
 ## Maps
-- **Aportador:** the `_ghosts` projects hold a copy of maps A and B. After editing A or B, re-import the `.map` into its `_ghosts` project (HOWTO §2).
+- **Aportador:** the `_ghosts` projects hold a copy of maps A and B. After editing A or B, re-import the `.map` into its `_ghosts` project (HOWTO §2). Aportador can now share the map between projects (`map_from`): use that instead.
 
 ## Tools and upstream
-- **apor2sms:** `project`, `json` and `base64` are copies of Aportador's (MK1v3.100); update them when it changes its file format.
+- **Aportador:** `tools/aportador` is a copy (`UPSTREAM_COMMIT`); update it when it changes upstream. A repository of its own would let every engine share it as a submodule.
 - **sccz80 bugs:** file both upstream: `char` promotion (FINDINGS §10) and a comparison used as an array index (§17).
 - **A/B test coverage:** `ab_test.py` doesn't exercise the boulder push yet.
 

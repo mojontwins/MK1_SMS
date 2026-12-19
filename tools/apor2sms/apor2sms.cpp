@@ -8,6 +8,7 @@
 //     --info                       print the project's sizes (KEY=VALUE, one per line)
 //     --map FILE                   raw .map (one byte per tile), for rawmapchrrom
 //     --maplist FILE LOCK PREFIX   rawmapchrrom's list: one line for the last --map
+//     --mapadd FILE LOCK PREFIX    the same, after the maps FILE already has (level 2 on)
 //     --ene FILE                   ponedor .ene, for eneexp3
 //     --behs FILE LABEL            C header with the tile behaviours: LABEL []
 //     --header FILE PREFIX         C header: PREFIX_MAP_W, _MAP_H, _OBJECTS, _KEYS, _REFILLS
@@ -124,8 +125,8 @@ static bool check (const Project &p, std::string &err) {
 
 static int usage () {
 	fprintf (stderr,
-		"usage: apor2sms level.apor [--info] [--map F] [--maplist F LOCK PREFIX] [--ene F]\n"
-		"                [--behs F LABEL] [--header F PREFIX]\n"
+		"usage: apor2sms level.apor [--info] [--map F] [--maplist F LOCK PREFIX] [--mapadd F LOCK PREFIX]\n"
+		"                [--ene F] [--behs F LABEL] [--header F PREFIX]\n"
 		"       apor2sms --new level.apor [--map-in F] [--ene-in F] [--behs-in F] [--tileset-in F]\n"
 		"                [--size MW MH] [--fixmappy]\n");
 	return 1;
@@ -200,9 +201,9 @@ int main (int argc, char **argv) {
 			if (!p.writeMap (lastMap, err)) return fail (err);
 		} else if (a == "--ene" && left >= 1) {
 			if (!p.writeEne (argv [++ i], err)) return fail (err);
-		} else if (a == "--maplist" && left >= 3) {
-			if (lastMap.empty ()) return fail ("--maplist goes after --map");
-			FILE *f = fopen (argv [i + 1], "w");
+		} else if ((a == "--maplist" || a == "--mapadd") && left >= 3) {
+			if (lastMap.empty ()) return fail (a + " goes after --map");
+			FILE *f = fopen (argv [i + 1], a == "--mapadd" ? "a" : "w");
 			if (!f) return fail (std::string ("can't write ") + argv [i + 1]);
 			fprintf (f, "%s,%d,%d,%s,prefix=%s\n", lastMap.c_str (), p.mapW, p.mapH, argv [i + 2], argv [i + 3]);
 			fclose (f);

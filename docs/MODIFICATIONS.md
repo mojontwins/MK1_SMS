@@ -64,6 +64,9 @@ z88dk's libraries were not modified. The `clear_vram` slowness (FINDINGS §5.3) 
 |---|---|---|---|
 | F1 | **New tool `agnes_lib`**: bank librarian (`pack`) and ROM builder (`rom`) | 128 KB Sega-mapper target; data in banks 2-7 with an index | `tools_linux/agnes_lib.bas` (built by `scripts/build_fb_tools_linux.sh`) |
 | F2 | `rle44mapchrrom` / `rle53mapchrrom`: new `platform=sms` mode: one `.bin` per map, a librarian list fragment, `_CHRROM`/`_BASE` defines mapped to `LIB_*_BANK/_ADDR`. NES mode unchanged (byte-identical output verified) | Maps that were in CHR-ROM go to data banks | `patches/0002-rle44mapchrrom-platform-sms.patch`, `patches/0002-rle53mapchrrom-platform-sms.patch` |
+| F3 | `agnes_lib rom` reads zcc's map: it says how full the fixed banks and RAM are, and stops when the code doesn't fit in 32 KB (before, the code ran into bank 2 and the error was about something else) | Found while writing `docs/es/tutorial-cap14.md` | `tools/agnes_lib.bas` |
+| F4 | `smsgfx` warns when the sprites (from tile 256) are more than 192 and would be written over the name table | Chapter 15 | `tools/smsgfx.bas` |
+| F5 | `pencompiler` brought from MK1_NES (same output for Espitene), with errors for unknown commands, values out of range and bad `RETURN`s | Espitene's `script/enembehs.spt` could not be rebuilt from this repository | `tools/pencompiler.bas` |
 
 ## G. z88dk
 

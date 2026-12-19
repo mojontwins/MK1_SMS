@@ -38,6 +38,7 @@ tools/eneexp3
 tools/wyz2vgm
 tools/rle44mapchrrom
 tools/rawmapchrrom
+tools/pencompiler
 tools/ftxt2dmf
 tools/cpcmap2sms
 # map data is source, not a linker map
@@ -98,5 +99,8 @@ src/dev/lala_scroll
 src/dev/assets/behs.h
 src/dev/assets/level0.h
 tools/apor2sms/apor2sms
+tools/aportador/aportador
+tools/aportador/build/
+!tools/aportador/aportador.exe
 !src/legacy/*.map
 games/*/dev/assets/level0.h

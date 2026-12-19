@@ -18,6 +18,11 @@
 //     "exports": {"map": "...", "ene": "...", "behs": "...", "hotspot_bytes": 3}
 //   }
 //
+// Con "map_from": "otro.apor" (relativo a este), el mapa (las filas), los
+// comportamientos, los tilesets y los strips son los de ese otro .apor: este
+// no los lleva ("map" solo con w y h), y al guardar se guardan en aquel.
+// Para niveles que comparten mapa y no enemigos.
+//
 // Cada fila del mapa va en una línea.
 
 #include "project.h"
@@ -28,6 +33,7 @@
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 
@@ -118,28 +124,76 @@ std::string Project::absPath (const std::string &rel) const {
 
 // --- Guardar y cargar -----------------------------------------------------
 
+// El .apor del mapa compartido (mf, absoluto), relativo al proyecto (file)
+static std::string mapFromRel (const std::string &mf, const std::string &file) {
+	namespace fs = std::filesystem;
+	fs::path dir = fs::absolute (fs::path (file)).lexically_normal ().parent_path ();
+	fs::path r = fs::path (mf).lexically_relative (dir);
+	return r.empty () ? mf : r.generic_string ();
+}
+
+void Project::takeMapOf (const Project &o) {
+	// Los enemigos y hotspots, a su pantalla (x, y) en el tamaño nuevo
+	std::vector<std::vector<Enemy>> ne (o.mapW * o.mapH, std::vector<Enemy> (enemiesPerScreen));
+	std::vector<Hotspot> nh (o.mapW * o.mapH);
+	for (int y = 0; y < mapH && y < o.mapH; y ++)
+		for (int x = 0; x < mapW && x < o.mapW; x ++) {
+			ne [y * o.mapW + x] = enemies [y * mapW + x];
+			nh [y * o.mapW + x] = hotspots [y * mapW + x];
+		}
+	enemies = ne;
+	hotspots = nh;
+	tileW = o.tileW; tileH = o.tileH; scrW = o.scrW; scrH = o.scrH; mapW = o.mapW; mapH = o.mapH;
+	map = o.map;
+	behs = o.behs;
+	behsDefined = o.behsDefined;
+	tilesets = o.tilesets;
+	currentTileset = o.currentTileset;
+	subtilesets = o.subtilesets;
+	strips = o.strips;
+	screenStrip = o.screenStrip;
+}
+
 bool Project::save (const std::string &file, std::string &err) {
 	// Las rutas de exportación se guardan relativas al nuevo sitio
 	std::string oldPath = path;
 	std::string em = absPath (exportMap), ee = absPath (exportEne), eb = absPath (exportBehs), es = absPath (exportSts);
+	// (el mapa compartido: su ruta de verdad, para apuntarlo luego relativo
+	// al sitio nuevo, aunque las rutas que nos den sean relativas)
+	std::string mf;
+	if (!mapFrom.empty ()) {
+		namespace fs = std::filesystem;
+		mf = fs::absolute (fs::path (absPath (mapFrom))).lexically_normal ().generic_string ();
+	}
+	// El mapa, a su .apor (sus enemigos y hotspots se quedan como están)
+	if (!mf.empty ()) {
+		Project o;
+		if (!o.load (mf, err)) { err = "el mapa compartido (" + mf + "): " + err; return false; }
+		if (!o.mapFrom.empty ()) { err = mf + " tiene a su vez map_from"; return false; }
+		o.takeMapOf (*this);
+		if (!o.save (mf, err)) { err = "el mapa compartido (" + mf + "): " + err; return false; }
+	}
 	path = file;
 
 	Json j = Json::object ();
 	j.set ("aportador", FORMAT);
 	Json t = Json::object (); t.set ("w", tileW); t.set ("h", tileH); j.set ("tile", t);
 	Json s = Json::object (); s.set ("w", scrW); s.set ("h", scrH); j.set ("screen", s);
+	if (!mf.empty ()) j.set ("map_from", mapFromRel (mf, file));
 	Json m = Json::object ();
 	m.set ("w", mapW); m.set ("h", mapH);
-	Json rows = Json::array ();
-	for (int y = 0; y < heightTiles (); y ++) {
-		Json r = Json::array ();
-		for (int x = 0; x < widthTiles (); x ++) r.push (tile (x, y));
-		rows.push (r);
+	if (mf.empty ()) {
+		Json rows = Json::array ();
+		for (int y = 0; y < heightTiles (); y ++) {
+			Json r = Json::array ();
+			for (int x = 0; x < widthTiles (); x ++) r.push (tile (x, y));
+			rows.push (r);
+		}
+		m.set ("rows", rows);
 	}
-	m.set ("rows", rows);
 	j.set ("map", m);
 	j.set ("enemies_per_screen", enemiesPerScreen);
-	if (behsDefined) {
+	if (behsDefined && mf.empty ()) {
 		Json b = Json::array ();
 		for (int v : behs) b.push (v);
 		j.set ("behaviours", b);
@@ -159,7 +213,7 @@ bool Project::save (const std::string &file, std::string &err) {
 		scr.push (o);
 	}
 	j.set ("screens", scr);
-	if (subtilesets) {
+	if (subtilesets && mf.empty ()) {
 		j.set ("subtilesets", true);
 		Json st = Json::array ();
 		for (int v : screenStrip) st.push (v);
@@ -179,7 +233,7 @@ bool Project::save (const std::string &file, std::string &err) {
 		j.set ("strips", sa);
 	}
 	Json tss = Json::array ();
-	for (auto &ts : tilesets) {
+	if (mf.empty ()) for (auto &ts : tilesets) {
 		Json o = Json::object ();
 		o.set ("name", ts.name);
 		o.set ("double_width", ts.doubleWidth);
@@ -209,6 +263,7 @@ bool Project::save (const std::string &file, std::string &err) {
 	std::remove (file.c_str ());
 	if (std::rename (tmp.c_str (), file.c_str ())) { path = oldPath; err = "no puedo renombrar " + tmp; return false; }
 	exportMap = relPath (em); exportEne = relPath (ee); exportBehs = relPath (eb); exportSts = relPath (es);
+	mapFrom = mf.empty () ? "" : mapFromRel (mf, file);
 	dirty = false;
 	return true;
 }
@@ -293,6 +348,15 @@ bool Project::load (const std::string &file, std::string &err) {
 		p.hotspotBytes = ex->getInt ("hotspot_bytes", 3) == 2 ? 2 : 3;
 	}
 	p.path = file;
+	// El mapa de otro .apor
+	p.mapFrom = j.getString ("map_from");
+	if (!p.mapFrom.empty ()) {
+		std::string mf = p.absPath (p.mapFrom);
+		Project o;
+		if (!o.load (mf, err)) { err = "el mapa compartido (" + p.mapFrom + "): " + err; return false; }
+		if (!o.mapFrom.empty ()) { err = p.mapFrom + " tiene a su vez map_from"; return false; }
+		p.takeMapOf (o);
+	}
 	p.dirty = false;
 	*this = p;
 	return true;

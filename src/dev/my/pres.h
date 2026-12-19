@@ -22,7 +22,7 @@ void pres (unsigned char what) {
 			break;
 
 		case PRES_LEVEL:
-			_x = 12; _y = 11; pr_str ((unsigned char *) "NIVEL 1");
+			_x = 12; _y = 11; pr_str (l_names [level]);		// assets/levelset.h
 			break;
 
 		case PRES_GAME_OVER:

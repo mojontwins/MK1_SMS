@@ -8,7 +8,7 @@ Por primera vez vamos a tocar archivos de código, los de `dev/my/`. Es poquito 
 
 ## `pres.h`
 
-Todas las pantallas que no son de jugar están en `dev/my/pres.h`: el título, el `NIVEL 1`, el `GAME OVER!` y el `LO LOGRASTE!!!`. Dentro hay una función, `pres`, que recibe cuál toca. Este es el trozo del título:
+Todas las pantallas que no son de jugar están en `dev/my/pres.h`: el título, el `NIVEL 1`, el `GAME OVER!` y el `LO LOGRASTE!!!`. Dentro hay una función, `pres`, que recibe cuál toca. (El texto de `NIVEL 1` es el único que vive fuera: está en `l_names`, en `assets/levelset.h`, porque cada nivel tiene el suyo.) Este es el trozo del título:
 
 ```c
 case PRES_TITLE:

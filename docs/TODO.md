@@ -1,10 +1,11 @@
 # TODO
 
 ## To test on Windows
-Written on Linux; nobody has run these on Windows yet:
+Written on Linux; nobody has run these on Windows yet. **First, patch `sccz80`** with `toolchain\build_z88dk_windows.bat` (it has not been applied on the Windows machine yet): an unpatched compiler builds the ROMs, but they misbehave, and that would look like a `.bat` problem.
+- `toolchain\build_z88dk_windows.bat` itself.
 - `tools\build_tools.bat` (now needs g++ for `apor2sms`).
 - `src\dev\build.bat`, also with `scroll` and `-DTEST_SCR_INI=n`.
-- The `build.bat` changes the tutorial asks for (chapters 8, 11, 12, 13, 14 and 15 of `docs/es`). `build.sh` was tested with every one of them; `build.bat` was not.
+- The `build.bat` changes the tutorial asks for (chapters 8, 11, 12, 13, 14 and 15 of `docs/es` and `docs/en`, same lines in both). `build.sh` was tested with every one of them; `build.bat` was not.
 - `tools\build_tools.bat` again if you already had the tools: `agnes_lib` and `smsgfx` changed, and `pencompiler` is new.
 - `tools\aportador\aportador.exe` with `src\map\level0.apor`, and `tools\aportador\build.bat`.
 - `src\legacy\ponedor.bat` (Ponedor opening the template's `.ene`).

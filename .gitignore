@@ -95,3 +95,8 @@ src/dev/lala
 !src/map/*.map
 src/dev/assets/sections.h
 src/dev/lala_scroll
+src/dev/assets/behs.h
+src/dev/assets/level0.h
+tools/apor2sms/apor2sms
+!src/legacy/*.map
+games/*/dev/assets/level0.h

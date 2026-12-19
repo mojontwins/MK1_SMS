@@ -80,3 +80,18 @@ games/03_espitene/dev/assets/custom_texts.h
 games/03_espitene/dev/assets/enems*.h
 !games/03_espitene/dev/assets/behs.h
 games/*/dev/espitene
+# src: the template's build outputs
+src/dev/assets/*.bin
+src/dev/assets/gfx_*.h
+src/dev/assets/res.h
+src/dev/assets/res_index.asm
+src/dev/assets/res_report.txt
+src/dev/assets/res_code.txt
+src/dev/assets/maps.h
+src/dev/assets/enems*.h
+src/dev/data/*
+!src/dev/data/.gitkeep
+src/dev/lala
+!src/map/*.map
+src/dev/assets/sections.h
+src/dev/lala_scroll

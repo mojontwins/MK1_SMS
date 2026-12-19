@@ -1,0 +1,10 @@
+# Scroll sections (build.sh scroll / build.bat scroll): one character per room.
+# Same letter = one section: a straight row of rooms scrolls horizontally, a
+# straight column vertically. "." or a letter used once = a flick-screen room.
+
+map level0.map
+AAFGHI
+BBFGJJ
+CCFGKK
+DDFGLL
+EEFGMM

@@ -1,0 +1,32 @@
+# Librarian resources (agnes_lib pack): everything that goes to the data banks
+@rom 128
+# SFX first: their resource ids are the engine's SFX numbers (config.h)
+sfx_00      data/fx_00.psg     group=sfx    # START
+sfx_01      data/fx_01.psg     group=sfx    # TILE
+sfx_02      data/fx_02.psg     group=sfx    # OBJECT
+sfx_03      data/fx_03.psg     group=sfx    # USE
+sfx_04      data/fx_04.psg     group=sfx    # PHIT
+sfx_05      data/fx_05.psg     group=sfx    # DUMMY1
+sfx_06      data/fx_06.psg     group=sfx    # ENHIT
+sfx_07      data/fx_07.psg     group=sfx    # DUMMY2
+sfx_08      data/fx_08.psg     group=sfx    # JUMP
+sfx_09      data/fx_09.psg     group=sfx    # BULLET
+sfx_10      data/fx_10.psg     group=sfx    # COCO
+sfx_11      data/fx_11.psg     group=sfx    # SPRING
+sfx_12      data/fx_12.psg     group=sfx    # COUNT
+sfx_13      data/fx_13.psg     group=sfx    # BREAKH
+sfx_14      data/fx_14.psg     group=sfx    # HITTER
+sfx_15      data/fx_15.psg     group=sfx    # STEPON
+sfx_16      data/fx_16.psg     group=sfx    # FLOAT
+sfx_17      data/fx_17.psg     group=sfx    # BREAKB
+sfx_18      data/fx_00.psg     group=sfx    # RING
+sfx_19      data/fx_00.psg     group=sfx    # FANFARE
+# Map (written by rawmapchrrom), enemies + hotspots
+@include    data/maps.bin.lst
+enems_0     data/enems0.bin     group=levels
+# Music
+mus_ingame  data/mus_00.psg
+mus_title   data/mus_04.psg
+# Graphics
+bg_tiles    assets/bg_tiles.bin     group=gfx
+spr_tiles   assets/spr_tiles.bin    group=gfx

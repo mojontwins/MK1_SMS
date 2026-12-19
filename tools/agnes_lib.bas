@@ -424,9 +424,36 @@ Function sizeCode (kb As Integer) As Integer
 	Return 0
 End Function
 
+' The address of a symbol in a z80asm map file (-1: not there)
+Function mapSym (mapTxt As String, sym As String) As Integer
+	Dim As Integer p = InStr (mapTxt, sym & " ")
+	If p = 0 Then Return -1
+	p = InStr (p, mapTxt, "$")
+	Return ValInt ("&h" & Mid (mapTxt, p + 1, 8))
+End Function
+
+' How full the fixed banks (0 and 1) are, from zcc's map (-m), which is next to
+' the .sms. If the code doesn't fit, zcc lets it run into bank 2 without a word.
+Sub checkFixed (mainFn As String)
+	Dim As Integer d = InStrRev (mainFn, ".")
+	If d = 0 Then Exit Sub
+	Dim As String mapFn = Left (mainFn, d) & "map"
+	If Not FileExists (mapFn) Then Exit Sub
+	Dim As String m = readFileStr (mapFn)
+	Dim As Integer used = mapSym (m, "__ROMABLE_END_tail")
+	If used < 0 Then Exit Sub
+	' the initial values of the variables go after the code
+	used += mapSym (m, "__DATA_END_tail") - mapSym (m, "__DATA_head")
+	If used > &h7FF0 Then die "the fixed banks are full: " & used & " bytes, and only " & &h7FF0 & " fit (" & (used - &h7FF0) & " too many). Move code or data to a bank"
+	Print "agnes_lib: fixed banks 0-1: " & used & " / " & &h7FF0 & " bytes used, " & (&h7FF0 - used) & " free"
+	Dim As Integer ram = mapSym (m, "__DATA_END_tail") - &hC000
+	Print "agnes_lib: RAM: " & ram & " / " & &h1FF0 & " bytes used, " & (&h1FF0 - ram) & " free (for the stack too)"
+End Sub
+
 Sub buildRom (mainFn As String, prefix As String, outFn As String, kb As Integer, hdrFull As Integer, region As Integer, fillB As Integer)
 	Dim As String mainRom = readFileStr (mainFn)
 	If Len (mainRom) > kb * 1024 Then die mainFn & " is " & Len (mainRom) & " bytes: larger than the " & kb & " KB ROM"
+	checkFixed mainFn
 	Dim As String rom = String (kb * 1024, Chr (fillB))
 	Mid (rom, 1, Len (mainRom)) = mainRom
 
@@ -455,7 +482,7 @@ Sub buildRom (mainFn As String, prefix As String, outFn As String, kb As Integer
 			If b < codeTop Then
 				'' a code bank that zcc left empty doesn't count
 				Dim As String cb = Mid (mainRom, b * BANK_SIZE + 1, BANK_SIZE)
-				If cb <> String (BANK_SIZE, Chr (255)) AndAlso cb <> String (BANK_SIZE, Chr (0)) Then die "bank " & b & " has code (" & mainFn & ") and data (" & fn & "): set @firstbank above the code banks"
+				If cb <> String (BANK_SIZE, Chr (255)) AndAlso cb <> String (BANK_SIZE, Chr (0)) Then die "bank " & b & " has code (" & mainFn & ") and data (" & fn & "): reserve its start in the list (@codebank " & b & " 4096), or set @firstbank above the code banks"
 			End If
 			Dim As String img = readFileStr (fn)
 			If Len (img) > BANK_SIZE Then die fn & " is larger than 16 KB"

@@ -26,7 +26,7 @@ echo "== map, enemies and hotspots"
 # file, width, height (in screens), lock tile
 echo "../map/level0.map,6,5,15,prefix=MAP_00" > data/maps.txt
 "$T/rawmapchrrom" in=data/maps.txt bin=data/maps.bin out=assets/maps.h maxtile=47
-"$T/sections" in=../sections.txt maps=data/maps.txt out=assets/sections.h
+[ -z "$VARIANT" ] || "$T/sections" in=../sections.txt maps=data/maps.txt out=assets/sections.h
 "$T/eneexp3" ../enems/level0.ene assets/enems0.h 0 1 gencounter bin > /dev/null
 mv -f assets/enems0.h.bin data/enems0.bin
 

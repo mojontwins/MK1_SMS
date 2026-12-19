@@ -37,7 +37,7 @@ echo == map, enemies and hotspots
 rem file, width, height (in screens), lock tile
 echo ../map/level0.map,6,5,15,prefix=MAP_00> data\maps.txt
 %T%\rawmapchrrom.exe in=data\maps.txt bin=data\maps.bin out=assets\maps.h maxtile=47 || exit /b 1
-%T%\sections.exe in=..\sections.txt maps=data\maps.txt out=assets\sections.h || exit /b 1
+if not "%VARIANT%"=="" %T%\sections.exe in=..\sections.txt maps=data\maps.txt out=assets\sections.h || exit /b 1
 %T%\eneexp3.exe ..\enems\level0.ene assets\enems0.h 0 1 gencounter bin > nul || exit /b 1
 move /y assets\enems0.h.bin data\enems0.bin > nul
 

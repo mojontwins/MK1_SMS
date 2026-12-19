@@ -335,7 +335,7 @@ El texto `PULSA BOTON 1!` está pintado en el dibujo. Si lo quisieras escribir c
 
 ## El cartucho grande
 
-¿Y si lo que se llena son los bancos de datos? Entonces sale esto otro de `agnes_lib`, al empaquetar. Antes de comprar un armario más grande, mira `res_report.txt` y pregúntate qué es lo gordo. Casi siempre es lo mismo:
+¿Y si lo que se llena son los bancos de datos? Entonces `agnes_lib` protesta antes, al empaquetar. Antes de comprar un armario más grande, mira `res_report.txt` y pregúntate qué es lo gordo. Casi siempre es lo mismo:
 
 * **Música.** 7 KB por canción no es raro. ¿De verdad hacen falta ocho?
 * **Pantallas completas.** Esta portada son 11 KB.
@@ -356,7 +356,7 @@ Cuando algo no quepa, este es el orden, de barato a caro:
 |---|---|
 | Fijos | 1. `CODE_BANK`. 2. `pres.h` y tus funciones lentas, `BANKED`. 3. Los textos, con `cstr2bin`. 4. Las tablas de metatiles, con `TMAPSOUT`. 5. Apagar en `config.h` lo que no uses |
 | Datos | 1. `res_report.txt` y a buscar lo gordo. 2. `RLE` en las pantallas. 3. `@rom 256` |
-| RAM | 1. `MAP_W` y `MAP_H` ajustados a tu mapa más grande. 2. Menos cosas persistentes. 3. Menos `MAX_BULLETS` y `MAX_COCOS`. 4. Tus propias listas |
+| RAM | 1. `MAP_W` y `MAP_H` ajustados a tu mapa más grande. 2. Menos cosas persistentes. 3. Menos `MAX_BULLETS` y `COCOS_MAX`. 4. Tus propias listas |
 | VRAM | 1. Menos tiles distintos. 2. Tiles y sprites por nivel. 3. El protagonista por goteo, que está en el capítulo siguiente |
 
 ## Vamos al lío

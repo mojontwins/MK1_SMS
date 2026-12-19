@@ -8,13 +8,13 @@ Si has seguido el tutorial entero, ya sabes hacer un güego. Este capítulo es e
 
 ![Espitene](./img/15_espitene.png)
 
-Vamos a robarle cinco trucos. Los dos primeros los ponemos en el **parque** del capítulo 10, con todo encendido. El cuarto, en las **ruinas** del 14. Si los tienes a mano, mejor.
+Vamos a robarle cinco trucos. Los tres primeros los ponemos en el **parque** del capítulo 10, con todo encendido. El cuarto, en las **ruinas** del 14. Si los tienes a mano, mejor.
 
 ## Truco 1: los anillos
 
 En los güegos de erizos, si te dan y llevas anillos, pierdes los anillos. Si no llevas, pierdes la vida. Es una idea buenísima, porque con un solo anillo ya te sientes protegido.
 
-En el parque, Lala recoge **caramelos** y no sirven para nada. Pues ya sirven. El gancho `on_player_hit.h` se ejecuta cuando un bicho te ha tocado, **antes** de que el motor te haga daño, y `en_sg_2` dice si te lo va a hacer. Si la ponemos a 0, nos libramos:
+En el parque, Lala recoge **caramelos** que, aparte de una vida cada diez, no sirven para nada. Pues ya sirven. El gancho `on_player_hit.h` se ejecuta cuando un bicho te ha tocado, **antes** de que el motor te haga daño, y `en_sg_2` dice si te lo va a hacer. Si la ponemos a 0, nos libramos:
 
 ```c
 // Con caramelos no duele: los pierdes todos y ya está

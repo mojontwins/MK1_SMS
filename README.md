@@ -38,7 +38,7 @@ GNU LGPL v3 (`LICENSE`; it adds to the GPL v3, in `COPYING`).
 
 ## Start here
 
-- `docs/es/README.md`: the documentation, in Spanish: a 15 chapter tutorial, the manual of `config.h`, the hooks, the API and the tools.
+- `docs/en/README.md` (English) and `docs/es/README.md` (Spanish): the documentation: a 15 chapter tutorial, the manual of `config.h`, the hooks, the API and the tools.
 - `docs/FINDINGS.md`: what was learned, with measurements.
 - `docs/MUSIC_TOOLS.md`: the music pipeline.
 - `neslib_sms/README.md`: the hardware library.

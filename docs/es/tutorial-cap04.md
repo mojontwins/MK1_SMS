@@ -168,7 +168,7 @@ Queda sitio para unos cuantos bichos más. Si algún día no te llega, hay dos s
 * Que **cada nivel cargue sus enemigos** y no estén todos a la vez.
 * Que el protagonista se vaya **copiando a la VRAM sobre la marcha**, sólo el dibujo que se ve. Cheril tiene 22 posturas y ocupa lo que una sola.
 
-Lo veremos en los capítulos 11 y 14.
+Lo veremos en los capítulos 14 y 15.
 
 ## Vamos al lío
 

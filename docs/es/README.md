@@ -1,6 +1,6 @@
 # Documentación de MK1_SMS
 
-Aquí vive la documentación de **MK1_SMS** (**AGNES** para la Sega Master System) para personas humanas. Si lo que buscas son medidas, ciclos y autopsias del compilador, eso está un piso más arriba, en [`docs/`](../).
+Aquí vive la documentación de **MK1_SMS** (**AGNES** para la Sega Master System) para personas humanas. Si lo que buscas son medidas, ciclos y autopsias del compilador, eso está un piso más arriba, en [`docs/`](../). [In English, here](../en/README.md).
 
 ## El tutorial
 

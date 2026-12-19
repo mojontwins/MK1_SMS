@@ -147,4 +147,6 @@ Desde otro gancho, los enemigos se miran con `EN_T (n)`, `EN_X (n)`, `EN_Y (n)`,
 | `gp_gen = texto; textbox_do ();` | Una caja de texto. Capítulo 7 |
 | `delay (n);` | Para todo durante `n` cuadros |
 
+Todas las funciones están en [la API](./api.md).
+
 [Índice](./README.md)

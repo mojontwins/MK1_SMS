@@ -75,7 +75,7 @@ Sólo **uno** encendido. En la Master System hay sitio de sobra, así que el bue
 |---|---|
 | `LEVEL_GFX_SETS` 🔘 | Cada nivel carga su tileset y sus sprites. Necesita `LEVEL_BG_VRAM` y `LEVEL_SPR_VRAM` (dónde van) y `l_bg_tiles` y `l_spr_set` en `levelset.h`. Capítulo 14 |
 | `LEVEL_TMAPS_RAM` | Los metatiles están en un banco y se copian a RAM. El valor es el tamaño: 8 bytes por tile |
-| `SPR_STREAM_RES` | El protagonista se copia a la VRAM según se dibuja. Necesita `SPR_STREAM_BUF` (tamaño de un dibujo) y `SPR_STREAM_VRAM` |
+| `SPR_STREAM_RES` | El protagonista se copia a la VRAM según se dibuja. Necesita `SPR_STREAM_BUF` (tamaño de un dibujo) y `SPR_STREAM_VRAM`. Capítulo 15 |
 | `CODE_BANK` (2) 🔘 | Parte del motor va a un banco y deja sitio en los 32 KB. Necesita `@codebank 2 N` en `res.lst`, que reserva N bytes. Capítulo 14 |
 | `TEXTS_BANK` 🔘 | Los textos de las cajas van en un banco |
 

@@ -46,7 +46,7 @@ Un trasto es un tile normal y corriente con dos cosas: un **comportamiento** y u
 
 ![Los tiles nuevos, con su número y su comportamiento](./img/10_tiles.png)
 
-Los comportamientos ya vienen puestos en el `.apor`. En tus mapas, clic derecho sobre el tile en la paleta del Aportador, como en el capítulo 3.
+Los comportamientos ya vienen puestos en el `.apor`. En tus mapas, clic derecho sobre el tile en la paleta del Aportador, como en el capítulo 2.
 
 Enciende todo esto en la sección **II**:
 

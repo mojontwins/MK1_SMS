@@ -8,20 +8,11 @@ void chac_chacs_add (void) {
 	if (max_chac_chacs == MAX_CHAC_CHACS) return;
 	rdc = chac_chacs_initial_times [rdt - CHAC_CHAC_DETECT_TILE];
 	
-	__asm__ ("ldy %v", max_chac_chacs);
+	chac_chacs_yx [max_chac_chacs] = rdm;
+	chac_chacs_state [max_chac_chacs] = 0;
+	chac_chacs_idlewait [max_chac_chacs] = rdc;
+	chac_chacs_ct [max_chac_chacs] = rdc;
 
-	__asm__ ("lda %v", rdm);
-	__asm__ ("sta %v,y", chac_chacs_yx);
-
-	__asm__ ("lda #0");
-	__asm__ ("sta %v,y", chac_chacs_state);
-
-	__asm__ ("lda %v", rdc);
-	__asm__ ("sta %v,y", chac_chacs_idlewait);
-
-	__asm__ ("lda %v", rdc);
-	__asm__ ("sta %v,y", chac_chacs_ct);
-	
 	++ max_chac_chacs;
 }
 

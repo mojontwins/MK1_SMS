@@ -1549,7 +1549,9 @@ void enems_move (void) {
 						#endif
 
 						en_cttouched [gpit] = 50;
-						en_rmx [gpit] = 0;
+						#ifdef ENEMS_RECOIL_ON_HIT
+							en_rmx [gpit] = 0;
+						#endif
 						en_flags [gpit] = EN_STATE_SPAWNING;
 					}
 				}

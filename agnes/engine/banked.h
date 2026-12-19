@@ -17,7 +17,8 @@
 // map the code bank back: CHR_BANK + CHR_SEEK + CHR_READ (chrrom_sms.h),
 // bank_copy, lib_copy, lib_vram, lib_unrle_vram. Not bankswitch or lib_map.
 //
-// The librarian must leave bank 2 for the code: "@firstbank 3" in res.lst.
+// The librarian must leave room for the code: "@codebank 2 N" in res.lst
+// reserves the first N bytes of bank 2 ("@firstbank 3", the whole bank).
 // (z88dk puts SECTION BANK_02 at bank 2; agnes_lib rom takes it from the
 // .sms that zcc makes.)
 

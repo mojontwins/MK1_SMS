@@ -1,2 +1,4 @@
 # Patches must keep LF line endings (git apply)
 toolchain/patches/*.patch -text
+# cmd needs CRLF (goto / call labels may fail without it)
+*.bat text eol=crlf

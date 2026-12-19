@@ -8,6 +8,7 @@
 # usage: build_z88dk_minimal.sh <dir to clone into>
 set -e
 D=${1:?dir}
+HERE="$(cd "$(dirname "$0")" && pwd)"	# before the cd below: $0 may be relative
 git clone --depth 1 --recursive --shallow-submodules https://github.com/z88dk/z88dk "$D"
 cd "$D"
 # appmake links libgmp only for the TI-83+/84+ flash-app signer (ti8xk.c).
@@ -24,7 +25,7 @@ fi
 # Optional: fix sccz80's char+char integer promotion (patches/0003, see FINDINGS).
 # Pass PATCH_SCCZ80=1 to apply it before building.
 if [ "${PATCH_SCCZ80:-0}" = 1 ]; then
-  patch -p1 < "$(cd "$(dirname "$0")" && pwd)/patches/0003-sccz80-char-arith-integer-promotion.patch"
+  patch -p1 < "$HERE/patches/0003-sccz80-char-arith-integer-promotion.patch"
 fi
 make -j"$(nproc)" bin/z88dk-copt bin/z88dk-ucpp bin/z88dk-sccz80 bin/z88dk-z80asm bin/zcc \
      bin/z88dk-zpragma bin/z88dk-z80nm bin/z88dk-ticks bin/z88dk-lib

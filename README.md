@@ -11,7 +11,8 @@ This is a separate project from AGNES for NES. It doesn't need to stay compatibl
 | Path | What |
 |---|---|
 | `agnes/` | The engine (AGNES for the SMS), shared by every game: `engine/`, `mainloop/`, `ram/` |
-| `games/` | The games: `01_sgt_helmet`, `02_cheril_the_writer`. Each has a `README.md` and a `HOWTO.md` |
+| `src/` | The template: a small complete game (*Lala Prologue*) to copy into `games/` |
+| `games/` | The games: `01_sgt_helmet`, `02_cheril_the_writer`, `03_espitene`. Each has a `README.md` and a `HOWTO.md` |
 | `neslib_sms/` | Standalone neslib-style hardware library in pure Z80: display, sprites, palettes/fades, pads, scroll, banks, VRAM, resources by id. Sound adapters: PSGlib with PAL/NTSC rate compensation, or none. Has its own README |
 | `sms_runtime/` | Engine-side runtime: minimal crt0, engine hot paths in Z80 (`printer_sms.asm`, `general_sms.asm`), headers |
 | `tools/` | FreeBASIC tools: `agnes_lib` (bank librarian + ROM builder), `smsgfx` (graphics), `rawmapchrrom` (maps), `vgm2psg` (VGM/VGZ → PSGlib), `ftxt2vgm` (FamiTracker text → VGM), `ftsfx2vgm` (FamiTone2 effects → VGM), `wyz2vgm`, `ftxt2dmf`, `cstr2bin` (texts → data bank), Linux-compatible PNG helpers |
@@ -33,6 +34,7 @@ On Windows, every `.sh` has a `.bat` counterpart.
 
 ## Start here
 
+- `docs/es/README.md`: the tutorial, in Spanish (in progress).
 - `docs/FINDINGS.md`: what was learned, with measurements.
 - `docs/MUSIC_TOOLS.md`: the music pipeline.
 - `neslib_sms/README.md`: the hardware library.

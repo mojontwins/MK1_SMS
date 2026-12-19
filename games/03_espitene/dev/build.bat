@@ -9,13 +9,8 @@ cd /d "%~dp0"
 set OUT=espitene
 set ROM=espitene.sms
 set VARIANT=-DMAP_SCROLL_SECTIONS -Ca-DMAP_SCROLL
-set ARGS=
-:argloop
-if "%~1"=="" goto argdone
-set ARGS=%ARGS% %1
-shift
-goto argloop
-:argdone
+rem The arguments are taken whole: cmd splits %1, %2... at "=", which broke -DNAME=n
+set ARGS=%*
 set R=..\..\..
 set T=%R%\tools
 set NL=%R%\neslib_sms

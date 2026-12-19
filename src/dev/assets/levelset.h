@@ -1,6 +1,9 @@
 // MK1_SMS - template
 // Levels. One value per level in each array (there is only one level now).
 
+// What the screen before each level says (my/pres.h, PRES_LEVEL)
+const unsigned char * const l_names [] = 		{ "NIVEL 1" };
+
 // Initial screen & position, in tiles
 #ifdef TEST_SCR_INI
 	// Test builds: build.sh -DTEST_SCR_INI=n -DTEST_INI_X=x -DTEST_INI_Y=y
@@ -54,6 +57,10 @@ const unsigned char l_map_chr_rom_bank [] = 	{ MAP_00_CHRROM };
 const unsigned int * const l_map [] = 			{ map_00_scr_offsets };
 
 #ifndef DEACTIVATE_KEYS
+	// rawmapchrrom writes no table for a map without locks
+	#if MAP_00_N_LOCKS == 0
+		#define map_00_locks 0
+	#endif
 	const unsigned char * const l_locks [] = 	{ map_00_locks };
 	const unsigned char l_n_bolts [] = 			{ MAP_00_N_LOCKS / 2 };
 #endif

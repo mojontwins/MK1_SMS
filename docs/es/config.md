@@ -199,7 +199,7 @@ De los bloques que se rompen:
 |---|---|
 | `ENEMS_IN_CHRROM` 🔘 (encendida) | Los enemigos están en los bancos de datos. No la apagues |
 | `ENEMS_LIFE_GAUGE` (1) | Golpes que aguantan |
-| `NEEDS_LIFE_GAUGE_LOGIC` 🔘 | Se enciende sola cuando hace falta |
+| `NEEDS_LIFE_GAUGE_LOGIC` 🔘 | Lleva la cuenta de la vida de cada bicho. Se enciende sola cuando algún golpe no basta, y a mano si la vida se la pones tú en un gancho, como a los jefes |
 | `ENEMS_FLICKER` 🔘 (encendida) | Al darles, parpadean. Si la apagas, sale una explosión, y hay que tener dibujada la celda `ENEMS_EXPLODING_CELL` |
 | `ENEMS_FLICKER_ONLY_ON_DYING` 🔘 | Sólo parpadean en el último golpe |
 | `ENEMS_EXPLODING_CELL` (43) | Celda de la explosión en `spr_enems`. La plantilla **no la tiene** |

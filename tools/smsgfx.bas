@@ -736,6 +736,8 @@ If nsbuf Then
 	Close #g
 End If
 If bgbase = 0 AndAlso nbg > 256 Then Print #99, "Warning: "; nbg; " background tiles: tiles 256+ share VRAM with sprite tiles"
+'' Background at tile 0, so the sprites go from 256, and the name table is at 448
+If bgbase = 0 AndAlso nbg > 0 AndAlso nsp > 192 Then Print #99, "Warning: "; nsp; " sprite tiles: only 192 fit from tile 256 (the rest would be written over the screen)"
 
 '' ---------------------------------------------------------------- write
 Sub wbin(fn As String, p() As UByte, cnt As Integer)

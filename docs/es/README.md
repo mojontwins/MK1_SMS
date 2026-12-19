@@ -32,6 +32,10 @@ También en el horno:
 * Manual de `config.h`: todas las directivas, una por una
 * Los ganchos de `my/`: cuándo se ejecuta cada uno y qué puedes tocar
 * API del motor y de `neslib_sms`
-* Herramientas: `smsgfx`, `rawmapchrrom`, `eneexp3`, `agnes_lib` y toda la familia
+* Herramientas: `smsgfx`, `apor2sms`, `rawmapchrrom`, `eneexp3`, `agnes_lib` y toda la familia
 
-Mientras tanto, los `HOWTO.md` de cada güego y el [`README.md` de `neslib_sms`](../../neslib_sms/README.md) (en inglés) sacan de muchos apuros.
+De momento tienes:
+
+* [Mappy y Ponedor](./legacy.md): las herramientas de antes, y cómo pasarse al **Aportador**
+
+Mientras llega lo demás, los `HOWTO.md` de cada güego y el [`README.md` de `neslib_sms`](../../neslib_sms/README.md) (en inglés) sacan de muchos apuros.

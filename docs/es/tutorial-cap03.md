@@ -16,7 +16,7 @@ Cada pantalla ocupa **192 bytes**, uno por casilla, uses los tiles que uses. Las
 
 Pero que quepan ochenta y cinco no quiere decir que haya que ponerlas. Las tienes que dibujar tú, llenarlas de bichos tú y probarlas tú. Para un primer güego, entre quince y treinta van que chutan. Es mejor un mapa pequeño con gracia que un mapa enorme lleno de pasillos.
 
-**Decídelo antes de empezar a colocar enemigos.** Cambiar el tamaño después se puede, pero el archivo de los bichos va atado al tamaño del mapa y da pereza rehacerlo.
+El tamaño se puede cambiar cuando quieras, así que no te agobies. Empieza pequeño y ya crecerá.
 
 ## Antes de dibujar: ¿cuánto salta?
 
@@ -30,51 +30,65 @@ Esto es importante y todo el mundo se lo salta (¡ja!). No puedes diseñar un ma
 
 Cuando en el capítulo 6 cambies estos valores para tu güego, vuelve a medir. Haz una pantalla de pruebas con escalones y huecos de varios tamaños. Es media hora y te ahorra rehacer medio mapa.
 
-## Mappy
+## El Aportador
 
-Para hacer el mapa usamos **Mappy**. Es viejo, es feo y no hemos encontrado nada que nos guste más. Necesitas la **versión mojona**, que lleva un par de apaños nuestros: está en el repositorio de [**MK1**](https://github.com/mojontwins/MK1), en `env/mappy-mojon.zip`. Descomprímela donde quieras.
+Antes hacíamos los mapas en un programa y colocábamos los bichos en otro. Se pasaba uno el día exportando, copiando archivos y olvidándose de copiarlos. Ya no. Ahora está todo en el **Aportador**: el mapa, los comportamientos, los enemigos y los objetos, en un solo archivo que acaba en `.apor`.
 
-**Mappy** maneja dos tipos de archivo:
+(Si vienes de la vieja escuela y no quieres soltar **Mappy** y **Ponedor**, siguen funcionando. Lo contamos en [otro documento](./legacy.md), para no molestar.)
 
-* **`level0.fmp`** es el proyecto completo, con los dibujos de los tiles y todo. Es el que **abres** para trabajar.
-* **`level0.map`** es una ristra de números, uno por casilla, y nada más. Es el que **lee el güego**.
+Abre `map/level0.apor` con `Archivo > Abrir`:
 
-Hay que grabar **los dos**, siempre. Se hace con `File → Save As`, escribiendo el nombre entero con su extensión, primero `level0.map` y luego `level0.fmp`. Cutre, pero efectivo. Si grabas sólo el `.fmp`, el güego no se entera de los cambios y te volverás loco. Si grabas sólo el `.map`, la próxima vez abrirás una versión antigua y perderás trabajo. En Mojonia hay un mono que se dedica exclusivamente a recordárnoslo. Tú ponte un post-it.
+![Lala en el Aportador](./img/03_apor_mapa.png)
 
-### Abriendo el de Lala
+* En el centro, el **mapa entero**. Las líneas amarillas separan las pantallas, y cada una lleva su número en la esquina.
+* A la derecha, la **paleta** con tus tiles.
+* Abajo, el chivato: en qué pantalla estás, en qué casilla, en qué píxel y qué tile hay. Son los mismos números que usa el motor, así que te servirán para todo.
 
-1. Abre `map/level0.fmp` con `File → Open`.
-2. Ve a `MapTools → Dividers`, marca `Enable Dividers` y pon **256** en `Pixel gap x` y **192** en `Pixel gap y`. Son las medidas de una pantalla en píxeles. Aparecerán unas rayas azules que separan las pantallas.
+### Pintando
 
-A la derecha tienes la paleta de tiles. Pincha en uno para elegirlo, y pincha en el mapa para ponerlo. Y ya está, ya sabes usar **Mappy**.
+Arriba a la izquierda, comprueba que está puesto el modo **Mapa**. Pincha un tile en la paleta y pinta. Lo básico es esto:
+
+| | |
+|---|---|
+| **Botón izquierdo** | Pintar. Se puede arrastrar |
+| **Botón derecho** | Borrar, o sea, poner el tile 0 |
+| **ALT + botón izquierdo** | Coger el tile que hay debajo |
+| **Cursores** | Saltar de pantalla en pantalla |
+| **CTRL + rueda** | Zoom |
+| **Botón central**, o ESPACIO + izquierdo | Arrastrar la vista |
+| **CTRL + Z** | Huy |
+
+Y cuando le cojas el gusto:
+
+| | |
+|---|---|
+| **MAYÚSCULAS + arrastrar** | Seleccionar un trozo |
+| **CTRL + C**, **CTRL + V** | Copiarlo y pegarlo las veces que quieras. ESC termina |
+| **CTRL + F** | Rellenar lo seleccionado con el tile actual |
+| **CTRL + R** | Cambiar un tile por otro en todo el mapa |
+| **G**, **N**, **E**, **B** | Rejilla, números de pantalla, enemigos y comportamientos |
+
+`CTRL + S` graba. **Y ya está**: no hay que exportar nada. Al compilar, el *script* lee el `.apor` directamente. El botón `Exportar` saca los archivos de las herramientas antiguas, y aquí no lo necesitas.
 
 ### Empezando uno desde cero
 
-Cuando te toque hacer el tuyo:
+Cuando te toque hacer el tuyo, `Archivo > Nuevo`:
 
-1. `File → New Map`. Sale un cuadro como este:
+![Proyecto nuevo](./img/03_apor_nuevo.png)
 
-![Mappy: nuevo mapa](./img/03_mappy_nuevo.png)
+Ojo, que los valores que trae puestos son los del Spectrum. Para la Master System, **las pantallas son de 16×12**. Si se te olvida, el *script* se niega a compilar y te lo dice. El tamaño del mapa va en pantallas, y los enemigos por pantalla son siempre 3.
 
-   El 90×50 de la foto es de un güego de Spectrum. Aquí los tiles son de 16×16, y el mapa mide *pantallas de ancho* × 16 por *pantallas de alto* × 12. Para 6×5 pantallas son **96×60**.
+Luego:
 
-2. `File → Import` y elige tu `gfx/ts.png`. Tus tiles aparecerán en la paleta de la derecha.
-
-3. Pon las guías, como antes.
-
-4. Graba `level0.fmp` en la carpeta `map/`. Ahora. No cuando acabes.
-
-### Mappy y el tile negro
-
-**Mappy** se empeña en que el tile 0 sea **completamente negro**. El de Lala lo es, así que no hay problema. Pero si tu tile 0 es un cielo azul, **Mappy** mete delante un tile negro suyo y todos los tuyos se corren un puesto: el 0 pasa a ser el 1, el 1 pasa a ser el 2…
-
-No te pelees con él, que es muy mayor. Déjale, y luego avisas al conversor añadiendo la palabra `fixmappy` en la línea del mapa, que veremos un poco más abajo. Así resta uno a todo y aquí no ha pasado nada.
+1. `Archivo > Importar > Tileset` y elige tu `gfx/ts.png`.
+2. Pon el comportamiento de cada tile, como en el capítulo 2.
+3. Graba en `map/level0.apor`. Ahora. No cuando acabes.
 
 ## Cómo hacer pantallas que no den vergüenza
 
 Esto no es ninguna ciencia, pero después de unos cuantos mapas algo se aprende. Muchas veces, a base de hacerlo mal.
 
-* **Los bordes tienen que casar.** Si a la derecha de una pantalla hay un pasillo, en la izquierda de la siguiente tiene que estar el mismo pasillo a la misma altura. El motor no lo comprueba. Lala aparecerá dentro de un muro, te mirará y te pedirá explicaciones. **Es el fallo más típico de nuestros güegos**, y mira que lo sabemos.
+* **Los bordes tienen que casar.** Si a la derecha de una pantalla hay un pasillo, en la izquierda de la siguiente tiene que estar el mismo pasillo a la misma altura. Si no, Lala aparecerá dentro de un muro, te mirará y te pedirá explicaciones. **Es el fallo más típico de nuestros güegos**, y mira que lo sabemos.
 * **Lo mismo por arriba y por abajo.** Si en el suelo hay un agujero, en el techo de la pantalla de debajo tiene que seguir el agujero.
 * **No dejes agujeros en la última fila de pantallas**, que debajo no hay nada.
 * **Que se pueda volver.** Si el jugador cae en un sitio del que no puede salir, le toca reiniciar. Eso no es difícil, es feo.
@@ -85,11 +99,29 @@ Esto no es ninguna ciencia, pero después de unos cuantos mapas algo se aprende.
 
 Fíjate en el mapa de Lala. Los tejados rosas están siempre arriba, la tierra marrón está siempre abajo y la pared de ladrillo oscuro significa que estás dentro del castillo. Sin un solo cartel, sabes más o menos por dónde andas.
 
+## El comprobador de bordes
+
+Lo de que casen los bordes lo fallamos tanto que hemos acabado enseñándoselo a una máquina. Pulsa `CTRL + B`:
+
+![Los bordes de Lala](./img/03_apor_bordes.png)
+
+Ejem. **Cuatro errores en nuestro propio mapa.** Te juro que esto no estaba preparado.
+
+Cada línea es un borde en el que a un lado hay un obstáculo y al otro no. Pincha en una y te lleva al sitio, con las casillas marcadas en rojo. Los avisos azules son agujeros por los que se puede salir del mapa. Los de arriba, si son cielo, dan igual.
+
+Que salga un error no quiere decir siempre que haya un problema. Toca mirar:
+
+* El de las pantallas **27 y 28** es un **cerrojo**. Claro, a un lado hay una puerta y al otro no. Está bien como está.
+* El de las pantallas **25 y 26** es una **lápida** pegada al borde. Lo hemos probado: si vienes por la izquierda te para y hay que saltarla, y si vienes por la derecha la atraviesas. Es raro, pero no se queda uno atascado.
+* Los de las pantallas **1 y 7** y **3 y 9** están entre un piso y otro. Esos te los dejamos a ti.
+
+Lo peligroso de verdad es poder entrar en una pantalla **por dentro de una pared**. Si ves una línea roja, ve al sitio y pásala andando en las dos direcciones.
+
 ## Cerrojos
 
-Un cerrojo es un tile más: lo pones en **Mappy** donde quieras que haya una puerta. En nuestro tileset es el **15**, el de la cerradura. Lala tiene cuatro, en las pantallas 5, 25 y dos en la 27.
+Un cerrojo es un tile más: lo pones donde quieras que haya una puerta. En nuestro tileset es el **15**, el de la cerradura. Lala tiene cuatro, en las pantallas 5, 25 y dos en la 27.
 
-Las **llaves** no se ponen aquí. Van con los objetos, en el capítulo 5.
+Las **llaves** no se ponen aquí. Van con los objetos, y las pondremos en el capítulo 5.
 
 Cuatro cosas que hay que saber:
 
@@ -100,58 +132,25 @@ Cuatro cosas que hay que saber:
 
 ## Del mapa al güego
 
-En `dev/build.sh` (y en `build.bat`) está la línea que describe tu mapa:
+Al compilar verás pasar esto:
 
 ```
-# file, width, height (in screens), lock tile
-echo "../map/level0.map,6,5,15,prefix=MAP_00" > data/maps.txt
+== map, enemies and hotspots
+apor2sms: ../map/level0.apor: 6x5 screens, 70 enemies, 26 objects, 4 keys, 0 refills
+MK1_SMS rawmapchrrom ~ data/level0.map (6x5) 30 screens, 5760 bytes
 ```
 
-Es una lista separada por comas:
+`apor2sms` abre tu proyecto y reparte: el mapa por un lado, los bichos por otro y los comportamientos por otro. Luego `rawmapchrrom` parte el mapa en pantallas y apunta dónde están los cerrojos.
 
-| Trozo | Qué es |
-|---|---|
-| `../map/level0.map` | El archivo |
-| `6,5` | Ancho y alto, **en pantallas** |
-| `15` | Qué tile es el cerrojo |
-| `prefix=MAP_00` | El nombre que tendrá en el código. No lo toques |
+La primera línea es un **inventario**, y conviene mirarla: ¿cuadran las llaves con los cerrojos? ¿Hay tantos objetos como creías?
 
-Si necesitas el apaño de **Mappy** y su tile negro, se añade así: `../map/level0.map,6,5,15,fixmappy,prefix=MAP_00`.
-
-Con eso, `rawmapchrrom` parte el mapa en pantallas, apunta dónde están los cerrojos y lo deja listo para el cartucho. Al compilar dirá algo como:
-
-```
-MK1_SMS rawmapchrrom ~ ../map/level0.map (6x5) 30 screens, 5760 bytes
-```
-
-**Comprueba que el tamaño es el que esperas.** Y si ves esto otro:
-
-```
-MK1_SMS rawmapchrrom ~ ../map/level0.map (6x5) (warning: 1 tiles above 47) 30 screens, 5760 bytes
-```
-
-es que en el mapa hay un tile con un número mayor que 47, y no existe. Casi siempre es que falta el `fixmappy`, o que se te ha ido el ratón.
+`apor2sms` también se queja cuando ve cosas raras: un tile que no existe, un enemigo con una velocidad imposible, un tileset que ha cambiado y no has reimportado. Lee lo que dice, que lo hace por tu bien.
 
 ### Si cambias el tamaño
 
-Hay que decirlo en **tres sitios**. Por ejemplo, para un mapa de 3×1:
+`Mapa > Propiedades`, pones el nuevo y grabas. Lo que ya había se queda en su sitio, bichos incluidos. El tamaño llega solo hasta el motor y no hay que apuntarlo en ningún lado.
 
-1. En `build.sh` / `build.bat`, el `6,5` pasa a ser `3,1`.
-2. En `dev/config.h`:
-
-```c
-#define MAP_W 					3		//
-#define MAP_H					1		// Map dimmensions in screens
-```
-
-3. En `dev/assets/levelset.h`:
-
-```c
-const unsigned char l_map_w [] = 				{ 3 };
-const unsigned char l_map_h [] =				{ 1 };
-```
-
-Y en ese mismo archivo, un poco más arriba, está **dónde empieza** el jugador: pantalla, X e Y. Si has quitado la pantalla 24, ya no puede empezar en la 24:
+Lo que sí tienes que revisar es `dev/assets/levelset.h`, donde se dice **en qué pantalla empieza** el jugador y en qué casilla. Si has quitado la pantalla 24, ya no puede empezar en la 24:
 
 ```c
 const unsigned char l_scr_ini [] = 			{ 0 };
@@ -159,23 +158,33 @@ const unsigned char l_ini_x [] = 			{ 2 };
 const unsigned char l_ini_y [] = 			{ 4 };
 ```
 
-Además necesitarás un archivo de enemigos nuevo con el mismo tamaño. Lo haremos en el capítulo 5.
+Acuérdate de que la Y empieza a contar en **1**. Si en el Aportador la casilla es la (2, 3), aquí va un 2 y un 4.
+
+Un poco más abajo está cuántos objetos hay que coger para ganar. Si cambia el número de pantallas, seguramente cambie también eso.
 
 ## Vamos al lío
 
 ### 1. Unas plataformas en el jardín
 
-Abre `level0.fmp`, ve a la primera pantalla de abajo a la izquierda (la 24) y pon con el **tile 6**, el de la tierra colgando con hierba, tres plataformitas como estas:
+Ve a la primera pantalla de abajo a la izquierda (la 24), coge el **tile 6**, el de la tierra colgando con hierba, y pinta tres plataformitas:
+
+![Pintando plataformas en la pantalla 24](./img/03_apor_plataformas.png)
+
+Están en las casillas (1, 4) y (2, 4), (4, 6) y (5, 6), y (2, 8) y (3, 8). Graba, compila y juega:
 
 ![Plataformas en el jardín](./img/03_plataformas.png)
 
-Graba el `.map`. Graba el `.fmp`. Compila. Lala empieza de pie encima de la de más arriba, porque la has puesto justo debajo de donde aparece.
+Lala empieza de pie encima de la de más arriba, porque la has puesto justo debajo de donde aparece.
 
 Fíjate en que puedes saltar de una a otra **desde abajo**, atravesándolas. Es porque el tile 6 tiene comportamiento 4. Prueba a hacer lo mismo con el ladrillo (tile 1) y verás qué coscorrón.
 
-### 2. Cerrar el paso
+### 2. De detectives
 
-Pon un cerrojo en mitad de un pasillo y compila. Si abres `dev/assets/maps.h`, verás que el tuyo ha aparecido en la lista:
+Abre el comprobador de bordes y mira los dos que quedan, el de las pantallas 1 y 7 y el de las 3 y 9. ¿Se puede llegar hasta ahí? ¿Pasa algo malo si llegas? Empieza la partida al lado, con el truco del capítulo 1, y pruébalo. Luego decide si lo arreglas o lo dejas. Las dos respuestas valen, siempre que sepas por qué.
+
+### 3. Cerrar el paso
+
+Pon un cerrojo (tile 15) en mitad de un pasillo y compila. Si abres `dev/assets/maps.h`, verás que el tuyo ha aparecido en la lista:
 
 ```c
 const unsigned char map_00_locks [] = {
@@ -187,16 +196,16 @@ Esta es la lista original. Van de dos en dos, en hexadecimal: la pantalla, y la 
 
 Recuerda que has puesto una puerta y no una llave. Ahora el güego a lo mejor no se puede terminar. Enhorabuena, has creado tu primer *bug* de diseño.
 
-### 3. Tu primer mapa
+### 4. Tu primer mapa
 
-Haz uno de **3×1**. Sólo tres pantallas: en la primera se aprende a saltar, en la segunda hay algo peligroso y en la tercera está el premio. Es dificilísimo hacerlas bien, y cuando te salgan tendrás el güego medio diseñado.
+Haz un proyecto nuevo de **3×1**. Sólo tres pantallas: en la primera se aprende a saltar, en la segunda hay algo peligroso y en la tercera está el premio. Es dificilísimo hacerlas bien, y cuando te salgan tendrás el güego medio diseñado.
 
 ## Resumiendo
 
-* El mapa se hace en **Mappy**: 16×12 tiles por pantalla, guías de 256×192.
-* Se graban **dos** archivos: `.fmp` para ti y `.map` para el güego.
-* El tamaño se dice en `build`, en `config.h` y en `levelset.h`.
-* Los bordes tienen que casar. Los bordes. Los bordes.
+* El mapa se hace en el **Aportador**: 16×12 tiles por pantalla.
+* Todo va en `map/level0.apor`. Grabas, compilas y ya.
+* `CTRL + B` comprueba los bordes. Los bordes. Los bordes.
+* Dónde empieza el jugador se dice en `dev/assets/levelset.h`.
 
 Ya tenemos casa. En el próximo capítulo nos ocupamos de los inquilinos.
 

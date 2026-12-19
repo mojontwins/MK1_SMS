@@ -21,7 +21,7 @@ Vamos por partes, que hay muchos nombres:
 Y **MK1_SMS** se compone de:
 
 1. El **motor**, en `agnes/`. Es un pifostio de código en C y ensamble que sabe mover un muñeco, pintar pantallas, hacer que los malos te quiten vida y todo eso. No lo tocas: lo gobiernas desde un archivo que se llama `config.h`, en el que dices qué partes quieres y cómo se comportan.
-2. Las **utilidades de conversión**, en `tools/`. Tú dibujas en tu programa favorito, haces el mapa en un editor de mapas y colocas los bichos con el ratón. Las utilidades lo mastican y lo convierten en algo que la consola entiende.
+2. Las **utilidades de conversión**, en `tools/`. Tú dibujas en tu programa favorito y montas el mapa, con sus bichos y sus cosas, en el **Aportador**, nuestro editor. Las utilidades lo mastican y lo convierten en algo que la consola entiende.
 3. Una **plantilla**, en `src/`, que es un güego pequeño y completo para copiar y empezar el tuyo.
 4. Tres **güegos de verdad**, en `games/`, para cotillear.
 5. Tortilla.
@@ -91,7 +91,7 @@ Necesitas:
 | **FreeBASIC** | Las utilidades están escritas en BASIC, como Dios manda |
 | Un **editor de textos** | Cualquiera que coloree el código. El Bloc de Notas, no |
 | Un **programa de dibujo** | Que grabe en `png`. Aseprite, Gimp, Photoshop del año de la polca… |
-| **Mappy** y **Ponedor** | Los mapas y los bichos. No los necesitas hasta los capítulos 3 y 5 |
+| **Aportador** | Nuestro editor de mapas, enemigos y objetos, todo en uno. Lo usaremos a partir del capítulo 2 |
 | Un **emulador** de Master System | Emulicious y Gearsystem van muy bien |
 
 Con **z88dk** hay un detalle. Su compilador de C, `sccz80`, tiene un pequeño problema con las sumas de números de un byte: en algunos casos se le cae la parte alta del resultado. El motor suma números de un byte todo el rato, así que hay que instalarlo con un parche nuestro que ya va en el repositorio. Los pasos de abajo lo incluyen. **No te lo saltes**, porque el güego compilaría igual y luego haría cosas raras.
@@ -100,7 +100,7 @@ Con **z88dk** hay un detalle. Su compilador de C, `sccz80`, tiene un pequeño pr
 
 1. Descarga la última [*nightly build* de z88dk](http://nightly.z88dk.org/z88dk-win32-latest.zip) y descomprímela en `C:\z88dk`.
 
-2. Instala **git** y un **gcc** para Windows ([w64devkit](https://github.com/skeeto/w64devkit) es el más sencillo) y asegúrate de que los dos están en el `PATH`. Hacen falta para poner el parche.
+2. Instala **git** y un **gcc** para Windows ([w64devkit](https://github.com/skeeto/w64devkit) es el más sencillo) y asegúrate de que los dos están en el `PATH`. Hacen falta para poner el parche y para compilar una de las utilidades.
 
 3. Abre una ventana de línea de comandos en la carpeta de **MK1_SMS** y parchea `sccz80`:
 
@@ -125,6 +125,8 @@ Con **z88dk** hay un detalle. Su compilador de C, `sccz80`, tiene un pequeño pr
 ```
     > tools\build_tools.bat
 ```
+
+8. Coge `aportador.exe` de `src\utils` en el repositorio [**MK1v3.100**](https://github.com/mojontwins/MK1v3.100/tree/master/src/utils) y ponlo donde te venga bien, por ejemplo en `tools`. No hay que instalar nada más.
 
 ### En Linux
 
@@ -153,12 +155,20 @@ Si `fbc` se queja de que no encuentra `libtinfo.so.5`, es que tu distribución e
     $ tools/build_tools.sh
 ```
 
-### ¿Ha ido bien?
-
-En los dos sistemas, la última línea tiene que ser una retahíla que empieza por `OK:` y sigue con todas las utilidades:
+5. Compila el **Aportador**. Está en `src/utils/aportador` del repositorio [**MK1v3.100**](https://github.com/mojontwins/MK1v3.100/tree/master/src/utils/aportador). Necesita `cmake` y unas cuantas cabeceras de X11, que vienen apuntadas al principio del propio `build.sh`:
 
 ```
-OK: vgm2psg ftxt2vgm ftsfx2vgm cstr2bin agnes_lib smsgfx …
+    $ ./build.sh
+```
+
+La primera vez tarda un ratito, porque se descarga y se compila la librería de ventanas. El ejecutable aparece en `src/utils/linux/aportador`.
+
+### ¿Ha ido bien?
+
+En los dos sistemas, la última línea de `build_tools` tiene que ser una retahíla que empieza por `OK:` y sigue con todas las utilidades:
+
+```
+OK: apor2sms vgm2psg ftxt2vgm ftsfx2vgm cstr2bin agnes_lib …
 ```
 
 Si la ves, ya está. Esto no hay que volver a hacerlo. Puedes ir a por el zumito.
@@ -169,16 +179,17 @@ Vamos a compilar la plantilla. Entra en `src/dev` y ejecuta `build.bat` (Windows
 
 ```
 == graphics
-smsgfx:  114 bg tiles,  112 sprite tiles; palette 0:  15 colours, palette 1:  14 colours
+smsgfx:  122 bg tiles,  112 sprite tiles; palette 0:  15 colours, palette 1:  14 colours
 == map, enemies and hotspots
-MK1_SMS rawmapchrrom ~ ../map/level0.map (6x5) 30 screens, 5760 bytes
+apor2sms: ../map/level0.apor: 6x5 screens, 70 enemies, 26 objects, 4 keys, 0 refills
+MK1_SMS rawmapchrrom ~ data/level0.map (6x5) 30 screens, 5760 bytes
 == music and SFX
 == librarian
 == compile
 Notice: Available RAM space is 8177 bytes ignoring the stack
-Adding main banks 0x00,0x01 (19140 bytes free)
+Adding main banks 0x00,0x01 (19124 bytes free)
 == ROM
-agnes_lib: lala.sms: 128 KB, 6 data banks, 0 code banks, header size code $F, checksum $444B
+agnes_lib: lala.sms: 128 KB, 6 data banks, 0 code banks, header size code $F, checksum $689B
 ```
 
 ¡Y ya tienes `lala.sms`! Ábrelo en el emulador. Estos son los controles:
@@ -221,15 +232,15 @@ A partir de ahora, cuando hablemos de `gfx/` o de `dev/`, nos referimos a las de
 | Carpeta | Qué hay | Con qué se edita | Capítulo |
 |---|---|---|---|
 | `gfx/` | Los gráficos en `png`, y `gfx.spt`, que explica cómo convertirlos | Programa de dibujo | 2 y 4 |
-| `map/` | El mapa | Mappy | 3 |
-| `enems/` | Dónde están los enemigos, las llaves y las piruletas | Ponedor | 5 |
+| `map/` | El mapa, con los enemigos, las llaves, las piruletas y el comportamiento de cada tile | Aportador | 2, 3 y 5 |
 | `ogt/` | La música y los efectos. *Original Güego Track* | FamiTracker, DefleMask… | 8 |
 | `dev/` | La configuración y tu código | Editor de textos | 6 en adelante |
+| `legacy/` | El mismo mapa para las herramientas de antes, Mappy y Ponedor. Puedes [pasar de ella](./legacy.md) | | |
 
 Y dentro de `dev/`:
 
 * `config.h` es **el archivo importante**. Quédate con su cara.
-* `assets/` tiene tablas: qué tiles son duros, qué dibujos usa cada bicho y los datos de cada nivel.
+* `assets/` tiene tablas: qué dibujos usa cada bicho y los datos de cada nivel. También hay archivos que escribe el *script*, y que se reconocen porque lo dicen en la primera línea.
 * `my/` son los ganchos: archivitos casi vacíos que el motor ejecuta en momentos concretos (al entrar en una pantalla, cuando te pegan…) para que metas tus cosas sin tocar el motor.
 * `res.lst` es la lista de todo lo que va a los bancos del cartucho.
 * `data/` es una carpeta de trabajo. La llena el *script* y puedes ignorarla.

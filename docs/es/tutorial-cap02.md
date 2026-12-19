@@ -58,16 +58,17 @@ Hay más. Estos hay que activarlos en `config.h`, que es cosa del capítulo 6, p
 
 ### Dónde se apuntan
 
-En `dev/assets/behs.h`. Es una lista con un número por tile, en el mismo orden que el dibujo:
+En el **Aportador**, que es donde haremos también el mapa. Ábrelo y carga `map/level0.apor` (`Archivo > Abrir`). A la derecha tienes la paleta con los tiles. Haz **clic derecho** en cualquiera:
 
-```c
-const unsigned char behs0 [] = {
-	0, 8, 8, 0, 0, 8, 4, 1, 8, 8, 8, 4, 4, 8, 8,10,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-};
-```
+![El comportamiento de la vasija](./img/02_apor_behs.png)
 
-Dieciséis por línea, igual que en el `png`. Así se lee de maravilla: pon el dibujo al lado y ve con el dedito.
+Este es el de la vasija. Marcas lo que quieras y el programa hace la suma por ti. Los cerrojos, que son un 10, se ponen marcando el 8 y el 2. Los que no tienen nombre (32, 64) son los de la salsa: una cinta hacia la derecha es 8, 32 y 1.
+
+Si pulsas la tecla **B**, verás el comportamiento de cada tile encima del mapa, con un color para cada cosa. Es la mejor manera de cazar despistes:
+
+![El mapa, con los comportamientos](./img/02_apor_vista.png)
+
+Graba con `CTRL + S`. Al compilar, los comportamientos salen del proyecto y van a parar a `dev/assets/behs.h`. Puedes mirarlo, pero **no lo edites**, que el *script* lo machaca.
 
 ### Tiles con plaza fija
 
@@ -75,7 +76,7 @@ Casi todos los tiles pueden ser lo que quieras, pero hay tres con trabajo asigna
 
 * **El tile 0** es el vacío. Cuando se abre un cerrojo, el motor pone un 0 en su lugar, y cuando empujas una caja, también. Así que el tile 0 tiene que quedar bien en cualquier parte. El cielo negro de Lala es perfecto.
 * **El tile 14** es la **caja** si activas las cajas que se empujan. Al moverla, el motor pinta un 14 en la casilla nueva.
-* **El tile 15** es el **cerrojo**. Este no es obligatorio: el número se le dice al conversor de mapas, y lo veremos en el capítulo 3. Pero llevamos desde 2010 poniéndolo en el 15 y no vamos a cambiar ahora.
+* **El tile 15** es el **cerrojo**. Este no es obligatorio: el número se dice en el *script* que compila el güego. Pero llevamos desde 2010 poniéndolo en el 15 y no vamos a cambiar ahora.
 
 En Lala no hay cajas, así que el tile 14 es una piedra con un dibujo muy mono.
 
@@ -93,15 +94,18 @@ Y ya que estás configurando cosas:
 * Si cambias algo de tamaño, que sea **sin interpolación** («vecino más próximo»).
 * Graba en `png`, sin transparencias.
 
-En la segunda fila hay un par de estrellas que el mapa no usa. Las dejó alguien ahí en la NES. Nadie ha preguntado.
+En la segunda fila están la poción, la piruleta y la llave. El güego **no los usa**, porque los objetos son sprites y van en otro archivo. Están ahí para el **Aportador**, que dibuja los objetos en el mapa con los tiles **16**, **17** y **18**. Así ves una piruleta y no un cuadradito con un número.
+
+Cuando cambies `ts.png`, dile al Aportador que lo vuelva a leer con `Archivo > Reimportar el tileset actual`. El güego siempre usa el `png` de `gfx/`, pero el editor tiene su propia copia dentro del proyecto. Si se te olvida, te avisamos al compilar.
 
 ### ¿Y si quiero más tiles?
 
-Puedes tener **hasta 48**, que son tres filas. Hay que tocar tres cosas:
+Puedes tener **hasta 48**, que son tres filas. Hay que tocar dos cosas:
 
 1. Que `ts.png` mida **256×48**.
 2. En `gfx/gfx.spt`, cambiar `METATILES ts0, 0, 0, 16, 2` por `METATILES ts0, 0, 0, 16, 3`. Esos dos últimos números son las columnas y las filas.
-3. Añadir otra fila de 16 números a `behs0`.
+
+Y reimportar el tileset en el Aportador, para que aparezcan los nuevos en la paleta.
 
 Si vienes del Spectrum te estarás preguntando qué castigo tiene usar 48 en vez de 16. Pues ninguno: los mapas ocupan lo mismo. Aquí cada casilla es un byte entero y sobra cartucho.
 
@@ -122,7 +126,7 @@ El fondo tiene **una paleta de 16 colores para toda la pantalla**. No es por til
 Lala usa 15. ¿Te acuerdas de lo que salió al compilar?
 
 ```
-smsgfx:  114 bg tiles,  112 sprite tiles; palette 0:  15 colours, palette 1:  14 colours
+smsgfx:  122 bg tiles,  112 sprite tiles; palette 0:  15 colours, palette 1:  14 colours
 ```
 
 `palette 0` es la del fondo, y `palette 1` la de los sprites. Así que nos queda hueco para un color más. ¿Qué pasa si nos pasamos? Hemos hecho la prueba: pintamos un arcoíris en un tile que no se usa, y `smsgfx` dijo esto:
@@ -140,7 +144,7 @@ Hay un regalito. Si **todos** los colores de un cachito de 8×8 del fondo están
 
 ## Lo que pasa por debajo
 
-Esto no lo necesitas para dibujar, pero te explicará qué quiere decir `114 bg tiles`.
+Esto no lo necesitas para dibujar, pero te explicará qué quiere decir `122 bg tiles`.
 
 A la consola los azulejos de 16×16 le vienen grandes: ella trabaja con cuadraditos de **8×8**, que llamaremos **patrones**. Así que cada tile nuestro se corta en cuatro:
 
@@ -150,7 +154,7 @@ Los patrones van a la **VRAM**, donde caben 448 y tienen que convivir el fondo y
 
 ![La VRAM de Lala](./img/02_vram.png)
 
-Haz la cuenta: 32 tiles por 4 son 128 patrones. ¡Pero el tileset de Lala sólo ocupa 50! Es que `smsgfx` **guarda una sola vez los patrones repetidos**, y como la consola sabe darle la vuelta al fondo (a los sprites no, pero al fondo sí), también aprovecha los que son iguales **reflejados** en un espejo, del derecho o del revés.
+Haz la cuenta: 32 tiles por 4 son 128 patrones. ¡Pero el tileset de Lala sólo ocupa 58! Es que `smsgfx` **guarda una sola vez los patrones repetidos**, y como la consola sabe darle la vuelta al fondo (a los sprites no, pero al fondo sí), también aprovecha los que son iguales **reflejados** en un espejo, del derecho o del revés.
 
 ¿Qué significa esto para ti?
 
@@ -169,7 +173,8 @@ Si algún día te pasas, `smsgfx` se planta y te lo dice.
 OPEN font.png
 CHARSET font, 0, 0, 32, 2
 
-# The tileset: 16 x 2 metatiles of 16x16 pixels
+# The tileset: 16 x 2 metatiles of 16x16 pixels. Tiles 16, 17 and 18 are only
+# for Aportador: it draws the refills, objects and keys with them
 OPEN ts.png
 METATILES ts0, 0, 0, 16, 2
 ```
@@ -209,11 +214,7 @@ Todo el castillo, en todas las pantallas, cambiando dos tiles. Por esto molan lo
 
 ### 2. Vasijas malditas
 
-Ahora no tocamos el dibujo, sólo el comportamiento. Las vasijas son el tile 12, y en `behs.h` tienen un 4 (plataforma). Cuenta con el dedito empezando por el 0 y cámbialo por un 1:
-
-```c
-	0, 8, 8, 0, 0, 8, 4, 1, 8, 8, 8, 4, 1, 8, 8,10,
-```
+Ahora no tocamos el dibujo, sólo el comportamiento. En el Aportador, clic derecho en la vasija (el tile 12), quita `4: plataforma` y marca `1: mata`. Graba el proyecto.
 
 Compila y tírate encima de una vasija:
 
@@ -221,7 +222,7 @@ Compila y tírate encima de una vasija:
 
 A la izquierda, Lala a punto de tocarla con 5 de vida. A la derecha, 4, y reapareciendo en el último sitio seguro. El dibujo es el mismo, el mapa es el mismo, y el güego es otro. Además es una canallada, porque la vasija tiene cara de buena. No lo hagas en tus güegos. O avisa.
 
-Déjalo otra vez en 4 cuando te canses.
+Déjalo otra vez como plataforma cuando te canses.
 
 ### 3. Tu propio tileset
 
@@ -247,10 +248,10 @@ Si no sabes dibujar, hay tilesets nuestros a patadas en `games/` y en los ejempl
 ## Resumiendo
 
 * El tileset está en `gfx/ts.png`: tiles de 16×16, 16 por fila, hasta 3 filas.
-* Los comportamientos están en `dev/assets/behs.h`, uno por tile y en el mismo orden.
+* Los comportamientos se ponen en el **Aportador**: clic derecho en la paleta.
 * Son 16 colores para todo el fondo, letras incluidas, de los 64 de la consola.
 * `smsgfx` convierte, ahorra y se queja. Lee lo que dice.
 
-En el próximo capítulo abriremos **Mappy** y pondremos los azulejos en la pared.
+En el próximo capítulo pondremos los azulejos en la pared.
 
 [← Capítulo 1: Introducción](./tutorial-cap01.md) · [Índice](./README.md) · [Capítulo 3: Mapas →](./tutorial-cap03.md)

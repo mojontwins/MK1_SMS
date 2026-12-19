@@ -14,6 +14,7 @@
 - **Aportador:** the `_ghosts` projects hold a copy of maps A and B. After editing A or B, re-import the `.map` into its `_ghosts` project (HOWTO §2).
 
 ## Tools and upstream
+- **apor2sms:** `project`, `json` and `base64` are copies of Aportador's (MK1v3.100); update them when it changes its file format.
 - **sccz80 bugs:** file both upstream: `char` promotion (FINDINGS §10) and a comparison used as an array index (§17).
 - **A/B test coverage:** `ab_test.py` doesn't exercise the boulder push yet.
 

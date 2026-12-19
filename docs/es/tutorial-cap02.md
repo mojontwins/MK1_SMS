@@ -253,4 +253,4 @@ Si no sabes dibujar, hay tilesets nuestros a patadas en `games/` y en los ejempl
 
 En el próximo capítulo abriremos **Mappy** y pondremos los azulejos en la pared.
 
-[← Capítulo 1: Introducción](./tutorial-cap01.md) · [Índice](./README.md)
+[← Capítulo 1: Introducción](./tutorial-cap01.md) · [Índice](./README.md) · [Capítulo 3: Mapas →](./tutorial-cap03.md)

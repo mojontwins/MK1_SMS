@@ -8,12 +8,12 @@ Vamos a construir un güego de plataformas de principio a fin: **Lala Prologue**
 
 * [Capítulo 1: Introducción](./tutorial-cap01.md)
 * [Capítulo 2: Tileset](./tutorial-cap02.md)
+* [Capítulo 3: Mapas](./tutorial-cap03.md)
+* [Capítulo 4: Sprites](./tutorial-cap04.md)
+* [Capítulo 5: Colocando cosas](./tutorial-cap05.md)
 
 Y estos son los que están en el horno (o sea, que todavía no existen):
 
-* Capítulo 3: Mapas
-* Capítulo 4: Sprites
-* Capítulo 5: Colocando cosas (enemigos y *hotspots*)
 * Capítulo 6: Primer montaje: `config.h` de cabo a rabo
 * Capítulo 7: Título, marcador y textos
 * Capítulo 8: Música y efectos

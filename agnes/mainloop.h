@@ -552,7 +552,9 @@ void game_loop (void) {
 
 		// Cheat to skip level
 
-		#include "mainloop/cheat.h"
+		#ifdef ENABLE_CHEAT
+			#include "mainloop/cheat.h"
+		#endif
 
 		// Pause
 

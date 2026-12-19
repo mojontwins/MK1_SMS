@@ -21,6 +21,7 @@ Contenido: [General](#general) · [Colisiones](#colisiones) · [Cajas, llaves y 
 | `MAX_LEVELS` (1) | Cuántos niveles hay |
 | `MAX_FLAGS` (2) | Cuántas `flags` hay. Un byte de RAM cada una |
 | `SCR_INI`, `PLAYER_INI_X`, `PLAYER_INI_Y` | Pantalla y casilla de inicio. La Y empieza en 1. Con `MULTI_LEVEL` salen de `l_scr_ini`, `l_ini_x` y `l_ini_y` |
+| `ENABLE_CHEAT` 🔘 (encendida) | Arriba + botón 1 + botón 2 se salta el nivel. Apágala al publicar, si quieres |
 | `DEBUG_LEVEL`… | Están en `game.c` y no se usan. Para probar, `-DTEST_SCR_INI` |
 
 ### Para ganar

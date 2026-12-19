@@ -28,6 +28,8 @@
 
 #define MAX_FLAGS 				2		// Keep it low if you don't need flags
 
+#define ENABLE_CHEAT					// UP + button 1 + button 2 skips the level. Turn it off to publish!
+
 #ifndef MULTI_LEVEL
 
 	// If you aim for a single level ROM, fill in those:

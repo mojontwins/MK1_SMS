@@ -82,6 +82,13 @@ struct Project {
 	// partir de STRIP_CODE: STRIP_CODE + 16 * strip + tile
 	static const int STRIP_CODE = 256;
 
+	// El mapa de otro proyecto (relativo a este si se puede; "" = el suyo):
+	// el mapa, los comportamientos, los tilesets y los strips son los de
+	// ese .apor, y se guardan en él; este guarda sus enemigos y hotspots.
+	// Así varios niveles con el mismo mapa y distintos enemigos tienen una
+	// sola copia del mapa. Ese .apor no puede tener a su vez map_from.
+	std::string mapFrom;
+
 	// Exportación: rutas (relativas al proyecto si se puede) y formato
 	std::string exportMap, exportEne, exportBehs, exportSts;
 	int hotspotBytes = 3;				// .ene con hotspots de 3 bytes (o 2)
@@ -110,6 +117,10 @@ struct Project {
 
 	bool load (const std::string &file, std::string &err);
 	bool save (const std::string &file, std::string &err);
+
+	// Lo que va en el .apor de mapFrom (el mapa y lo que va con él), de otro
+	// proyecto: los enemigos y hotspots se quedan, en su pantalla (x, y)
+	void takeMapOf (const Project &o);
 
 	// Exportación (fase 1: el mapa en el formato .MAP de Mappy: un byte por
 	// tile, fila a fila de todo el mapa)

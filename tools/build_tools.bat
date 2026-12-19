@@ -23,5 +23,5 @@ rem -p . : look for libpng.dll.a here
 "%FBC%" rawmapchrrom.bas cmdlineparser.bas mtparser.bas || exit /b 1
 "%FBC%" -w all sections.bas cmdlineparser.bas -x sections.exe || exit /b 1
 if "%CXX%"=="" set CXX=g++
-"%CXX%" -std=c++17 -O2 -static -Iapor2sms apor2sms\apor2sms.cpp apor2sms\project.cpp apor2sms\json.cpp apor2sms\base64.cpp -o apor2sms\apor2sms.exe || exit /b 1
+"%CXX%" -std=c++17 -O2 -static -Iaportador\src apor2sms\apor2sms.cpp aportador\src\project.cpp aportador\src\json.cpp aportador\src\base64.cpp -o apor2sms\apor2sms.exe || exit /b 1
 echo OK: apor2sms.exe vgm2psg.exe ftxt2vgm.exe ftsfx2vgm.exe cstr2bin.exe agnes_lib.exe smsgfx.exe cpcmap2sms.exe rle44mapMK1.exe eneexp3.exe wyz2vgm.exe rle44mapchrrom.exe rawmapchrrom.exe ftxt2dmf.exe sections.exe

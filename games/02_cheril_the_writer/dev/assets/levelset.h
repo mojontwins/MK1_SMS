@@ -69,7 +69,7 @@ const unsigned int * const l_map [] = 			{ map_04_scr_offsets, map_01_scr_offset
 
 #ifndef DEACTIVATE_KEYS
 	const unsigned char * const l_locks [] = 	{ 0, 0, map_03_locks, map_00_locks, 0 };
-	const unsigned char l_n_bolts [] = 			{ 1, 1, MAP_03_N_LOCKS, MAP_00_N_LOCKS, 1 };
+	const unsigned char l_n_bolts [] = 			{ 1, 1, MAP_03_N_LOCKS / 2, MAP_00_N_LOCKS / 2, 1 };	// N_LOCKS is in bytes, 2 per lock
 #endif
 
 // Enemies and hotspots (SMS: in data banks, agnes_lib, data/enemsN.bin)

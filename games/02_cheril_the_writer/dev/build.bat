@@ -10,17 +10,13 @@ cd /d "%~dp0"
 set OUT=cheril
 set ROM=cheril_the_writer.sms
 set VARIANT=
-set ARGS=
-if /i not "%~1"=="scroll" goto argloop
+rem The arguments are taken whole: cmd splits %1, %2... at "=", which broke -DNAME=n
+set ARGS=%*
+if /i not "%~1"=="scroll" goto argdone
 set OUT=cheril_scroll
 set ROM=cheril_the_writer_scroll.sms
 set VARIANT=-DMAP_SCROLL_SECTIONS -Ca-DMAP_SCROLL
-shift
-:argloop
-if "%~1"=="" goto argdone
-set ARGS=%ARGS% %1
-shift
-goto argloop
+set ARGS=%ARGS:~6%
 :argdone
 set R=..\..\..
 set T=%R%\tools

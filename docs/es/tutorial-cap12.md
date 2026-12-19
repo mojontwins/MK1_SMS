@@ -183,4 +183,4 @@ Pon una pantalla suelta entre dos secciones largas, con una poción y sin bichos
 
 Con esto, Lala Prologue está terminado: portada, música, reglas propias, dos niveles y scroll. Enhorabuena. De aquí en adelante tocan cosas raras, y la primera es mirar a nuestros personajes desde arriba.
 
-[← Capítulo 11: Varios niveles](./tutorial-cap11.md) · [Índice](./README.md)
+[← Capítulo 11: Varios niveles](./tutorial-cap11.md) · [Índice](./README.md) · [Capítulo 13: Vista genital →](./tutorial-cap13.md)

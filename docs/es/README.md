@@ -15,12 +15,12 @@ Vamos a construir un güego de plataformas de principio a fin: **Lala Prologue**
 * [Capítulo 7: Título, marcador y textos](./tutorial-cap07.md)
 * [Capítulo 8: Música y efectos](./tutorial-cap08.md)
 * [Capítulo 9: Los ganchos](./tutorial-cap09.md)
+* [Capítulo 10: Más bichos y más trastos](./tutorial-cap10.md)
+* [Capítulo 11: Varios niveles](./tutorial-cap11.md)
+* [Capítulo 12: Scroll](./tutorial-cap12.md)
 
 Y estos son los que están en el horno (o sea, que todavía no existen):
 
-* Capítulo 10: Más bichos y más trastos
-* Capítulo 11: Varios niveles
-* Capítulo 12: Scroll: secciones verticales, horizontales y de una pantalla
 * Capítulo 13: Vista genital: **Sgt. Helmet's Training Day**
 * Capítulo 14: Bancos y memoria: cuando el güego engorda
 * Capítulo 15: Cosas de mayores: **Espitene** por dentro

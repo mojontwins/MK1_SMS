@@ -59,6 +59,16 @@ Sólo **uno** encendido. En la Master System hay sitio de sobra, así que el bue
 | `MAP_WITH_DECORATIONS` 🔘 | Tiles sueltos por encima, para los formatos de 16 tiles. Necesita `l_decos` en `levelset.h` |
 | `MAP_RENDERER_COMPLEX` 🔘 (encendida) | Monta la pantalla en memoria antes de dibujarla. Necesario para `map_renderer_customization.h` y para los formatos `CHRROM` |
 
+### Scroll
+
+`MAP_SCROLL_SECTIONS` la pone `build.bat scroll`, no `config.h`: [capítulo 12](./tutorial-cap12.md). `MAP_SCROLL_VERTICAL` es todo el mapa en una sola sección vertical, y el mapa tiene que medir una pantalla de ancho.
+
+| Directiva | Qué hace |
+|---|---|
+| `SCROLL_ZONE_LEFT`, `SCROLL_ZONE_RIGHT` (96, 144) | No están en la plantilla. Entre esas X, la cámara horizontal no se mueve |
+| `SCROLL_ZONE_TOP`, `SCROLL_ZONE_BOTTOM` (64, 104) | No están en la plantilla. Lo mismo con la Y, en vertical |
+| `SCROLL_MAX_SPEED` (3) | No está en la plantilla. Píxeles por cuadro que corre la cámara como mucho |
+
 ### Gráficos y bancos, para güegos grandes
 
 | Directiva | Qué hace |
@@ -218,12 +228,12 @@ El **tipo** y el **atributo** se ponen en el Aportador. La **base** es la primer
 | 4 | — | Plataforma | Velocidad | 24 |
 | 41 a 43 (hex) | `ENABLE_PUNCHIES` 🔘 | Patrullan y pegan | Velocidad | `PUNCHIES_BASE_SPRID` |
 | 81 a 83 (hex) | `ENABLE_SHOOTIES` 🔘 | Patrullan y disparan | Velocidad | `SHOOTIES_BASE_SPRID` |
-| 5 | `ENABLE_STEADY_SHOOTERS` 🔘 | Torreta. Dispara hacia el final de su paseo | Cuadros entre tiros | `STEADY_SHOOTERS_BASE_SPRID` |
+| 5 | `ENABLE_STEADY_SHOOTERS` 🔘 | Torreta. Dispara hacia el final de su paseo | Segundos entre tiros, menos uno | `STEADY_SHOOTERS_BASE_SPRID` |
 | 6 | `ENABLE_FANTY` 🔘 | Te persigue volando, con inercia | — | `FANTY_BASE_SPRID` |
 | 6 | `ENABLE_HOMING_FANTY` 🔘 | Te persigue sólo si te acercas | — | `FANTY_BASE_SPRID` |
 | 6 | `ENABLE_TIMED_FANTY` 🔘 | Espera un rato y te persigue | — | `FANTY_BASE_SPRID` |
 | 7 | `ENABLE_PURSUERS` 🔘 | Aparecen y te persiguen. Para vista genital | Distinto de 0: disparan | `TYPE_7_FIXED_SPRITE` (el tipo del que copian el dibujo) |
-| 8 | `ENABLE_SAW` 🔘 | Sierra: sale, va, se esconde y vuelve | 0 o 2: por qué lado asoma | `SAW_BASE_SPRID` |
+| 8 | `ENABLE_SAW` 🔘 | Sierra: sale, va, se esconde y vuelve | 0: asoma hacia arriba o la izquierda. 2: al revés | `SAW_BASE_SPRID` |
 | 9 | `ENABLE_PEZONS` 🔘 | Saltan desde un agujero | Espera de más, de 8 en 8 cuadros | `PEZONS_BASE_SPRID` |
 | A | `ENABLE_CHAC_CHAC` 🔘 | Cuchillas hechas con tiles | Espera, de 16 en 16 cuadros | (tiles) |
 | B | `ENABLE_MONOCOCOS` 🔘 | Asoman, te disparan y se esconden | — | `MONOCOCO_BASE_SPRID` |

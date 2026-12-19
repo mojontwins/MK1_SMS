@@ -23,6 +23,14 @@ const unsigned char l_map_h [] =				{ LEVEL0_MAP_H };
 	const unsigned char * const l_sec_info [] = { MAP_00_sec_info };
 #endif
 
+// Exit: screen and cell, in tiles (y from 1, like the initial position).
+// Only with SCR_END (and without PLAYER_MAX_OBJECTS) in config.h
+#ifdef SCR_END
+	const unsigned char l_scr_end [] = 			{ 5 };
+	const unsigned char l_end_x [] = 			{ 3 };
+	const unsigned char l_end_y [] = 			{ 11 };
+#endif
+
 // # of objects to finish the level
 const unsigned char l_player_max_objects [] =	{ 24 };
 

@@ -7,7 +7,7 @@
 //#define GAME_AREA_BOTTOM
 #define GAME_AREA_CUSTOM
 
-#define MAP_CLEAR_LIST_ADDRESS	0x3E00	// SMS: not used by this game (no persistent tile get)
+#define MAP_CLEAR_LIST_ADDRESS	0x3400	// SMS: free VRAM for PERSISTENT_TILE_GET, 24 bytes per screen (leaves 160 sprite tiles)
 
 // ============================================================================
 // I. General configuration
@@ -205,7 +205,7 @@
 //#define PERSISTENT_TILE_GET
 
 // Trampolines. Needs PLAYER_VY_TRAMPOLINE
-// beh == 66
+// beh == 74
 
 //#define ENABLE_TRAMPOLINES
 
@@ -251,7 +251,7 @@
 // Destination is attr:s1 (n_pant:YX).
 
 //#define ENABLE_SIMPLE_WARPERS
-#define SIMPLE_WARPERS_BASE_SPRID
+#define SIMPLE_WARPERS_BASE_SPRID		0		// Cell in spr_enems
 #define SIMPLE_WARPERS_FIRE_BUTTON
 
 // No!
@@ -297,7 +297,7 @@
 //#define NEEDS_LIFE_GAUGE_LOGIC			// This is activated automaticly when needed, but you can 
 											// do it yourself if you need it to do customs...
 
-//#define ENEMS_FLICKER						// Ifdef: flicker, if not: explosion
+#define ENEMS_FLICKER						// Ifdef: flicker, if not: explosion
 //#define ENEMS_FLICKER_ONLY_ON_DYING		// Flicker, but only when life == 0
 //#define ENEMS_CAN_RESPAWN					// Read docs for this.
 
@@ -405,7 +405,7 @@
 #define SHOOTIES_BASE_SPRID				40
 #define SHOOTIES_SHOOT_OFFS_X			16
 #define SHOOTIES_SHOOT_OFFS_Y			-2
-#define SHOOT_FREQ						(pry+23>=en_y[gpit]&&pry<=en_y[gpit]+23&&((en_facing[gpit]&&en_x[gpit]>prx)||(en_facing[gpit]==0&&en_x[gpit]<prx))&&(rand8()&0x1f)==0)
+#define SHOOT_FREQ						(pry+23>=EN_Y(gpit)&&pry<=EN_Y(gpit)+23&&((EN_FACING(gpit)&&EN_X(gpit)>prx)||(EN_FACING(gpit)==0&&EN_X(gpit)<prx))&&(rand8()&0x1f)==0)
 
 // Punchies
 
@@ -413,7 +413,7 @@
 #define PUNCHIES_BASE_SPRID				32
 #define PUNCHIES_PUNCH_OFFS_X			16
 #define PUNCHIES_PUNCH_OFFS_Y			-7
-#define PUNCH_FREQ						(pry+23>=en_y[gpit]&&pry<=en_y[gpit]+23&&((en_facing[gpit]&&en_x[gpit]>prx)||(en_facing[gpit]==0&&en_x[gpit]<prx))&&DELTA(prx,en_x [gpit]+4)<16)
+#define PUNCH_FREQ						(pry+23>=EN_Y(gpit)&&pry<=EN_Y(gpit)+23&&((EN_FACING(gpit)&&EN_X(gpit)>prx)||(EN_FACING(gpit)==0&&EN_X(gpit)<prx))&&DELTA(prx,EN_X(gpit)+4)<16)
 
 // Steady shooters
 

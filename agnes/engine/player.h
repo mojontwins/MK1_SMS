@@ -49,7 +49,7 @@ void player_init (void) {
 	#ifdef PLAYER_CAN_FIRE
 		#ifdef MAX_AMMO
 			#ifdef INITIAL_AMMO
-				pammo = INITIAL_AMMO
+				pammo = INITIAL_AMMO;
 			#else
 				pammo = MAX_AMMO;
 			#endif
@@ -167,7 +167,11 @@ void player_to_pixels (void) {
 		#endif	
 	
 		#ifdef DIE_AND_REENTER
-			on_pant = 0xff;
+			#ifdef MAP_SCROLL
+				on_pant = 0xff;
+			#else
+				on_pant = 99;	// SMS: "no room before" (0xff made prepare_scr save the enemies out of bounds)
+			#endif
 		#endif
 	}
 #endif

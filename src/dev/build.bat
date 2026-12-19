@@ -34,11 +34,15 @@ pushd ..\gfx
 popd
 
 echo == map, enemies and hotspots
-rem file, width, height (in screens), lock tile
-echo ../map/level0.map,6,5,15,prefix=MAP_00> data\maps.txt
+set APOR=..\map\level0.apor
+rem Legacy (Mappy + Ponedor, ..\legacy): uncomment these two lines to use them instead of Aportador
+rem set APOR=data\legacy.apor
+rem %T%\apor2sms\apor2sms.exe --new %APOR% --map-in ..\legacy\level0.map --ene-in ..\legacy\level0.ene --behs-in ..\legacy\behs.txt || exit /b 1
+rem Aportador project -^> map, enemies + hotspots, tile behaviours, sizes (assets\level0.h). 15 = the lock tile
+%T%\apor2sms\apor2sms.exe %APOR% --map data\level0.map --maplist data\maps.txt 15 MAP_00 --ene data\level0.ene --behs assets\behs.h behs0 --header assets\level0.h LEVEL0 || exit /b 1
 %T%\rawmapchrrom.exe in=data\maps.txt bin=data\maps.bin out=assets\maps.h maxtile=47 || exit /b 1
 if not "%VARIANT%"=="" %T%\sections.exe in=..\sections.txt maps=data\maps.txt out=assets\sections.h || exit /b 1
-%T%\eneexp3.exe ..\enems\level0.ene assets\enems0.h 0 1 gencounter bin > nul || exit /b 1
+%T%\eneexp3.exe data\level0.ene assets\enems0.h 0 1 gencounter bin > nul || exit /b 1
 move /y assets\enems0.h.bin data\enems0.bin > nul
 
 echo == music and SFX

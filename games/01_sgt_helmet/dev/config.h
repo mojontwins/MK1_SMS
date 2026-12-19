@@ -186,7 +186,7 @@
 #define PERSISTENT_BREAKABLE			// Broken walls are kept in the tile_got bits (become BREAKABLE_ERASE)
 
 // Trampolines. Needs PLAYER_VY_TRAMPOLINE
-// beh == 66
+// beh == 74
 
 //#define ENABLE_TRAMPOLINES
 

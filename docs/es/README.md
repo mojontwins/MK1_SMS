@@ -11,13 +11,13 @@ Vamos a construir un güego de plataformas de principio a fin: **Lala Prologue**
 * [Capítulo 3: Mapas](./tutorial-cap03.md)
 * [Capítulo 4: Sprites](./tutorial-cap04.md)
 * [Capítulo 5: Colocando cosas](./tutorial-cap05.md)
+* [Capítulo 6: `config.h`](./tutorial-cap06.md)
+* [Capítulo 7: Título, marcador y textos](./tutorial-cap07.md)
+* [Capítulo 8: Música y efectos](./tutorial-cap08.md)
+* [Capítulo 9: Los ganchos](./tutorial-cap09.md)
 
 Y estos son los que están en el horno (o sea, que todavía no existen):
 
-* Capítulo 6: Primer montaje: `config.h` de cabo a rabo
-* Capítulo 7: Título, marcador y textos
-* Capítulo 8: Música y efectos
-* Capítulo 9: Metiendo mano: los ganchos de `my/`
 * Capítulo 10: Más bichos y más trastos
 * Capítulo 11: Varios niveles
 * Capítulo 12: Scroll: secciones verticales, horizontales y de una pantalla
@@ -27,11 +27,13 @@ Y estos son los que están en el horno (o sea, que todavía no existen):
 
 ## Referencias
 
-También en el horno:
+* [Manual de `config.h`](./config.md): todas las directivas, una por una
+* [Los ganchos de `my/`](./ganchos.md): cuándo se ejecuta cada uno y qué puedes tocar
+* [Mappy y Ponedor](./legacy.md): las herramientas de antes, y cómo pasarse al **Aportador**
 
-* Manual de `config.h`: todas las directivas, una por una
-* Los ganchos de `my/`: cuándo se ejecuta cada uno y qué puedes tocar
-* API del motor y de `neslib_sms`
-* Herramientas: `smsgfx`, `rawmapchrrom`, `eneexp3`, `agnes_lib` y toda la familia
+En el horno:
 
-Mientras tanto, los `HOWTO.md` de cada güego y el [`README.md` de `neslib_sms`](../../neslib_sms/README.md) (en inglés) sacan de muchos apuros.
+* API completa del motor y de `neslib_sms`
+* Herramientas: `smsgfx`, `apor2sms`, `rawmapchrrom`, `eneexp3`, `agnes_lib` y toda la familia
+
+Mientras llega lo demás, los `HOWTO.md` de cada güego y el [`README.md` de `neslib_sms`](../../neslib_sms/README.md) (en inglés) sacan de muchos apuros.

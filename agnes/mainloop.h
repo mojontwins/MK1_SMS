@@ -133,8 +133,14 @@ void prepare_scr (void) BANKED {
 		ppu_off ();
 		#if defined (ENABLE_TILE_GET) && defined (PERSISTENT_TILE_GET) && !defined (MAP_SCROLL)
 			// Update tile_got persistence
+			#ifdef DIE_AND_REENTER
+				// SMS: player_kill left on_pant at 99; the room he died in was not saved
+				if (on_pant != 99)
+			#endif
+			{
 			rda = on_pant << 3;
 			vram_write (tile_got, MAP_CLEAR_LIST_ADDRESS + (rda << 1) + rda, 24);
+			}
 		#endif
 	} else {
 		ft = 0;

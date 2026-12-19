@@ -66,6 +66,9 @@
 	#include "engine/spr_stream.h"
 #endif
 #ifdef ENABLE_TEXT_BOX
+	#ifdef TEXT_BOX_DIALOGUES
+		#include "assets/dialogues.h"
+	#endif
 	#include "engine/textbox.h"
 #endif
 #include "my/extra_modules.h"
@@ -135,6 +138,9 @@ void main (void) {
 				pres (PRES_GAME_OVER);
 				break;
 			}
+
+			// DIE_AND_REINIT (or your code) asked to start this level over
+			if (level_reset) continue;
 
 			++ level;
 			if (level == MAX_LEVELS) {

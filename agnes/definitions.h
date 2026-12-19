@@ -40,7 +40,7 @@ void sfx_play_wyz (unsigned char id) { sfx_play (id, 2); }
 #define ENEMS_RECOIL_X 			((_en_t == 5 || _en_t == 9 || _en_t == 11) ? 0 : ADD_SIGN2 (_en_x, prx, ENEMS_RECOIL_ON_HIT))
 #define ENEMS_RECOIL_Y 			((_en_t == 5 || _en_t == 9 || _en_t == 11) ? 0 : ADD_SIGN2 (_en_y, pry, ENEMS_RECOIL_ON_HIT))
 #define SET_FROM_PTR(v,p)		{v = *(p);}	// cc65 needed asm for this; sccz80 does fine
-#define IF_PLAYER_TOUCHES(x,y)	rdx=(x)<<4;rdy=16+((y)<<4);if(prx+7>=rdx&&prx<=rdx+15&&pry+15>=rdt&&pry<=rdy+15)
+#define IF_PLAYER_TOUCHES(x,y)	rdx=(x)<<4;rdy=16+((y)<<4);if(prx+7>=rdx&&prx<=rdx+15&&pry+15>=rdy&&pry<=rdy+15)
 #define ROUGHLY_EQUAL(a,b,n)	(((a)>(b))?(((a)-(b))<(n)):(((b)-(a))<(n)))
 
 // Wall hits

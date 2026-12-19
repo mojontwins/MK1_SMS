@@ -23,11 +23,14 @@ echo "== graphics"
 ( cd ../gfx && "$T/smsgfx" gfx.spt )
 
 echo "== map, enemies and hotspots"
-# file, width, height (in screens), lock tile
-echo "../map/level0.map,6,5,15,prefix=MAP_00" > data/maps.txt
+APOR=../map/level0.apor
+# Legacy (Mappy + Ponedor, ../legacy): uncomment this to use them instead of Aportador
+#APOR=data/legacy.apor; "$T/apor2sms/apor2sms" --new $APOR --map-in ../legacy/level0.map --ene-in ../legacy/level0.ene --behs-in ../legacy/behs.txt
+# Aportador project -> map, enemies + hotspots, tile behaviours, sizes (assets/level0.h). 15 = the lock tile
+"$T/apor2sms/apor2sms" $APOR --map data/level0.map --maplist data/maps.txt 15 MAP_00 --ene data/level0.ene --behs assets/behs.h behs0 --header assets/level0.h LEVEL0
 "$T/rawmapchrrom" in=data/maps.txt bin=data/maps.bin out=assets/maps.h maxtile=47
 [ -z "$VARIANT" ] || "$T/sections" in=../sections.txt maps=data/maps.txt out=assets/sections.h
-"$T/eneexp3" ../enems/level0.ene assets/enems0.h 0 1 gencounter bin > /dev/null
+"$T/eneexp3" data/level0.ene assets/enems0.h 0 1 gencounter bin > /dev/null
 mv -f assets/enems0.h.bin data/enems0.bin
 
 echo "== music and SFX"

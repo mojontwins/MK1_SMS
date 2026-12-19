@@ -13,14 +13,22 @@
 	const unsigned char l_ini_y [] = 			{ 4 };
 #endif
 
-// Map size, in screens
-const unsigned char l_map_w [] = 				{ 6 };
-const unsigned char l_map_h [] =				{ 5 };
+// Map size, in screens (assets/level0.h: it comes from the Aportador project)
+const unsigned char l_map_w [] = 				{ LEVEL0_MAP_W };
+const unsigned char l_map_h [] =				{ LEVEL0_MAP_H };
 
 // Scroll sections (build.sh scroll: assets/sections.h, from ../sections.txt)
 #ifdef MAP_SCROLL_SECTIONS
 	const unsigned char * const l_sec_room [] = { MAP_00_sec_room };
 	const unsigned char * const l_sec_info [] = { MAP_00_sec_info };
+#endif
+
+// Exit: screen and cell, in tiles (y from 1, like the initial position).
+// Only with SCR_END (and without PLAYER_MAX_OBJECTS) in config.h
+#ifdef SCR_END
+	const unsigned char l_scr_end [] = 			{ 5 };
+	const unsigned char l_end_x [] = 			{ 3 };
+	const unsigned char l_end_y [] = 			{ 11 };
 #endif
 
 // # of objects to finish the level

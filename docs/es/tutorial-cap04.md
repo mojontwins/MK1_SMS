@@ -149,6 +149,8 @@ const unsigned char * const spr_hs [] = {
 
 La posición es el tipo de objeto: el 0 es nada, el 1 son las **piruletas**, el 2 las **llaves** y el 3 las **pociones**, que dan una vida. En el mapa de Lala no hay ninguna poción. Las pondremos tú y yo en el próximo capítulo.
 
+¿Y las que hay en `ts.png`? Esas son sólo para verlas en el editor. Las del güego son estas.
+
 ## El marcador
 
 El marcador también son sprites: el corazón con el numerito que sale arriba a la izquierda. Está en `gfx/hud_spr.png`, quince dibujitos de 8×8 en fila: corazón, llave, enemigos, objeto, el signo igual y los números del 0 al 9. Puedes pintarles encima, pero **no les cambies el orden**.
